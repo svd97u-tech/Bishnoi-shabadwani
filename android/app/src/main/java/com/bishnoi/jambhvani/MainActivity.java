@@ -1,13 +1,60 @@
 package com.bishnoi.jambhvani;
 
+import android.app.DownloadManager;
+import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+
+    private boolean enqueueNativeDownload(String url, String fileName, String title) {
+        if (url == null || !url.startsWith("https://")) {
+            return false;
+        }
+        try {
+            String safeName = (fileName != null && !fileName.trim().isEmpty())
+                ? fileName.replaceAll("[^a-zA-Z0-9._-]", "_")
+                : "bishnoi-shabadwani.apk";
+            if (!safeName.endsWith(".apk")) {
+                safeName = safeName + ".apk";
+            }
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+            req.setTitle(title != null && !title.isEmpty() ? title : "बिश्नोई शब्दवाणी APK");
+            req.setDescription("नवीनतम Android ऐप डाउनलोड हो रहा है");
+            req.setMimeType("application/vnd.android.package-archive");
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, safeName);
+
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm == null) {
+                return false;
+            }
+            dm.enqueue(req);
+            final String label = safeName;
+            runOnUiThread(() -> Toast.makeText(
+                MainActivity.this,
+                "डाउनलोड प्रारंभ (" + label + ") — पूरा होने पर नोटिफिकेशन से इंस्टॉल करें",
+                Toast.LENGTH_LONG
+            ).show());
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private class JambhNativeBridge {
+        @JavascriptInterface
+        public boolean downloadApk(String url, String fileName, String title) {
+            return enqueueNativeDownload(url, fileName, title);
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -19,6 +66,17 @@ public class MainActivity extends BridgeActivity {
             wv.setFocusable(true);
             wv.setFocusableInTouchMode(true);
             wv.getSettings().setMediaPlaybackRequiresUserGesture(false);
+            wv.addJavascriptInterface(new JambhNativeBridge(), "JambhNative");
+            wv.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
+                String name = "bishnoi-shabadwani.apk";
+                if (url != null && url.contains("/")) {
+                    String tail = Uri.parse(url).getLastPathSegment();
+                    if (tail != null && tail.endsWith(".apk")) {
+                        name = tail;
+                    }
+                }
+                enqueueNativeDownload(url, name, "बिश्नोई शब्दवाणी APK");
+            });
         }
 
         getOnBackPressedDispatcher().addCallback(

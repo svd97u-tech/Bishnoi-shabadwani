@@ -127,18 +127,18 @@ export function FontStudio({ embedded = false }: { embedded?: boolean }) {
     <div
       className={
         embedded
-          ? "space-y-3 rounded-2xl bg-surface-2/55 p-3.5 sm:p-4"
+          ? "space-y-2 rounded-xl bg-surface-2/55 p-3"
           : "card-elevated space-y-4 p-5"
       }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
           className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
         >
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent/25 to-gold/20 text-accent ring-1 ring-accent/25">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-accent/25 to-gold/20 text-accent ring-1 ring-accent/25">
             <Type className="size-4" />
           </span>
           <div className="min-w-0">
@@ -156,7 +156,7 @@ export function FontStudio({ embedded = false }: { embedded?: boolean }) {
             <button
               type="button"
               onClick={() => setShowAdd((v) => !v)}
-              className="inline-flex min-h-8 items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-fg shadow-xs transition-transform active:scale-95"
+              className="inline-flex min-h-8 items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-fg shadow-xs transition-transform active:scale-95"
             >
               <Plus className="size-3.5" />
               <span>{showAdd ? "बंद" : "नया जोड़ें"}</span>
@@ -166,7 +166,7 @@ export function FontStudio({ embedded = false }: { embedded?: boolean }) {
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            className="inline-flex min-h-8 items-center gap-1 rounded-full bg-surface px-3 py-1 text-xs font-medium text-fg shadow-[0_0_0_1px_var(--color-line)] hover:bg-surface-2"
+            className="inline-flex min-h-8 items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-fg shadow-[0_0_0_1px_var(--color-line)] hover:bg-surface-2"
           >
             <span>{expanded ? "छुपाएँ" : "सभी फ़ॉन्ट"}</span>
             {expanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
@@ -175,7 +175,7 @@ export function FontStudio({ embedded = false }: { embedded?: boolean }) {
       </div>
 
       {/* Compact Text Size Control */}
-      <div className="rounded-2xl bg-surface/85 px-3 py-2.5 shadow-[0_0_0_1px_var(--color-line)]">
+      <div className="rounded-xl bg-surface/85 px-3 py-2 shadow-[0_0_0_1px_var(--color-line)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-medium text-muted">अक्षर आकार:</span>
           <div className="inline-flex items-center gap-0.5 rounded-full bg-surface-2 p-0.5 shadow-[0_0_0_1px_var(--color-line)]">
