@@ -1,0 +1,220 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Bookmark, ChevronRight, Flame, Search, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { shabadById, shabads, type Shabad } from "@/data/content";
+import {
+  getCachedShabadOverrides,
+  subscribeShabadOverrides,
+} from "@/lib/shabad-cache";
+import { useHydrated, useVault } from "@/lib/store";
+
+export const Route = createFileRoute("/shabad/")({
+  head: () => ({ meta: [{ title: "शब्दवाणी · जम्भ वाणी" }] }),
+  staleTime: 300_000,
+  loader: () => getCachedShabadOverrides(),
+  component: ShabadList,
+});
+
+function ShabadList() {
+  const loaderRows = Route.useLoaderData();
+  const query = useVault((s) => s.query);
+  const setQuery = useVault((s) => s.setQuery);
+  const onlySaved = useVault((s) => s.onlySaved);
+  const setOnlySaved = useVault((s) => s.setOnlySaved);
+  const favorites = useVault((s) => s.favorites);
+  const havanAt = useVault((s) => s.havanAt);
+  const hydrated = useHydrated();
+  const [overrides, setOverrides] = useState<Record<number, Shabad>>(() => {
+    const map: Record<number, Shabad> = {};
+    for (const r of loaderRows) map[r.id] = r;
+    return map;
+  });
+
+  useEffect(() => {
+    const map: Record<number, Shabad> = {};
+    for (const r of loaderRows) map[r.id] = r;
+    setOverrides(map);
+    return subscribeShabadOverrides((rows) => {
+      const next: Record<number, Shabad> = {};
+      for (const r of rows) next[r.id] = r;
+      setOverrides(next);
+    });
+  }, [loaderRows]);
+
+  const savedIds = hydrated ? favorites : [];
+  const currentHavan = hydrated ? havanAt : 1;
+  const havanShabad = overrides[currentHavan] ?? shabadById(currentHavan);
+  const havanPct = Math.round((currentHavan / 120) * 100);
+
+  const q = query.trim();
+  const list = shabads
+    .map((s) => overrides[s.id] ?? s)
+    .filter((s) => {
+      if (onlySaved && !savedIds.includes(s.id)) return false;
+      if (!q) return true;
+      return String(s.id) === q || s.opening.includes(q) || s.text.includes(q);
+    });
+
+  return (
+    <main className="pb-6">
+      <div className="glass-header sticky top-0 z-20 px-3 pt-5 pb-3.5 sm:px-4 md:rounded-b-2xl">
+        <div className="flex items-baseline justify-between gap-2">
+          <h1 className="font-serif text-3xl">शब्दवाणी</h1>
+          <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs tabular-nums text-muted shadow-[0_0_0_1px_var(--color-line)]">
+            {list.length} / 120
+          </span>
+        </div>
+        <p className="mt-0.5 text-sm text-muted">गुरु जम्भेश्वर के 120 शब्द व हवन पाठ</p>
+
+        <label className="relative mt-3 block">
+          <span className="sr-only">खोज</span>
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="संख्या (1–120) या पंक्ति खोजें..."
+            className="w-full rounded-2xl bg-surface py-3 pr-11 pl-11 text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none transition-shadow placeholder:text-muted focus:shadow-[0_0_0_2px_var(--color-accent)]"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="खोज साफ करें"
+              className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
+            >
+              <X className="size-4" />
+            </button>
+          ) : null}
+        </label>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex rounded-full bg-surface p-1 shadow-[0_0_0_1px_var(--color-line)]">
+            <button
+              type="button"
+              onClick={() => setOnlySaved(false)}
+              className={`min-h-9 rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                onlySaved ? "text-muted hover:text-fg" : "bg-accent text-accent-fg shadow-sm"
+              }`}
+            >
+              सभी (120)
+            </button>
+            <button
+              type="button"
+              onClick={() => setOnlySaved(true)}
+              className={`min-h-9 rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                onlySaved ? "bg-accent text-accent-fg shadow-sm" : "text-muted hover:text-fg"
+              }`}
+            >
+              सहेजे ({savedIds.length})
+            </button>
+          </div>
+
+          <Link
+            to="/path"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-accent/15 px-3.5 py-1.5 text-sm font-medium text-accent shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent)_30%,transparent)] transition-transform active:scale-95"
+          >
+            <Flame className="size-4" />
+            <span>हवन पाठ ({currentHavan})</span>
+          </Link>
+        </div>
+      </div>
+
+      {!q && !onlySaved ? (
+        <div className="grid grid-cols-1 gap-3 px-3 pt-4 sm:px-4 md:grid-cols-2 md:px-0">
+          <Link
+            to="/path"
+            className="card-elevated card-interactive block bg-surface-2 p-4"
+          >
+            <div className="flex items-center gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-fg shadow-sm">
+                <Flame className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium text-fg">क्रम से हवन पाठ जारी रखें</span>
+                  <span className="text-xs font-medium tabular-nums text-accent">
+                    {currentHavan} / 120
+                  </span>
+                </div>
+                <span className="mt-0.5 block truncate text-xs text-muted">
+                  {havanShabad ? `शब्द ${havanShabad.id} · ${havanShabad.opening}` : "120 शब्द क्रम से पढ़ें"}
+                </span>
+              </div>
+              <ChevronRight className="size-4 shrink-0 text-muted" />
+            </div>
+            <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-bg/70">
+              <div
+                className="h-full rounded-full bg-accent transition-all duration-300"
+                style={{ width: `${havanPct}%` }}
+              />
+            </div>
+          </Link>
+
+          <div className="card-elevated flex items-center justify-between gap-3 px-4 py-3">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-gold">हवन, संध्या व पाहल मंत्र</p>
+              <p className="mt-0.5 text-xs text-muted">
+                हवन प्रारंभ में ‘ओ३म्’ व अंत में ‘ओ३म् स्वाहा’ बोलकर आहुति दें; अमावस्या पर 120 शब्द व अंत में ‘शुक्ल हंस’ पढ़ें।
+              </p>
+            </div>
+            <Link
+              to="/mantra"
+              className="shrink-0 rounded-full bg-accent/15 px-3 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-accent/25"
+            >
+              मंत्र खोलें
+            </Link>
+          </div>
+        </div>
+      ) : null}
+
+      {list.length === 0 ? (
+        <div className="px-4 py-14 text-center">
+          <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-surface text-muted shadow-[0_0_0_1px_var(--color-line)]">
+            <Search className="size-6" />
+          </div>
+          <p className="mt-4 font-serif text-xl text-fg">कोई शब्द नहीं मिला</p>
+          <p className="mt-1 text-sm text-muted">दूसरी संख्या या शब्द आज़माएँ।</p>
+          {(q || onlySaved) ? (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setOnlySaved(false);
+              }}
+              className="mt-4 rounded-full bg-surface px-5 py-2.5 text-sm font-medium text-accent shadow-[0_0_0_1px_var(--color-line)] hover:bg-surface-2"
+            >
+              सभी शब्द दिखाएँ
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <ul className="grid grid-cols-1 gap-2.5 px-3 pt-4 sm:px-4 md:grid-cols-2 md:gap-3 md:px-0 lg:grid-cols-3">
+          {list.map((s) => {
+            const saved = savedIds.includes(s.id);
+            return (
+              <li key={s.id}>
+                <Link
+                  to="/shabad/$id"
+                  params={{ id: String(s.id) }}
+                  className="card-elevated card-interactive flex items-center gap-3.5 px-3.5 py-3.5"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-sm font-semibold tabular-nums text-accent">
+                    {s.id}
+                  </span>
+                  <span className="line-clamp-2 min-w-0 flex-1 font-serif text-lg leading-snug text-fg">
+                    {s.opening}
+                  </span>
+                  {saved ? (
+                    <Bookmark className="size-4 shrink-0 fill-accent text-accent" />
+                  ) : (
+                    <ChevronRight className="size-4 shrink-0 text-muted" />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </main>
+  );
+}

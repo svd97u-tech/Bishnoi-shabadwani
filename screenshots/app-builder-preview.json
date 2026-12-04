@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "जम्भ वाणी",
+      "hasCanvas": false,
+      "bodyTextLen": 461,
+      "bodyTextHash": "26c01cccc2d8fd9e8207a2b4db2e1055488fb545b88fcd088ed0e4a4c72d3e45",
+      "bodyTextPrefix": "जय गुरु जम्भेश्वर जम्भ वाणी 120 शब्द, आरती, नियम और अमावस्या — प",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "जम्भ वाणी",
+      "hasCanvas": false,
+      "bodyTextLen": 536,
+      "bodyTextHash": "2098b53d85981248e1e2fa5fceca438adfd0f66602ac268afc9921370fb192fe",
+      "bodyTextPrefix": "जय गुरु जम्भेश्वर जम्भ वाणी 120 शब्द, आरती, नियम और अमावस्या — प",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

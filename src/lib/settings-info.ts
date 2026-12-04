@@ -1,0 +1,70 @@
+export type SettingsInfo = {
+  appVersion: string;
+  developerName: string;
+  developerRole: string;
+  developerPlace: string;
+  developerBio: string;
+  developerEmail: string;
+  developerWebsite: string;
+  sahayogHeading: string;
+  sahayogMessage: string;
+  upiId: string;
+  upiName: string;
+  supportNote: string;
+  communityNote: string;
+};
+
+export const SETTINGS_INFO_KEY = "about_sahayog_info";
+
+export const DEFAULT_SETTINGS_INFO: SettingsInfo = {
+  appVersion: "जम्भ वाणी v2.0",
+  developerName: "बिश्नोई समाज सेवा एवं डेवलपर टीम",
+  developerRole: "ऐप निर्माता व धर्म-साहित्य संकलक",
+  developerPlace: "राजस्थान · भारत",
+  developerBio:
+    "श्री गुरु जम्भेश्वर भगवान की पावन शब्दवाणी (120 शब्द), मंत्र, आरती, 29 नियम, पंचांग व बिश्नोई समाज के इतिहास को आधुनिक, सरल और विज्ञापन-मुक्त रूप में हर घर तक पहुँचाने का विनम्र प्रयास।",
+  developerEmail: "",
+  developerWebsite: "",
+  sahayogHeading: "जम्भ वाणी सेवा एवं सहयोग",
+  sahayogMessage:
+    "यह ऐप पूर्णतः निःशुल्क और विज्ञापन-मुक्त है। गुरु जम्भेश्वर भगवान की वाणी, शब्द-सुधार, सर्वर संचालन और नए भजन-साखी जोड़ने में आपका स्नेहपूर्ण सहयोग अत्यंत मूल्यवान है।",
+  upiId: "",
+  upiName: "जम्भ वाणी सेवा",
+  supportNote:
+    "आप नीचे दिए गए माध्यम से स्वेच्छा से सेवा-सहयोग कर सकते हैं या शब्दवाणी/मंत्र सुधार भेजकर ज्ञान-सेवा में जुड़ सकते हैं। (डेवलपर मोड से अपनी UPI ID या संपर्क विवरण जोड़ें।)",
+  communityNote:
+    "यदि किसी शब्द, मंत्र, आरती या धाम की तिथि में सुधार दिखे, तो डेवलपर को भेजें अथवा ऐप को परिवार व सत्संग समूह में साझा करें।",
+};
+
+export function normalizeSettingsInfo(raw: unknown): SettingsInfo {
+  const parsed =
+    typeof raw === "string"
+      ? (() => {
+          try {
+            return JSON.parse(raw);
+          } catch {
+            return null;
+          }
+        })()
+      : raw;
+  if (!parsed || typeof parsed !== "object") return DEFAULT_SETTINGS_INFO;
+  const obj = parsed as Partial<SettingsInfo>;
+  const pick = (key: keyof SettingsInfo): string =>
+    typeof obj[key] === "string" ? obj[key] : DEFAULT_SETTINGS_INFO[key];
+
+  return {
+    appVersion: pick("appVersion") || DEFAULT_SETTINGS_INFO.appVersion,
+    developerName: pick("developerName") || DEFAULT_SETTINGS_INFO.developerName,
+    developerRole: pick("developerRole") || DEFAULT_SETTINGS_INFO.developerRole,
+    developerPlace: pick("developerPlace"),
+    developerBio: pick("developerBio") || DEFAULT_SETTINGS_INFO.developerBio,
+    developerEmail: pick("developerEmail"),
+    developerWebsite: pick("developerWebsite"),
+    sahayogHeading: pick("sahayogHeading") || DEFAULT_SETTINGS_INFO.sahayogHeading,
+    sahayogMessage: pick("sahayogMessage") || DEFAULT_SETTINGS_INFO.sahayogMessage,
+    upiId: pick("upiId"),
+    upiName: pick("upiName") || DEFAULT_SETTINGS_INFO.upiName,
+    supportNote: pick("supportNote") || DEFAULT_SETTINGS_INFO.supportNote,
+    communityNote: pick("communityNote") || DEFAULT_SETTINGS_INFO.communityNote,
+  };
+}

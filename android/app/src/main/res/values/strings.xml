@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">जम्भ वाणी</string>
+    <string name="title_activity_main">जम्भ वाणी</string>
+    <string name="package_name">com.bishnoi.jambhvani</string>
+    <string name="custom_url_scheme">com.bishnoi.jambhvani</string>
+</resources>

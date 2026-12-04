@@ -1,0 +1,40 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "जम्भ वाणी",
+      "hasCanvas": false,
+      "bodyTextLen": 536,
+      "bodyTextHash": "2098b53d85981248e1e2fa5fceca438adfd0f66602ac268afc9921370fb192fe",
+      "bodyTextPrefix": "जय गुरु जम्भेश्वर जम्भ वाणी 120 शब्द, आरती, नियम और अमावस्या — प",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "जम्भ वाणी",
+      "hasCanvas": false,
+      "bodyTextLen": 536,
+      "bodyTextHash": "2098b53d85981248e1e2fa5fceca438adfd0f66602ac268afc9921370fb192fe",
+      "bodyTextPrefix": "जय गुरु जम्भेश्वर जम्भ वाणी 120 शब्द, आरती, नियम और अमावस्या — प",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": true,
+  "baselineReasons": [
+    "desktop: body text changed (461 -> 536 chars, hash mismatch)"
+  ]
+}

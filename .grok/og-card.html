@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: "Tiro Devanagari";
+    src: url("file:///workspace/.grok/fonts/TiroDevanagariHindi-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+  }
+  html, body {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: #14110e;
+  }
+  .stage {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    background: #14110e;
+    overflow: hidden;
+  }
+  svg.scene {
+    position: absolute;
+    inset: 0;
+    width: 1200px;
+    height: 630px;
+  }
+  .sheet {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%);
+    width: 900px;
+    background: #f4ecdf;
+    box-shadow: 0 18px 36px rgba(8, 6, 4, 0.4);
+  }
+  .sheet-inner {
+    margin: 14px;
+    border: 1.5px solid #d4652f;
+    outline: 1px solid rgba(212, 101, 47, 0.9);
+    outline-offset: 5px;
+    padding: 28px 48px 26px;
+    text-align: center;
+  }
+  h1 {
+    margin: 0;
+    font-family: "Tiro Devanagari", serif;
+    font-weight: 400;
+    font-size: 168px;
+    line-height: 1;
+    color: #14110e;
+    letter-spacing: 0;
+  }
+  .rule {
+    width: 132px;
+    height: 0;
+    margin: 16px auto 12px;
+    border-top: 1.5px solid #d4652f;
+    position: relative;
+  }
+  .rule::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -4.5px;
+    width: 7px;
+    height: 7px;
+    background: #d4652f;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .sub {
+    margin: 0;
+    font-family: "Tiro Devanagari", serif;
+    font-size: 28px;
+    line-height: 1;
+    color: #d4652f;
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <svg class="scene" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="1048" cy="92" r="36" fill="#f4ecdf"/>
+      <circle cx="1066" cy="80" r="30" fill="#14110e"/>
+      <path fill="#1c1814" d="M0 460 C180 408 320 488 500 450 C700 408 840 372 1040 418 C1130 440 1172 424 1200 430 L1200 630 L0 630 Z"/>
+      <path fill="#261e18" d="M0 530 C160 488 300 558 520 518 C740 478 900 540 1200 496 L1200 630 L0 630 Z"/>
+      <!-- khejri: flat crown, clear trunk, sitting on the near dune at the left -->
+      <g fill="#d4652f">
+        <path d="M118 392 L136 392 L146 548 L108 548 Z"/>
+        <path d="M18 352
+          C36 300 78 268 124 264
+          C148 228 188 216 214 246
+          C248 222 292 246 286 296
+          C318 318 286 356 228 350
+          C190 378 86 382 36 356
+          C22 366 12 364 18 352 Z"/>
+        <path d="M78 318
+          C96 286 124 274 146 286
+          C132 304 108 316 86 314 Z"/>
+      </g>
+      <!-- clay lamp -->
+      <path fill="#d4652f" d="M1004 508
+        C1016 492 1078 490 1096 508
+        C1084 534 1056 542 1048 540
+        C1024 536 1010 524 1004 508 Z"/>
+      <path fill="#f4ecdf" d="M1046 504
+        C1054 486 1060 470 1050 456
+        C1046 474 1038 490 1034 504
+        C1038 508 1042 508 1046 504 Z"/>
+    </svg>
+    <div class="sheet">
+      <div class="sheet-inner">
+        <h1>जम्भ वाणी</h1>
+        <div class="rule"></div>
+        <p class="sub">गुरु जम्भेश्वर</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
