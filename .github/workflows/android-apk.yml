@@ -61,7 +61,6 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/jambh-vani-debug.apk"
 
       - name: Build Signed Release APK (when keystore secret is set)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         working-directory: android
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -69,11 +68,15 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
-          ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk "../dist-apk/jambh-vani-release.apk"
-          rm -f "$RUNNER_TEMP/release.keystore"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "../dist-apk/jambh-vani-release.apk"
+            rm -f "$RUNNER_TEMP/release.keystore"
+          else
+            echo "Skipping release APK: ANDROID_KEYSTORE_BASE64 secret not configured."
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
