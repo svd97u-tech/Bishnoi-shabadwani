@@ -1,4 +1,5 @@
-const GITHUB_LATEST_API = "https://api.github.com/repos/svd97u-tech/jambh-vani/releases/latest";
+const GITHUB_LATEST_API =
+  "https://api.github.com/repos/svd97u-tech/Bishnoi-shabadwani/releases/latest";
 
 const CORS_HEADERS = {
   "access-control-allow-origin": "*",
@@ -20,7 +21,7 @@ type ApkMeta = {
 };
 
 let cachedMeta: { value: ApkMeta; at: number } | null = null;
-const META_TTL_MS = 60_000;
+const META_TTL_MS = 15_000;
 
 async function resolveLatestApkMeta(): Promise<ApkMeta> {
   if (cachedMeta && Date.now() - cachedMeta.at < META_TTL_MS) {
@@ -79,7 +80,7 @@ export default async function apkHandler(event: ApkEvent): Promise<Response> {
         headers: {
           ...CORS_HEADERS,
           "content-type": "application/json; charset=utf-8",
-          "cache-control": "public, max-age=60",
+          "cache-control": "no-cache",
         },
       });
     }
