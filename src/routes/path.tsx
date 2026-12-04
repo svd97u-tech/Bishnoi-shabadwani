@@ -92,13 +92,13 @@ function PathPage() {
         </div>
 
         <div className="mt-3 flex items-center gap-3">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-2 p-0.5 ring-1 ring-line/60">
             <div
-              className="h-full rounded-full bg-accent transition-all duration-300"
-              style={{ width: `${pct}%` }}
+              className="h-full rounded-full bg-gradient-to-r from-accent via-gold to-[#ffd782] transition-all duration-500 shadow-[0_0_10px_rgba(240,186,88,0.5)]"
+              style={{ width: `${Math.max(4, pct)}%` }}
             />
           </div>
-          <span className="shrink-0 text-xs font-medium tabular-nums text-muted">
+          <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-accent ring-1 ring-accent/25">
             {shabad.id} / 120 ({pct}%)
           </span>
         </div>

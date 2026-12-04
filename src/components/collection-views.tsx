@@ -91,6 +91,27 @@ function subscribeCollectionData(
   };
 }
 
+const COLLECTION_LS_PREFIX = "jv_v4_col_";
+
+function readColLocal(kind: SharedCategory): CollectionInitialData | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(`${COLLECTION_LS_PREFIX}${kind}`);
+    return raw ? (JSON.parse(raw) as CollectionInitialData) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeColLocal(kind: SharedCategory, data: CollectionInitialData): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(`${COLLECTION_LS_PREFIX}${kind}`, JSON.stringify(data));
+  } catch {
+    // ignore storage quota
+  }
+}
+
 export function invalidateCollectionCache(kind?: SharedCategory): void {
   if (kind) {
     collectionClientCache.delete(kind);
@@ -103,9 +124,9 @@ export function invalidateCollectionCache(kind?: SharedCategory): void {
 
 async function fetchCollectionFresh(kind: SharedCategory): Promise<CollectionInitialData> {
   const [ovRows, sharedRows, orderRaw] = await Promise.all([
-    listPieceOverrides({ data: { kind } }).catch(() => [] as PieceOverride[]),
-    listSharedTexts({ data: { category: kind } }).catch(() => [] as SharedText[]),
-    getSiteConfig({ data: { key: `order_${kind}` } }).catch(() => null),
+    listPieceOverrides({ data: { kind } }),
+    listSharedTexts({ data: { category: kind } }),
+    getSiteConfig({ data: { key: `order_${kind}` } }),
   ]);
   const overrides: Record<string, PieceOverride> = {};
   for (const r of ovRows) overrides[r.id] = r;
@@ -126,12 +147,26 @@ export function refreshCollectionInitialData(
     .then((data) => {
       if (typeof window !== "undefined") {
         collectionClientCache.set(kind, { data, at: Date.now() });
+        writeColLocal(kind, data);
         const subs = collectionListeners.get(kind);
         if (subs) {
           for (const cb of subs) cb(data);
         }
       }
       return data;
+    })
+    .catch(() => {
+      const local = readColLocal(kind);
+      if (local) {
+        collectionClientCache.set(kind, { data: local, at: Date.now() });
+        return local;
+      }
+      return {
+        kind,
+        overrides: {},
+        customRows: [],
+        savedOrder: null,
+      };
     })
     .finally(() => {
       collectionInflight.delete(kind);
@@ -144,16 +179,21 @@ export async function loadCollectionInitialData(
   kind: SharedCategory,
 ): Promise<CollectionInitialData> {
   if (typeof window === "undefined") {
-    return fetchCollectionFresh(kind);
+    return fetchCollectionFresh(kind).catch(() => ({
+      kind,
+      overrides: {},
+      customRows: [],
+      savedOrder: null,
+    }));
   }
   const hit = collectionClientCache.get(kind);
   if (hit && Date.now() - hit.at < COLLECTION_CACHE_TTL_MS) {
     return hit.data;
   }
-  // Return immediately on client so navigation is 0ms; refresh silently in background
+  const local = hit?.data ?? readColLocal(kind);
   void refreshCollectionInitialData(kind);
   return (
-    hit?.data ?? {
+    local ?? {
       kind,
       overrides: {},
       customRows: [],

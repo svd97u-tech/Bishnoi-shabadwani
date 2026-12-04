@@ -123,30 +123,76 @@ function ShabadList() {
         <div className="grid grid-cols-1 gap-3 px-3 pt-4 sm:px-4 md:grid-cols-2 md:px-0">
           <Link
             to="/path"
-            className="card-elevated card-interactive block bg-surface-2 p-4"
+            className="card-elevated card-interactive group relative block overflow-hidden border border-gold/25 bg-gradient-to-br from-accent/14 via-surface to-surface-2 p-4"
           >
-            <div className="flex items-center gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-accent-fg shadow-sm">
-                <Flame className="size-5" />
-              </span>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full bg-gold/15 blur-2xl transition-transform duration-300 group-hover:scale-125"
+            />
+            <div className="relative flex items-center gap-3.5">
+              <div className="relative grid size-13 shrink-0 place-items-center">
+                <svg className="-rotate-90 size-13" viewBox="0 0 52 52" aria-hidden="true">
+                  <circle
+                    cx="26"
+                    cy="26"
+                    r="21"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3.5"
+                    className="text-line/70"
+                  />
+                  <circle
+                    cx="26"
+                    cy="26"
+                    r="21"
+                    fill="none"
+                    stroke="url(#shabadPathRing)"
+                    strokeWidth="3.8"
+                    strokeLinecap="round"
+                    strokeDasharray={2 * Math.PI * 21}
+                    strokeDashoffset={2 * Math.PI * 21 * (1 - havanPct / 100)}
+                    className="transition-all duration-500"
+                  />
+                  <defs>
+                    <linearGradient id="shabadPathRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#e57235" />
+                      <stop offset="100%" stopColor="#f0ba58" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <span className="absolute grid size-8 place-items-center rounded-full bg-accent/18 text-accent">
+                  <Flame className="size-4" />
+                </span>
+              </div>
+
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-fg">क्रम से हवन पाठ जारी रखें</span>
-                  <span className="text-xs font-medium tabular-nums text-accent">
-                    {currentHavan} / 120
+                  <span className="text-sm font-semibold text-fg">क्रम से हवन पाठ जारी रखें</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent/18 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-accent ring-1 ring-accent/25">
+                    {currentHavan}/120 · {havanPct}%
                   </span>
                 </div>
-                <span className="mt-0.5 block truncate text-xs text-muted">
+                <span className="mt-1 block truncate text-xs text-muted">
                   {havanShabad ? `शब्द ${havanShabad.id} · ${havanShabad.opening}` : "120 शब्द क्रम से पढ़ें"}
                 </span>
               </div>
-              <ChevronRight className="size-4 shrink-0 text-muted" />
+              <ChevronRight className="size-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" />
             </div>
-            <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-bg/70">
-              <div
-                className="h-full rounded-full bg-accent transition-all duration-300"
-                style={{ width: `${havanPct}%` }}
-              />
+
+            <div className="relative mt-3">
+              <div className="h-2.5 overflow-hidden rounded-full bg-bg/80 p-0.5 shadow-inner ring-1 ring-line/60">
+                <div
+                  className="relative h-full rounded-full bg-gradient-to-r from-accent via-gold to-[#ffd782] transition-all duration-500 shadow-[0_0_12px_rgba(240,186,88,0.55)]"
+                  style={{ width: `${Math.max(4, havanPct)}%` }}
+                />
+              </div>
+              <div className="mt-1.5 flex items-center justify-between text-[10px] font-medium tabular-nums text-muted">
+                <span>प्रारंभ</span>
+                <span className={currentHavan >= 30 ? "text-gold" : ""}>30</span>
+                <span className={currentHavan >= 60 ? "text-gold" : ""}>60</span>
+                <span className={currentHavan >= 90 ? "text-gold" : ""}>90</span>
+                <span className={currentHavan >= 120 ? "text-good font-semibold" : ""}>120 पूर्ण</span>
+              </div>
             </div>
           </Link>
 

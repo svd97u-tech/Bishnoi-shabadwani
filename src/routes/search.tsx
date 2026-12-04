@@ -10,7 +10,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Shabad } from "@/data/content";
 import { searchAppContent, type GlobalSearchSection } from "@/lib/global-search";
 import {
@@ -44,6 +44,29 @@ function SearchPage() {
   const navigate = Route.useNavigate();
 
   const [filter, setFilter] = useState<"all" | GlobalSearchSection>("all");
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const focusInput = () => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      const len = el.value.length;
+      try {
+        el.setSelectionRange(len, len);
+      } catch {
+        // ignore selection range errors
+      }
+    };
+    const raf = window.requestAnimationFrame(focusInput);
+    const t1 = window.setTimeout(focusInput, 60);
+    const t2 = window.setTimeout(focusInput, 180);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, []);
   const [overrides, setOverrides] = useState<Record<number, Shabad>>(() => {
     const map: Record<number, Shabad> = {};
     for (const r of loaderRows) map[r.id] = r;
@@ -107,6 +130,9 @@ function SearchPage() {
             <span className="sr-only">पूरे ऐप में खोजें</span>
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted" />
             <input
+              id="global-search-input"
+              ref={inputRef}
+              autoFocus
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);

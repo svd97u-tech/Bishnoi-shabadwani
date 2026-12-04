@@ -6,6 +6,7 @@ import {
   Flame,
   Globe,
   HandHeart,
+  Info,
   Lock,
   Mail,
   MapPin,
@@ -595,6 +596,22 @@ function SettingsPage() {
               </div>
             </form>
           ) : null}
+        </section>
+        <section className="card-elevated border border-gold/25 bg-gradient-to-br from-gold/10 via-surface to-surface p-5">
+          <div className="flex items-start gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gold/18 text-gold">
+              <Info className="size-4.5" />
+            </span>
+            <div>
+              <h2 className="font-serif text-lg text-fg">सूचना एवं अस्वीकरण (Disclaimer)</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                इस ऐप में शब्दवाणी, मंत्र, साखियाँ, भजन, आरती और साहित्य को शुद्ध रूप में प्रस्तुत
+                करने का पूरा प्रयास किया गया है। फिर भी हो सकता है कि अभी कुछ सूचनाओं या शब्दों में
+                अंतर अथवा टंकण त्रुटि हो — इनमें लगातार सुधार व अपडेट करने का कार्य जारी है।
+                आपके मूल्यवान सुझाव व सुधार सादर आमंत्रित हैं।
+              </p>
+            </div>
+          </div>
         </section>
       </div>
     </main>

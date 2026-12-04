@@ -166,7 +166,16 @@ export function Shell({ children }: { children: ReactNode }) {
             <BookOpen className="size-4.5 sm:size-5" strokeWidth={shabadwaniOn ? 2.2 : 1.85} />
             <span>शब्दवाणी</span>
           </Link>
-          <Link to="/search" className={itemClass(searchOn)}>
+          <Link
+            to="/search"
+            onClick={() => {
+              window.setTimeout(() => {
+                const el = document.getElementById("global-search-input");
+                if (el instanceof HTMLInputElement) el.focus();
+              }, 30);
+            }}
+            className={itemClass(searchOn)}
+          >
             {searchOn ? <span className="absolute -top-0.5 h-0.5 w-5 rounded-full bg-[#f0ba58]" /> : null}
             <Search className="size-4.5 sm:size-5" strokeWidth={searchOn ? 2.2 : 1.85} />
             <span>खोज</span>

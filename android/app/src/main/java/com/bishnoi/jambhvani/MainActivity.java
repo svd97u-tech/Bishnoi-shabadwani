@@ -14,6 +14,13 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            WebView wv = getBridge().getWebView();
+            wv.setFocusable(true);
+            wv.setFocusableInTouchMode(true);
+            wv.getSettings().setMediaPlaybackRequiresUserGesture(false);
+        }
+
         getOnBackPressedDispatcher().addCallback(
             this,
             new OnBackPressedCallback(true) {

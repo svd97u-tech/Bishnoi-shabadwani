@@ -22,7 +22,6 @@ import {
   type HomeSectionId,
 } from "@/components/developer-home-panel";
 import { HinduCalendarWidget } from "@/components/hindu-calendar";
-import { ThemeToggle } from "@/components/reader";
 import { shabadById, shabads, type Shabad } from "@/data/content";
 import {
   cities,
@@ -516,8 +515,26 @@ function Home() {
               {homeConfig.bannerSubtitle}
             </p>
           </div>
-          <div className="self-start">
-            <ThemeToggle />
+          <div className="relative flex shrink-0 items-center justify-center self-center">
+            <span
+              aria-hidden="true"
+              className="slow-spin pointer-events-none absolute -inset-2.5 rounded-full border border-dashed border-[#f2c14e]/55"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-1 animate-pulse rounded-full bg-[#f2c14e]/20 blur-md"
+            />
+            <Link
+              to="/jivani"
+              aria-label="श्री गुरु जम्भेश्वर भगवान जीवनी"
+              className="relative block size-20 overflow-hidden rounded-full border-2 border-[#f2c14e]/80 bg-black p-0.5 shadow-[0_0_28px_rgba(242,193,78,0.42)] transition-transform duration-200 hover:scale-105 active:scale-95 sm:size-24"
+            >
+              <img
+                src="/images/guru-logo.jpg"
+                alt="श्री गुरु जम्भेश्वर भगवान"
+                className="size-full rounded-full object-cover"
+              />
+            </Link>
           </div>
         </div>
       </header>
