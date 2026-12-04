@@ -3,6 +3,8 @@ import {
   Bookmark,
   ChevronRight,
   Code2,
+  Download,
+  ExternalLink,
   Flame,
   Globe,
   HandHeart,
@@ -14,6 +16,7 @@ import {
   Pencil,
   RotateCcw,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Sun,
   Unlock,
@@ -61,6 +64,50 @@ function SettingsPage() {
     rawInfo ? normalizeSettingsInfo(rawInfo) : DEFAULT_SETTINGS_INFO,
   );
   const [hasSaved, setHasSaved] = useState(() => Boolean(rawInfo));
+  const [apkRelease, setApkRelease] = useState<{
+    tag: string;
+    url: string;
+    sizeMb: string | null;
+  }>({
+    tag: "v1.7.0",
+    url: "https://github.com/svd97u-tech/jambh-vani/releases/latest",
+    sizeMb: null,
+  });
+
+  useEffect(() => {
+    let active = true;
+    fetch("https://api.github.com/repos/svd97u-tech/jambh-vani/releases/latest", {
+      headers: { Accept: "application/vnd.github+json" },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (data: {
+          tag_name?: string;
+          html_url?: string;
+          assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>;
+        } | null) => {
+          if (!active || !data) return;
+          const apk = data.assets?.find((a) => a.name?.endsWith(".apk") && a.browser_download_url);
+          if (apk?.browser_download_url) {
+            setApkRelease({
+              tag: data.tag_name ?? "latest",
+              url: apk.browser_download_url,
+              sizeMb: apk.size ? `${(apk.size / (1024 * 1024)).toFixed(1)} MB` : null,
+            });
+          } else if (data.html_url) {
+            setApkRelease((prev) => ({
+              ...prev,
+              tag: data.tag_name ?? prev.tag,
+              url: data.html_url ?? prev.url,
+            }));
+          }
+        },
+      )
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
   const [editing, setEditing] = useState(false);
   const [pinPrompt, setPinPrompt] = useState(false);
   const [pinInput, setPinInput] = useState("");
@@ -597,6 +644,45 @@ function SettingsPage() {
               </div>
             </form>
           ) : null}
+        </section>
+        <section className="card-elevated border border-accent/25 bg-gradient-to-br from-accent/10 via-surface to-surface p-5">
+          <div className="flex items-start gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/18 text-accent">
+              <Smartphone className="size-4.5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-serif text-lg text-fg">Android ऐप (APK डाउनलोड / अपडेट)</h2>
+                <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-accent">
+                  {apkRelease.tag}
+                  {apkRelease.sizeMb ? ` · ${apkRelease.sizeMb}` : ""}
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
+                बिना इंटरनेट के पूरा ऐप चलाने तथा नवीनतम संस्करण पाने के लिए आधिकारिक Android APK डाउनलोड या अपडेट करें।
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <a
+                  href={apkRelease.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-medium text-accent-fg shadow-sm transition-transform active:scale-95"
+                >
+                  <Download className="size-4" />
+                  <span>नया APK डाउनलोड करें</span>
+                </a>
+                <a
+                  href="https://github.com/svd97u-tech/jambh-vani/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-medium text-fg shadow-[0_0_0_1px_var(--color-line)] hover:text-accent"
+                >
+                  <span>सभी वर्ज़न</span>
+                  <ExternalLink className="size-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
         </section>
         <section className="card-elevated border border-gold/25 bg-gradient-to-br from-gold/10 via-surface to-surface p-5">
           <div className="flex items-start gap-3">

@@ -226,7 +226,7 @@ function Home() {
     }
 
     if (sectionId === "daily_havan") {
-      const ringRadius = 20;
+      const ringRadius = 17;
       const ringCircumference = 2 * Math.PI * ringRadius;
       const ringOffset = ringCircumference * (1 - havanPct / 100);
       return (
@@ -238,21 +238,21 @@ function Home() {
             <Link
               to="/shabad/$id"
               params={{ id: String(daily.id) }}
-              className="card-elevated card-interactive group relative flex flex-col justify-between overflow-hidden p-3.5 pl-5 sm:p-4 sm:pl-5"
+              className="card-elevated card-interactive group relative flex flex-col justify-between overflow-hidden p-3 pl-4.5 sm:p-3.5 sm:pl-5"
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b from-gold via-accent to-gold/40"
+                className="pointer-events-none absolute inset-y-3 left-0 w-1 rounded-r-full bg-gradient-to-b from-gold via-accent to-gold/40"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-3 -bottom-6 select-none font-serif text-8xl leading-none text-gold/8 transition-transform duration-300 group-hover:scale-105"
+                className="pointer-events-none absolute -right-2 -bottom-5 select-none font-serif text-7xl leading-none text-gold/8 transition-transform duration-300 group-hover:scale-105"
               >
                 ॐ
               </span>
               <div className="relative flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/14 px-2.5 py-0.5 text-xs font-medium text-gold ring-1 ring-gold/25">
-                  <Sparkles className="size-3.5" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/14 px-2 py-0.5 text-[11px] font-medium text-gold ring-1 ring-gold/25">
+                  <Sparkles className="size-3" />
                   आज का शब्द · {daily.id}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-accent">
@@ -260,14 +260,14 @@ function Home() {
                   <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>
-              <p className="relative mt-3 line-clamp-3 font-serif text-xl leading-relaxed text-fg">
+              <p className="relative mt-2 line-clamp-2 font-serif text-lg leading-snug text-fg">
                 “{daily.opening}”
               </p>
             </Link>
           ) : null}
 
           <section
-            className="card-elevated relative flex flex-col justify-between overflow-hidden touch-pan-y p-3.5 sm:p-4"
+            className="card-elevated relative flex flex-col justify-between overflow-hidden touch-pan-y p-3 sm:p-3.5"
             {...havanSwipe.bind}
           >
             <div
@@ -275,25 +275,25 @@ function Home() {
               className="pointer-events-none absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-gold/8"
             />
             <div className="relative flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="relative grid size-12 shrink-0 place-items-center">
-                  <svg className="-rotate-90 size-12" viewBox="0 0 48 48" aria-hidden="true">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="relative grid size-10 shrink-0 place-items-center">
+                  <svg className="-rotate-90 size-10" viewBox="0 0 42 42" aria-hidden="true">
                     <circle
-                      cx="24"
-                      cy="24"
+                      cx="21"
+                      cy="21"
                       r={ringRadius}
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="3"
+                      strokeWidth="2.8"
                       className="text-line/80"
                     />
                     <circle
-                      cx="24"
-                      cy="24"
+                      cx="21"
+                      cy="21"
                       r={ringRadius}
                       fill="none"
                       stroke="url(#havanRingGrad)"
-                      strokeWidth="3.2"
+                      strokeWidth="3"
                       strokeLinecap="round"
                       strokeDasharray={ringCircumference}
                       strokeDashoffset={ringOffset}
@@ -306,25 +306,25 @@ function Home() {
                       </linearGradient>
                     </defs>
                   </svg>
-                  <span className="absolute grid size-8 place-items-center rounded-full bg-accent/18 text-accent">
-                    <Flame className="size-4" />
+                  <span className="absolute grid size-7 place-items-center rounded-full bg-accent/18 text-accent">
+                    <Flame className="size-3.5" />
                   </span>
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-fg">शब्दवाणी · हवन पाठ</p>
-                  <p className="text-xs tabular-nums text-gold">
+                  <p className="truncate text-sm font-medium text-fg">शब्दवाणी · हवन पाठ</p>
+                  <p className="text-[11px] tabular-nums text-gold">
                     शब्द {currentHavan} / 120 · {havanPct}%
                   </p>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   disabled={currentHavan <= 1}
                   onClick={() => setHavanAt(currentHavan - 1)}
                   aria-label="पिछला हवन शब्द"
-                  className="grid size-9 place-items-center rounded-full bg-surface text-fg shadow-[0_0_0_1px_var(--color-line)] transition-transform active:scale-90 disabled:opacity-35"
+                  className="grid size-8 place-items-center rounded-full bg-surface text-fg shadow-[0_0_0_1px_var(--color-line)] transition-transform active:scale-90 disabled:opacity-35"
                 >
                   <ChevronLeft className="size-4" />
                 </button>
@@ -333,7 +333,7 @@ function Home() {
                   disabled={currentHavan >= 120}
                   onClick={() => setHavanAt(currentHavan + 1)}
                   aria-label="अगला हवन शब्द"
-                  className="grid size-9 place-items-center rounded-full bg-surface text-fg shadow-[0_0_0_1px_var(--color-line)] transition-transform active:scale-90 disabled:opacity-35"
+                  className="grid size-8 place-items-center rounded-full bg-surface text-fg shadow-[0_0_0_1px_var(--color-line)] transition-transform active:scale-90 disabled:opacity-35"
                 >
                   <ChevronRight className="size-4" />
                 </button>
@@ -343,21 +343,18 @@ function Home() {
             <Link
               to="/path"
               style={havanSwipe.style}
-              className="relative mt-3 block rounded-2xl bg-surface/75 p-3.5 shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors hover:bg-surface"
+              className="relative mt-2 flex items-center justify-between gap-2 rounded-xl bg-surface/75 px-3 py-2 shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors hover:bg-surface"
             >
-              <p className="line-clamp-2 font-serif text-lg leading-snug text-fg">
+              <p className="min-w-0 flex-1 truncate font-serif text-[15px] leading-snug text-fg">
                 {hydrated && havan ? havan.opening : "क्रम से 120 शब्द पढ़ें"}
               </p>
-              <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-muted">
-                <span className="truncate">← स्वाइप से शब्द बदलें →</span>
-                <span className="inline-flex shrink-0 items-center gap-1 font-medium text-accent">
-                  पूरा पाठ खोलें
-                  <ArrowUpRight className="size-3.5" />
-                </span>
-              </div>
+              <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-medium text-accent">
+                खोलें
+                <ArrowUpRight className="size-3" />
+              </span>
             </Link>
 
-            <div className="relative mt-3">
+            <div className="relative mt-2">
               <HavanProgressTrack current={currentHavan} compact />
             </div>
           </section>
@@ -369,33 +366,41 @@ function Home() {
       const visibleTiles = homeConfig.tiles.filter((t) => !t.hidden);
       if (visibleTiles.length === 0) return null;
       return (
-        <div key="tiles" className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5">
+        <div key="tiles" className="mt-2.5 grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3">
           {visibleTiles.map((tile, idx) => {
             const aura = TILE_AURAS[idx % TILE_AURAS.length];
             return (
               <Link
                 key={tile.id}
                 to={tile.to}
-                className="card-elevated card-interactive group relative flex items-center gap-2.5 overflow-hidden px-3 py-2.5 sm:px-3.5 sm:py-3"
+                className="card-elevated card-interactive group relative flex flex-col justify-between overflow-hidden p-3 sm:p-3.5"
               >
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${aura} opacity-80 transition-opacity group-hover:opacity-100`}
+                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${aura} opacity-85 transition-opacity group-hover:opacity-100`}
                 />
-                <span className="relative grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent/25 via-accent/12 to-gold/20 text-accent shadow-xs ring-1 ring-gold/25">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-2 -bottom-2 scale-125 text-fg/5 transition-transform duration-300 group-hover:scale-150 group-hover:text-accent/12"
+                >
                   {renderTileIcon(tile.icon)}
                 </span>
-                <div className="relative min-w-0 flex-1">
-                  <span className="block truncate font-serif text-[15px] leading-tight font-medium text-fg sm:text-base">
+                <div className="relative flex items-center justify-between">
+                  <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-accent/25 via-accent/12 to-gold/20 text-accent shadow-xs ring-1 ring-gold/25">
+                    {renderTileIcon(tile.icon)}
+                  </span>
+                  <ChevronRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+                </div>
+                <div className="relative mt-2.5">
+                  <span className="block font-serif text-[17px] leading-snug text-fg sm:text-lg">
                     {tile.title}
                   </span>
                   {tile.subtitle ? (
-                    <span className="mt-0.5 block truncate text-[11px] leading-snug text-muted">
+                    <span className="mt-0.5 block text-[11px] leading-snug text-muted sm:text-xs">
                       {tile.subtitle}
                     </span>
                   ) : null}
                 </div>
-                <ChevronRight className="relative size-3.5 shrink-0 text-muted/75 transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
               </Link>
             );
           })}

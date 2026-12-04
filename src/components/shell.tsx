@@ -133,6 +133,9 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <h2 className="text-sacred mt-6 font-serif text-3xl tracking-tight">शब्दवाणी</h2>
+          <p className="mt-1 text-xs font-medium tracking-wider text-[#f0ba58]/90">
+            ॥ विष्णु विष्णु तू भण रे प्राणी ॥
+          </p>
           <div className="mt-5 h-1 w-32 overflow-hidden rounded-full bg-white/10">
             <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-[#f0ba58] to-[#e57235]" />
           </div>
