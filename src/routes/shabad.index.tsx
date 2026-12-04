@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bookmark, ChevronRight, Flame, Search, X } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, Flame, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { HavanProgressTrack } from "@/components/havan-progress";
 import { shabadById, shabads, type Shabad } from "@/data/content";
 import {
   getCachedShabadOverrides,
@@ -9,7 +10,7 @@ import {
 import { useHydrated, useVault } from "@/lib/store";
 
 export const Route = createFileRoute("/shabad/")({
-  head: () => ({ meta: [{ title: "शब्दवाणी · 120 शब्द" }] }),
+  head: () => ({ meta: [{ title: "बिश्नोई शब्दवाणी · 120 शब्द" }] }),
   staleTime: 300_000,
   loader: () => getCachedShabadOverrides(),
   component: ShabadList,
@@ -23,6 +24,7 @@ function ShabadList() {
   const setOnlySaved = useVault((s) => s.setOnlySaved);
   const favorites = useVault((s) => s.favorites);
   const havanAt = useVault((s) => s.havanAt);
+  const setHavanAt = useVault((s) => s.setHavanAt);
   const hydrated = useHydrated();
   const [overrides, setOverrides] = useState<Record<number, Shabad>>(() => {
     const map: Record<number, Shabad> = {};
@@ -121,16 +123,13 @@ function ShabadList() {
 
       {!q && !onlySaved ? (
         <div className="grid grid-cols-1 gap-3 px-3 pt-4 sm:px-4 md:grid-cols-2 md:px-0">
-          <Link
-            to="/path"
-            className="card-elevated card-interactive group relative block overflow-hidden border border-gold/25 bg-gradient-to-br from-accent/14 via-surface to-surface-2 p-4"
-          >
+          <section className="card-elevated group relative overflow-hidden border border-gold/25 bg-gradient-to-br from-accent/14 via-surface to-surface-2 p-4">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full bg-gold/15 blur-2xl transition-transform duration-300 group-hover:scale-125"
+              className="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full bg-gold/15 blur-2xl"
             />
-            <div className="relative flex items-center gap-3.5">
-              <div className="relative grid size-13 shrink-0 place-items-center">
+            <div className="relative flex items-center gap-3">
+              <Link to="/path" className="relative grid size-13 shrink-0 place-items-center">
                 <svg className="-rotate-90 size-13" viewBox="0 0 52 52" aria-hidden="true">
                   <circle
                     cx="26"
@@ -163,38 +162,46 @@ function ShabadList() {
                 <span className="absolute grid size-8 place-items-center rounded-full bg-accent/18 text-accent">
                   <Flame className="size-4" />
                 </span>
-              </div>
+              </Link>
 
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-fg">क्रम से हवन पाठ जारी रखें</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-accent/18 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-accent ring-1 ring-accent/25">
-                    {currentHavan}/120 · {havanPct}%
-                  </span>
+              <Link to="/path" className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm font-semibold text-fg">क्रम से हवन पाठ</span>
+                  <ChevronRight className="size-4 text-accent" />
                 </div>
-                <span className="mt-1 block truncate text-xs text-muted">
-                  {havanShabad ? `शब्द ${havanShabad.id} · ${havanShabad.opening}` : "120 शब्द क्रम से पढ़ें"}
+                <span className="mt-0.5 block truncate text-xs text-muted">
+                  {havanShabad
+                    ? `शब्द ${havanShabad.id} · ${havanShabad.opening}`
+                    : "120 शब्द क्रम से पढ़ें"}
                 </span>
+              </Link>
+
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  disabled={currentHavan <= 1}
+                  onClick={() => setHavanAt(currentHavan - 1)}
+                  aria-label="पिछला हवन शब्द"
+                  className="grid size-8 place-items-center rounded-full bg-surface text-fg shadow-[0_0_0_1px_var(--color-line)] transition-transform active:scale-90 disabled:opacity-35"
+                >
+                  <ChevronLeft className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  disabled={currentHavan >= 120}
+                  onClick={() => setHavanAt(currentHavan + 1)}
+                  aria-label="अगला हवन शब्द"
+                  className="grid size-8 place-items-center rounded-full bg-surface text-fg shadow-[0_0_0_1px_var(--color-line)] transition-transform active:scale-90 disabled:opacity-35"
+                >
+                  <ChevronRight className="size-4" />
+                </button>
               </div>
-              <ChevronRight className="size-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" />
             </div>
 
-            <div className="relative mt-3">
-              <div className="h-2.5 overflow-hidden rounded-full bg-bg/80 p-0.5 shadow-inner ring-1 ring-line/60">
-                <div
-                  className="relative h-full rounded-full bg-gradient-to-r from-accent via-gold to-[#ffd782] transition-all duration-500 shadow-[0_0_12px_rgba(240,186,88,0.55)]"
-                  style={{ width: `${Math.max(4, havanPct)}%` }}
-                />
-              </div>
-              <div className="mt-1.5 flex items-center justify-between text-[10px] font-medium tabular-nums text-muted">
-                <span>प्रारंभ</span>
-                <span className={currentHavan >= 30 ? "text-gold" : ""}>30</span>
-                <span className={currentHavan >= 60 ? "text-gold" : ""}>60</span>
-                <span className={currentHavan >= 90 ? "text-gold" : ""}>90</span>
-                <span className={currentHavan >= 120 ? "text-good font-semibold" : ""}>120 पूर्ण</span>
-              </div>
-            </div>
-          </Link>
+            <Link to="/path" className="relative mt-3.5 block">
+              <HavanProgressTrack current={currentHavan} />
+            </Link>
+          </section>
 
           <div className="card-elevated flex items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0">

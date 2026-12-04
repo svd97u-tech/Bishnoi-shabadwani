@@ -17,7 +17,7 @@ export type SettingsInfo = {
 export const SETTINGS_INFO_KEY = "about_sahayog_info";
 
 export const DEFAULT_SETTINGS_INFO: SettingsInfo = {
-  appVersion: "शब्दवाणी v2.0",
+  appVersion: "बिश्नोई शब्दवाणी v1.5",
   developerName: "बिश्नोई समाज सेवा एवं डेवलपर टीम",
   developerRole: "ऐप निर्माता व धर्म-साहित्य संकलक",
   developerPlace: "राजस्थान · भारत",
@@ -25,11 +25,11 @@ export const DEFAULT_SETTINGS_INFO: SettingsInfo = {
     "श्री गुरु जम्भेश्वर भगवान की पावन शब्दवाणी (120 शब्द), मंत्र, आरती, 29 नियम, पंचांग व बिश्नोई समाज के इतिहास को आधुनिक, सरल और विज्ञापन-मुक्त रूप में हर घर तक पहुँचाने का विनम्र प्रयास।",
   developerEmail: "",
   developerWebsite: "",
-  sahayogHeading: "शब्दवाणी सेवा एवं सहयोग",
+  sahayogHeading: "बिश्नोई शब्दवाणी सेवा एवं सहयोग",
   sahayogMessage:
     "यह ऐप पूर्णतः निःशुल्क और विज्ञापन-मुक्त है। गुरु जम्भेश्वर भगवान की वाणी, शब्द-सुधार, सर्वर संचालन और नए भजन-साखी जोड़ने में आपका स्नेहपूर्ण सहयोग अत्यंत मूल्यवान है।",
   upiId: "",
-  upiName: "शब्दवाणी सेवा",
+  upiName: "बिश्नोई शब्दवाणी सेवा",
   supportNote:
     "आप नीचे दिए गए माध्यम से स्वेच्छा से सेवा-सहयोग कर सकते हैं या शब्दवाणी/मंत्र सुधार भेजकर ज्ञान-सेवा में जुड़ सकते हैं। (डेवलपर मोड से अपनी UPI ID या संपर्क विवरण जोड़ें।)",
   communityNote:

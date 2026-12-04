@@ -22,7 +22,8 @@ import { useEffect, useState } from "react";
 import { FontStudio } from "@/components/font-studio";
 import { PageHeader } from "@/components/reader";
 import { useDeveloperPin } from "@/lib/admin";
-import { deleteSiteConfig, getSiteConfig, saveSiteConfig } from "@/lib/developer";
+import { deleteSiteConfig, saveSiteConfig } from "@/lib/developer";
+import { getSiteConfigCached } from "@/lib/remote-sync";
 import { cities, type CityId } from "@/lib/panchang";
 import {
   DEFAULT_SETTINGS_INFO,
@@ -34,9 +35,9 @@ import { verifyAdminPin } from "@/lib/shared-texts";
 import { DEFAULT_DARK_BRIGHTNESS, DEFAULT_LIGHT_BRIGHTNESS, useHydrated, useVault } from "@/lib/store";
 
 export const Route = createFileRoute("/settings")({
-  head: () => ({ meta: [{ title: "सेटिंग्स व डेवलपर · शब्दवाणी" }] }),
+  head: () => ({ meta: [{ title: "सेटिंग्स व डेवलपर · बिश्नोई शब्दवाणी" }] }),
   loader: async () => {
-    const rawInfo = await getSiteConfig({ data: { key: SETTINGS_INFO_KEY } }).catch(() => null);
+    const rawInfo = await getSiteConfigCached(SETTINGS_INFO_KEY).catch(() => null);
     return { rawInfo };
   },
   component: SettingsPage,

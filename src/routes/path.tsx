@@ -5,14 +5,19 @@ import { shabadById, type Shabad } from "@/data/content";
 import {
   BookmarkButton,
   FontControls,
+  ShabadSaarCard,
   VerseBlock,
 } from "@/components/reader";
+import { HavanProgressTrack } from "@/components/havan-progress";
 import { useSmoothSwipe } from "@/components/swipe-deck";
-import { listShabadOverrides } from "@/lib/shared-texts";
+import {
+  getCachedShabadOverrides,
+  subscribeShabadOverrides,
+} from "@/lib/shabad-cache";
 import { useHydrated, useVault } from "@/lib/store";
 
 export const Route = createFileRoute("/path")({
-  head: () => ({ meta: [{ title: "हवन पाठ · शब्दवाणी" }] }),
+  head: () => ({ meta: [{ title: "हवन पाठ · बिश्नोई शब्दवाणी" }] }),
   component: PathPage,
 });
 
@@ -34,18 +39,17 @@ function PathPage() {
   });
 
   useEffect(() => {
-    let active = true;
-    void listShabadOverrides()
-      .then((rows) => {
-        if (!active) return;
-        const map: Record<number, Shabad> = {};
-        for (const r of rows) map[r.id] = r;
-        setOverrides(map);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
+    const sync = () => {
+      void getCachedShabadOverrides()
+        .then((rows) => {
+          const map: Record<number, Shabad> = {};
+          for (const r of rows) map[r.id] = r;
+          setOverrides(map);
+        })
+        .catch(() => undefined);
     };
+    sync();
+    return subscribeShabadOverrides(sync);
   }, []);
 
   useEffect(() => {
@@ -71,7 +75,6 @@ function PathPage() {
   }
 
   const done = havanAt >= 120;
-  const pct = Math.round((shabad.id / 120) * 100);
 
   return (
     <main className="min-h-[calc(100dvh-7rem)] touch-pan-y pb-6">
@@ -91,16 +94,8 @@ function PathPage() {
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-3">
-          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-2 p-0.5 ring-1 ring-line/60">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-accent via-gold to-[#ffd782] transition-all duration-500 shadow-[0_0_10px_rgba(240,186,88,0.5)]"
-              style={{ width: `${Math.max(4, pct)}%` }}
-            />
-          </div>
-          <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-accent ring-1 ring-accent/25">
-            {shabad.id} / 120 ({pct}%)
-          </span>
+        <div className="mt-3">
+          <HavanProgressTrack current={shabad.id} compact />
         </div>
       </header>
 
@@ -128,6 +123,7 @@ function PathPage() {
 
         <article className="px-3 pt-4 pb-5 sm:px-4" style={swipe.style}>
           <VerseBlock text={shabad.text} badge={`हवन · ${shabad.id} / 120`} />
+          <ShabadSaarCard id={shabad.id} />
           <p className="mt-3 text-center text-xs text-muted">
             ← बाएँ या दाएँ स्वाइप करके शब्द बदलें →
           </p>

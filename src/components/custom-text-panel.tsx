@@ -2,6 +2,12 @@ import { Pencil, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDeveloperPin } from "@/lib/admin";
 import {
+  COLLECTION_LS_PREFIX,
+  isOfflineBundleOrigin,
+  readLocalJson,
+  syncFromRemoteServer,
+} from "@/lib/remote-sync";
+import {
   addSharedText,
   deleteSharedText,
   listSharedTexts,
@@ -38,6 +44,19 @@ export function CustomTextSection({ category }: { category: SharedCategory }) {
 
   useEffect(() => {
     let active = true;
+    if (isOfflineBundleOrigin()) {
+      void syncFromRemoteServer().finally(() => {
+        if (!active) return;
+        const cached = readLocalJson<{ customRows?: SharedText[] }>(
+          `${COLLECTION_LS_PREFIX}${category}`,
+        );
+        setItems(Array.isArray(cached?.customRows) ? cached.customRows : []);
+        setLoading(false);
+      });
+      return () => {
+        active = false;
+      };
+    }
     void listSharedTexts({ data: { category } })
       .then((rows) => {
         if (active) setItems(rows);

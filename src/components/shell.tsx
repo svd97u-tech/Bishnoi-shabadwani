@@ -2,6 +2,7 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { BookOpen, CircleDot, Home, Search, Settings } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { applyActiveFonts } from "@/lib/fonts";
+import { isOfflineBundleOrigin } from "@/lib/remote-sync";
 import { applyThemeDom, useHydrated, useVault } from "@/lib/store";
 
 declare global {
@@ -73,6 +74,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    if (isOfflineBundleOrigin()) return;
     void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
   }, []);
 
@@ -103,7 +105,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {showSplash ? (
         <div
           role="status"
-          aria-label="शब्दवाणी लोड हो रहा है"
+          aria-label="बिश्नोई शब्दवाणी लोड हो रहा है"
           onClick={() => {
             launchSplashShown = true;
             setFadingSplash(true);
@@ -130,7 +132,7 @@ export function Shell({ children }: { children: ReactNode }) {
               />
             </div>
           </div>
-          <h2 className="text-sacred mt-6 font-serif text-3xl tracking-tight">शब्दवाणी</h2>
+          <h2 className="text-sacred mt-6 font-serif text-3xl tracking-tight">बिश्नोई शब्दवाणी</h2>
           <p className="mt-1 text-xs font-medium tracking-wider text-[#f0ba58]/90">
             ॥ विष्णु विष्णु तू भण रे प्राणी ॥
           </p>

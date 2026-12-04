@@ -1,34 +1,21 @@
 import type { Shabad } from "@/data/content";
 import { getSiteConfig } from "@/lib/developer";
+import {
+  HOME_LS_KEY,
+  isOfflineBundleOrigin,
+  readLocalJson,
+  SHABAD_LS_KEY,
+  SYNC_EVENT,
+  syncFromRemoteServer,
+  writeLocalJson,
+} from "@/lib/remote-sync";
 import { listShabadOverrides } from "@/lib/shared-texts";
-
-const SHABAD_LS_KEY = "jv_v4_shabad_overrides";
-const HOME_LS_KEY = "jv_v4_home_layout";
 
 let cachedRows: Shabad[] | null = null;
 let inflight: Promise<Shabad[]> | null = null;
 let cachedAt = 0;
 const TTL_MS = 5 * 60 * 1000;
 const listeners = new Set<(rows: Shabad[]) => void>();
-
-function readLocalJson<T>(key: string): T | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeLocalJson(key: string, value: unknown): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // ignore storage quota errors
-  }
-}
 
 function notify(rows: Shabad[]): void {
   for (const cb of listeners) cb(rows);
@@ -42,6 +29,23 @@ export function subscribeShabadOverrides(cb: (rows: Shabad[]) => void): () => vo
 }
 
 export function refreshShabadOverrides(): Promise<Shabad[]> {
+  if (isOfflineBundleOrigin()) {
+    if (!inflight) {
+      inflight = syncFromRemoteServer()
+        .then(() => {
+          const rows = readLocalJson<Shabad[]>(SHABAD_LS_KEY) ?? [];
+          cachedRows = rows;
+          cachedAt = Date.now();
+          notify(rows);
+          return rows;
+        })
+        .finally(() => {
+          inflight = null;
+        });
+    }
+    return inflight;
+  }
+
   if (!inflight) {
     inflight = listShabadOverrides()
       .then((rows) => {
@@ -105,6 +109,23 @@ export function setCachedHomeLayout(raw: string | null): void {
 }
 
 export function refreshHomeLayout(): Promise<string | null> {
+  if (isOfflineBundleOrigin()) {
+    if (!homeLayoutInflight) {
+      homeLayoutInflight = syncFromRemoteServer()
+        .then(() => {
+          homeLayoutRaw = readLocalJson<string | null>(HOME_LS_KEY);
+          homeLayoutLoaded = true;
+          homeLayoutAt = Date.now();
+          for (const cb of homeListeners) cb(homeLayoutRaw);
+          return homeLayoutRaw;
+        })
+        .finally(() => {
+          homeLayoutInflight = null;
+        });
+    }
+    return homeLayoutInflight;
+  }
+
   if (!homeLayoutInflight) {
     homeLayoutInflight = getSiteConfig({ data: { key: "home_layout" } })
       .then((raw) => {
@@ -148,5 +169,15 @@ if (typeof window !== "undefined") {
   window.addEventListener("online", () => {
     void refreshShabadOverrides();
     void refreshHomeLayout();
+  });
+  window.addEventListener(SYNC_EVENT, () => {
+    cachedRows = readLocalJson<Shabad[]>(SHABAD_LS_KEY);
+    cachedAt = Date.now();
+    if (cachedRows) notify(cachedRows);
+
+    homeLayoutRaw = readLocalJson<string | null>(HOME_LS_KEY);
+    homeLayoutLoaded = true;
+    homeLayoutAt = Date.now();
+    for (const cb of homeListeners) cb(homeLayoutRaw);
   });
 }

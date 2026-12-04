@@ -22,10 +22,11 @@ import {
 import { PageHeader } from "@/components/reader";
 import { niyam, type Niyam } from "@/data/content";
 import { useDeveloperPin } from "@/lib/admin";
-import { deleteSiteConfig, getSiteConfig, saveSiteConfig } from "@/lib/developer";
+import { deleteSiteConfig, saveSiteConfig } from "@/lib/developer";
+import { getSiteConfigCached, subscribeRemoteSync } from "@/lib/remote-sync";
 
 export const Route = createFileRoute("/niyam")({
-  head: () => ({ meta: [{ title: "29 नियम · शब्दवाणी" }] }),
+  head: () => ({ meta: [{ title: "29 नियम · बिश्नोई शब्दवाणी" }] }),
   component: NiyamPage,
 });
 
@@ -53,18 +54,23 @@ function NiyamPage() {
 
   useEffect(() => {
     let active = true;
-    void getSiteConfig({ data: { key: CONFIG_KEY } })
-      .then((raw) => {
-        if (!active) return;
-        const parsed = parseConfigArray<Niyam>(raw);
-        if (parsed) {
-          setItems(parsed);
-          setHasSaved(true);
-        }
-      })
-      .catch(() => undefined);
+    const load = () => {
+      void getSiteConfigCached(CONFIG_KEY)
+        .then((raw) => {
+          if (!active) return;
+          const parsed = parseConfigArray<Niyam>(raw);
+          if (parsed) {
+            setItems(parsed);
+            setHasSaved(true);
+          }
+        })
+        .catch(() => undefined);
+    };
+    load();
+    const unsub = subscribeRemoteSync(load);
     return () => {
       active = false;
+      unsub();
     };
   }, []);
 

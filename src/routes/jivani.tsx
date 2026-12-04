@@ -9,12 +9,13 @@ import {
 import { PageHeader } from "@/components/reader";
 import { bishnoiHistory, jivani } from "@/data/content";
 import { useDeveloperPin } from "@/lib/admin";
-import { deleteSiteConfig, getSiteConfig, saveSiteConfig } from "@/lib/developer";
+import { deleteSiteConfig, saveSiteConfig } from "@/lib/developer";
+import { getSiteConfigCached, subscribeRemoteSync } from "@/lib/remote-sync";
 
 type StorySection = (typeof jivani)[number];
 
 export const Route = createFileRoute("/jivani")({
-  head: () => ({ meta: [{ title: "जीवनी व इतिहास · श्री गुरु जम्भेश्वर · शब्दवाणी" }] }),
+  head: () => ({ meta: [{ title: "जीवनी व इतिहास · श्री गुरु जम्भेश्वर · बिश्नोई शब्दवाणी" }] }),
   component: JivaniPage,
 });
 
@@ -33,24 +34,29 @@ function JivaniPage() {
 
   useEffect(() => {
     let active = true;
-    void Promise.all([
-      getSiteConfig({ data: { key: "jivani_items" } }).catch(() => null),
-      getSiteConfig({ data: { key: "history_items" } }).catch(() => null),
-    ]).then(([rawJ, rawH]) => {
-      if (!active) return;
-      const pj = parseConfigArray<StorySection>(rawJ);
-      if (pj) {
-        setJivaniItems(pj);
-        setSavedJivani(true);
-      }
-      const ph = parseConfigArray<StorySection>(rawH);
-      if (ph) {
-        setHistoryItems(ph);
-        setSavedHistory(true);
-      }
-    });
+    const load = () => {
+      void Promise.all([
+        getSiteConfigCached("jivani_items").catch(() => null),
+        getSiteConfigCached("history_items").catch(() => null),
+      ]).then(([rawJ, rawH]) => {
+        if (!active) return;
+        const pj = parseConfigArray<StorySection>(rawJ);
+        if (pj) {
+          setJivaniItems(pj);
+          setSavedJivani(true);
+        }
+        const ph = parseConfigArray<StorySection>(rawH);
+        if (ph) {
+          setHistoryItems(ph);
+          setSavedHistory(true);
+        }
+      });
+    };
+    load();
+    const unsub = subscribeRemoteSync(load);
     return () => {
       active = false;
+      unsub();
     };
   }, []);
 

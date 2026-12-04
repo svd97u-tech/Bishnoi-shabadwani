@@ -127,7 +127,6 @@ export const DEFAULT_HOME_CONFIG: HomeConfig = {
   dhamSubtitle: "मुकाम, समराथल धोरा, पीपासर, खेजड़ली व अन्य पावन धाम",
   sections: [
     { id: "panchang", label: "आज का पंचांग व कैलेंडर" },
-    { id: "search_saved", label: "शब्द खोज" },
     { id: "daily_havan", label: "आज का शब्द व हवन पाठ" },
     { id: "tiles", label: "मुख्य टाइल्स ग्रिड" },
     { id: "dham_banner", label: "दर्शनीय स्थल बैनर" },

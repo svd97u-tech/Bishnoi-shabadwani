@@ -10,3 +10,5 @@ dist-apk
 .node_modules.lock
 *.jks
 *.keystore
+capacitor-www/
+android/app/src/main/assets/public/

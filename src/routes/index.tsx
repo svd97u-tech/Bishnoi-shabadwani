@@ -22,6 +22,7 @@ import {
   type HomeSectionId,
 } from "@/components/developer-home-panel";
 import { HinduCalendarWidget } from "@/components/hindu-calendar";
+import { HavanProgressTrack } from "@/components/havan-progress";
 import { shabadById, shabads, type Shabad } from "@/data/content";
 import {
   cities,
@@ -356,11 +357,8 @@ function Home() {
               </div>
             </Link>
 
-            <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-bg/70">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-accent to-gold transition-all duration-300"
-                style={{ width: `${havanPct}%` }}
-              />
+            <div className="relative mt-3">
+              <HavanProgressTrack current={currentHavan} compact />
             </div>
           </section>
         </div>

@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { useHydrated, useVault } from "@/lib/store";
 
 export const Route = createFileRoute("/jaap")({
-  head: () => ({ meta: [{ title: "जाप व ध्यान · शब्दवाणी" }] }),
+  head: () => ({ meta: [{ title: "जाप व ध्यान · बिश्नोई शब्दवाणी" }] }),
   component: JaapPage,
 });
 

@@ -9,10 +9,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "शब्दवाणी" },
+      { title: "बिश्नोई शब्दवाणी" },
       {
         name: "description",
-        content: "गुरु जम्भेश्वर की 120 शब्दवाणी, आरती, भजन, 29 नियम, अमावस्या और जाप।",
+        content: "बिश्नोई शब्दवाणी — श्री गुरु जम्भेश्वर भगवान की 120 शब्दवाणी, आरती, भजन, 29 नियम, अमावस्या और जाप।",
       },
       { name: "theme-color", content: "#fbf7ef" },
     ],

@@ -11,6 +11,7 @@ import {
   shabads,
   type Shabad,
 } from "@/data/content";
+import { shabadSaar } from "@/data/shabad-saar";
 import type { CustomItem } from "@/lib/store";
 
 export type GlobalSearchSection =
@@ -75,16 +76,17 @@ export function searchAppContent(
 
   for (const base of shabads) {
     const s = shabadOverrides[base.id] ?? base;
+    const saar = shabadSaar[s.id] ?? "";
     const title = `शब्द ${s.id} · ${s.opening}`;
     const exact = isNumeric && String(s.id) === q;
-    const rank = matchRank(title, s.text, q, exact);
+    const rank = matchRank(title, `${s.text}\n${saar}`, q, exact);
     if (rank >= 0) {
       results.push({
         key: `shabad-${s.id}`,
         section: "shabad",
         sectionLabel: "शब्दवाणी",
         title: `शब्द ${s.id}`,
-        snippet: makeSnippet(s.opening + " — " + s.text, q),
+        snippet: makeSnippet(`${s.opening} — ${saar || s.text}`, q),
         to: "/shabad/$id",
         params: { id: String(s.id) },
         rank,

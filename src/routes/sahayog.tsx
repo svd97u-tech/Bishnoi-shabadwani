@@ -16,6 +16,14 @@ import { PageHeader } from "@/components/reader";
 import { useDeveloperPin } from "@/lib/admin";
 import { deleteSiteConfig, getSiteConfig, saveSiteConfig } from "@/lib/developer";
 import {
+  isOfflineBundleOrigin,
+  readLocalJson,
+  SETTINGS_LS_KEY,
+  SYNC_EVENT,
+  syncFromRemoteServer,
+  writeLocalJson,
+} from "@/lib/remote-sync";
+import {
   DEFAULT_SETTINGS_INFO,
   normalizeSettingsInfo,
   SETTINGS_INFO_KEY,
@@ -23,7 +31,7 @@ import {
 } from "@/lib/settings-info";
 
 export const Route = createFileRoute("/sahayog")({
-  head: () => ({ meta: [{ title: "सहयोग व सेवा · शब्दवाणी" }] }),
+  head: () => ({ meta: [{ title: "सहयोग व सेवा · बिश्नोई शब्दवाणी" }] }),
   component: SahayogPage,
 });
 
@@ -38,10 +46,27 @@ function SahayogPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    const applyCached = () => {
+      const cached = readLocalJson<string>(SETTINGS_LS_KEY);
+      if (cached) {
+        setInfo(normalizeSettingsInfo(cached));
+        setHasSaved(true);
+      }
+    };
+    applyCached();
+    if (isOfflineBundleOrigin()) {
+      void syncFromRemoteServer();
+      window.addEventListener(SYNC_EVENT, applyCached);
+      return () => {
+        window.removeEventListener(SYNC_EVENT, applyCached);
+      };
+    }
+
     let active = true;
     void getSiteConfig({ data: { key: SETTINGS_INFO_KEY } })
       .then((raw) => {
         if (!active || !raw) return;
+        writeLocalJson(SETTINGS_LS_KEY, raw);
         setInfo(normalizeSettingsInfo(raw));
         setHasSaved(true);
       })
@@ -99,7 +124,7 @@ function SahayogPage() {
       <PageHeader
         backTo="/settings"
         title="सहयोग व सेवा"
-        subtitle="शब्दवाणी सेवा अभियान में योगदान"
+        subtitle="बिश्नोई शब्दवाणी सेवा अभियान में योगदान"
       />
 
       <div className="space-y-4 px-3 pt-4 sm:px-4 md:px-0">

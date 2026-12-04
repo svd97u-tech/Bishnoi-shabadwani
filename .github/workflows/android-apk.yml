@@ -45,6 +45,9 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Build offline SPA bundle for Capacitor
+        run: npm run build:cap
+
       - name: Sync Capacitor Android project
         run: npx cap sync android
 

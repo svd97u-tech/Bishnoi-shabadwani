@@ -24,6 +24,14 @@ import {
 import { useSmoothSwipe } from "@/components/swipe-deck";
 import { useDeveloperPin } from "@/lib/admin";
 import {
+  COLLECTION_LS_PREFIX,
+  isOfflineBundleOrigin,
+  readLocalJson,
+  SYNC_EVENT,
+  syncFromRemoteServer,
+  writeLocalJson,
+} from "@/lib/remote-sync";
+import {
   buildUnifiedCollection,
   COLLECTION_META,
   parseCustomRouteId,
@@ -91,25 +99,12 @@ function subscribeCollectionData(
   };
 }
 
-const COLLECTION_LS_PREFIX = "jv_v4_col_";
-
 function readColLocal(kind: SharedCategory): CollectionInitialData | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(`${COLLECTION_LS_PREFIX}${kind}`);
-    return raw ? (JSON.parse(raw) as CollectionInitialData) : null;
-  } catch {
-    return null;
-  }
+  return readLocalJson<CollectionInitialData>(`${COLLECTION_LS_PREFIX}${kind}`);
 }
 
 function writeColLocal(kind: SharedCategory, data: CollectionInitialData): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(`${COLLECTION_LS_PREFIX}${kind}`, JSON.stringify(data));
-  } catch {
-    // ignore storage quota
-  }
+  writeLocalJson(`${COLLECTION_LS_PREFIX}${kind}`, data);
 }
 
 export function invalidateCollectionCache(kind?: SharedCategory): void {
@@ -123,6 +118,17 @@ export function invalidateCollectionCache(kind?: SharedCategory): void {
 }
 
 async function fetchCollectionFresh(kind: SharedCategory): Promise<CollectionInitialData> {
+  if (isOfflineBundleOrigin()) {
+    await syncFromRemoteServer();
+    return (
+      readColLocal(kind) ?? {
+        kind,
+        overrides: {},
+        customRows: [],
+        savedOrder: null,
+      }
+    );
+  }
   const [ovRows, sharedRows, orderRaw] = await Promise.all([
     listPieceOverrides({ data: { kind } }),
     listSharedTexts({ data: { category: kind } }),
@@ -1060,4 +1066,16 @@ export function CollectionReaderView({
       </div>
     </main>
   );
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener(SYNC_EVENT, () => {
+    for (const [kind, subs] of collectionListeners.entries()) {
+      const fresh = readColLocal(kind);
+      if (fresh) {
+        collectionClientCache.set(kind, { data: fresh, at: Date.now() });
+        for (const cb of subs) cb(fresh);
+      }
+    }
+  });
 }

@@ -9,10 +9,11 @@ import {
 import { PageHeader } from "@/components/reader";
 import { dhams, type Dham } from "@/data/content";
 import { useDeveloperPin } from "@/lib/admin";
-import { deleteSiteConfig, getSiteConfig, saveSiteConfig } from "@/lib/developer";
+import { deleteSiteConfig, saveSiteConfig } from "@/lib/developer";
+import { getSiteConfigCached, subscribeRemoteSync } from "@/lib/remote-sync";
 
 export const Route = createFileRoute("/dham")({
-  head: () => ({ meta: [{ title: "दर्शनीय स्थल · अष्टधाम · शब्दवाणी" }] }),
+  head: () => ({ meta: [{ title: "दर्शनीय स्थल · अष्टधाम · बिश्नोई शब्दवाणी" }] }),
   component: DhamPage,
 });
 
@@ -29,18 +30,23 @@ function DhamPage() {
 
   useEffect(() => {
     let active = true;
-    void getSiteConfig({ data: { key: CONFIG_KEY } })
-      .then((raw) => {
-        if (!active) return;
-        const parsed = parseConfigArray<Dham>(raw);
-        if (parsed) {
-          setItems(parsed);
-          setHasSaved(true);
-        }
-      })
-      .catch(() => undefined);
+    const load = () => {
+      void getSiteConfigCached(CONFIG_KEY)
+        .then((raw) => {
+          if (!active) return;
+          const parsed = parseConfigArray<Dham>(raw);
+          if (parsed) {
+            setItems(parsed);
+            setHasSaved(true);
+          }
+        })
+        .catch(() => undefined);
+    };
+    load();
+    const unsub = subscribeRemoteSync(load);
     return () => {
       active = false;
+      unsub();
     };
   }, []);
 

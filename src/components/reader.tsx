@@ -6,10 +6,12 @@ import {
   Minus,
   Moon,
   Plus,
+  Sparkles,
   Sun,
   Type,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { shabadSaar } from "@/data/shabad-saar";
 import { BUILTIN_HINDI_FONTS } from "@/lib/fonts";
 import { useHydrated, useVault } from "@/lib/store";
 import { verseLines, verseSizeClass } from "@/lib/verse";
@@ -232,6 +234,32 @@ export function VerseBlock({
         <span className="h-px w-14 bg-gradient-to-l from-transparent to-gold/55" />
       </div>
     </div>
+  );
+}
+
+export function ShabadSaarCard({ id }: { id: number }) {
+  const saar = shabadSaar[id];
+  if (!saar) return null;
+
+  return (
+    <section
+      aria-label={`शब्द ${id} का मुख्य संदेश`}
+      className="mt-4 overflow-hidden rounded-2xl border border-gold/25 bg-gradient-to-br from-surface via-surface to-accent/[0.06] px-4 py-4 shadow-sm sm:px-5"
+    >
+      <div className="mb-2 flex items-center gap-2">
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-accent/20 to-gold/20 text-gold ring-1 ring-gold/30">
+          <Sparkles className="size-3.5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-semibold tracking-wider text-gold uppercase">
+            शब्द {id} · मुख्य संदेश / सार
+          </p>
+        </div>
+      </div>
+      <p className="font-serif text-[15px] leading-relaxed text-fg/92 sm:text-base">
+        {saar}
+      </p>
+    </section>
   );
 }
 

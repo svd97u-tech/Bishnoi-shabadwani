@@ -20,7 +20,7 @@ import {
 import { useHydrated, useVault } from "@/lib/store";
 
 export const Route = createFileRoute("/search")({
-  head: () => ({ meta: [{ title: "खोज · शब्दवाणी" }] }),
+  head: () => ({ meta: [{ title: "खोज · बिश्नोई शब्दवाणी" }] }),
   staleTime: 300_000,
   loader: () => getCachedShabadOverrides(),
   component: SearchPage,

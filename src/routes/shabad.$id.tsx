@@ -6,6 +6,7 @@ import {
   BookmarkButton,
   FontControls,
   ReaderTop,
+  ShabadSaarCard,
   VerseBlock,
 } from "@/components/reader";
 import { useSmoothSwipe } from "@/components/swipe-deck";
@@ -177,6 +178,7 @@ function ShabadPage() {
 
         <article className="px-3 pt-4 pb-5 sm:px-4" style={swipe.style}>
           <VerseBlock text={shabad.text} badge={`शब्द ${shabad.id}`} />
+          <ShabadSaarCard id={shabad.id} />
           <p className="mt-3 text-center text-xs text-muted">
             ← बाएँ या दाएँ स्वाइप करके शब्द बदलें →
           </p>
