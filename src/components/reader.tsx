@@ -158,51 +158,78 @@ export function FontControls() {
   );
 }
 
-export function VerseBlock({ text, badge }: { text: string; badge?: string }) {
+export function VerseBlock({
+  text,
+  badge,
+  flow = false,
+}: {
+  text: string;
+  badge?: string;
+  flow?: boolean;
+}) {
   const scale = useVault((s) => s.fontScale);
-  const lines = verseLines(text);
+  const lines = verseLines(text, { splitOnSingleDanda: !flow });
   return (
-    <div className="card-elevated fade-up relative overflow-hidden px-5 py-7 sm:px-8 sm:py-9">
-      {/* Sacred illuminated corner ornaments */}
-      <span
+    <div className="sacred-reader-card fade-up relative overflow-hidden px-5 py-7 sm:px-8 sm:py-9">
+      {/* Modern interactive radiant halos */}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-3 left-3 size-4 rounded-tl-md border-t-2 border-l-2 border-gold/45"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-3 right-3 size-4 rounded-tr-md border-t-2 border-r-2 border-gold/45"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-3 left-3 size-4 rounded-bl-md border-b-2 border-l-2 border-gold/45"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute right-3 bottom-3 size-4 rounded-br-md border-r-2 border-b-2 border-gold/45"
+        className="pointer-events-none absolute -top-20 -right-16 size-56 rounded-full bg-accent/12 blur-3xl transition-opacity duration-500"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-accent/10 via-gold/5 to-transparent"
+        className="pointer-events-none absolute -bottom-24 -left-16 size-56 rounded-full bg-gold/12 blur-3xl transition-opacity duration-500"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/65 to-transparent"
+      />
+
+      {/* Sacred illuminated corner ornaments */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-3 left-3 size-4 rounded-tl-md border-t-2 border-l-2 border-gold/50"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-3 right-3 size-4 rounded-tr-md border-t-2 border-r-2 border-gold/50"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-3 left-3 size-4 rounded-bl-md border-b-2 border-l-2 border-gold/50"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 bottom-3 size-4 rounded-br-md border-r-2 border-b-2 border-gold/50"
       />
 
       <div className="relative mb-5 flex items-center gap-3">
         <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/45" />
-        <span className="rounded-full bg-gold/12 px-3 py-0.5 font-serif text-xs tracking-wider text-gold ring-1 ring-gold/25">
+        <span className="rounded-full bg-gradient-to-r from-accent/16 via-gold/16 to-accent/16 px-3.5 py-0.5 font-serif text-xs tracking-wider text-gold ring-1 ring-gold/30 shadow-xs">
           {badge ?? "॥ ॐ ॥"}
         </span>
         <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/45" />
       </div>
       <div className={`relative font-serif text-fg ${verseSizeClass(scale)}`}>
-        {lines.map((line, i) => (
-          <p key={i} className="mb-3.5 break-words last:mb-0">
-            {line}
-          </p>
-        ))}
+        {lines.map((rawLine, i) => {
+          const isBold = rawLine.startsWith("**") && rawLine.endsWith("**") && rawLine.length > 4;
+          const cleanLine = isBold ? rawLine.slice(2, -2).trim() : rawLine;
+          return (
+            <p
+              key={i}
+              className={`break-words transition-colors duration-200 ${
+                flow ? "mb-2.5 last:mb-0" : "mb-3.5 last:mb-0"
+              } ${isBold ? "font-bold text-fg" : ""}`}
+            >
+              {cleanLine}
+            </p>
+          );
+        })}
       </div>
       <div className="relative mt-6 flex items-center justify-center gap-2">
-        <span className="h-px w-12 bg-gradient-to-r from-transparent to-gold/50" />
-        <span className="size-2 rotate-45 rounded-[2px] bg-gold/70" />
-        <span className="h-px w-12 bg-gradient-to-l from-transparent to-gold/50" />
+        <span className="h-px w-14 bg-gradient-to-r from-transparent to-gold/55" />
+        <span className="size-2 rotate-45 rounded-[2px] bg-gold/80 shadow-[0_0_8px_var(--color-gold)]" />
+        <span className="h-px w-14 bg-gradient-to-l from-transparent to-gold/55" />
       </div>
     </div>
   );

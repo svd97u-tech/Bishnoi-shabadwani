@@ -860,7 +860,7 @@ export function CollectionReaderView({
         ) : null}
 
         <article className="px-3 pt-4 pb-3 sm:px-4" style={swipe.style}>
-          <VerseBlock text={piece.text} badge={badgeText} />
+          <VerseBlock text={piece.text} badge={badgeText} flow={kind === "mantra"} />
         </article>
 
         <p className="px-3 pb-4 text-center text-[11px] text-muted sm:px-4">

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { searchAppContent, type GlobalSearchSection } from "@/lib/global-search";
 import { useSmoothSwipe } from "@/components/swipe-deck";
 import {
   ArrowUpRight,
@@ -89,11 +90,30 @@ function Home() {
 
   const query = useVault((s) => s.query);
   const setQuery = useVault((s) => s.setQuery);
+  const customItems = useVault((s) => s.customItems);
   const havanAt = useVault((s) => s.havanAt);
   const setHavanAt = useVault((s) => s.setHavanAt);
   const cityId = useVault((s) => s.city);
   const hydrated = useHydrated();
   const navigate = Route.useNavigate();
+  const [searchFilter, setSearchFilter] = useState<"all" | GlobalSearchSection>("all");
+
+  const trimmedQuery = query.trim();
+  const allMatches = useMemo(
+    () => (trimmedQuery ? searchAppContent(trimmedQuery, overrides, hydrated ? customItems : []) : []),
+    [trimmedQuery, overrides, hydrated, customItems],
+  );
+  const filteredMatches = useMemo(
+    () => (searchFilter === "all" ? allMatches : allMatches.filter((r) => r.section === searchFilter)),
+    [allMatches, searchFilter],
+  );
+  const availableSections = useMemo(() => {
+    const seen = new Map<GlobalSearchSection, string>();
+    for (const m of allMatches) {
+      if (!seen.has(m.section)) seen.set(m.section, m.sectionLabel);
+    }
+    return Array.from(seen.entries());
+  }, [allMatches]);
 
   const havanSwipe = useSmoothSwipe({
     itemKey: hydrated ? havanAt : 1,
@@ -228,35 +248,117 @@ function Home() {
 
     if (sectionId === "search_saved") {
       return (
-        <form
-          key="search_saved"
-          className="mt-3.5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void navigate({ to: "/shabad" });
-          }}
-        >
-          <label className="relative block">
-            <span className="sr-only">शब्द खोजें</span>
-            <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="शब्द, संख्या (1–120) या पंक्ति खोजें..."
-              className="w-full rounded-2xl bg-surface py-3.5 pr-11 pl-12 text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none transition-shadow placeholder:text-muted focus:shadow-[0_0_0_2px_var(--color-accent)]"
-            />
-            {query ? (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label="खोज साफ करें"
-                className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
-              >
-                <X className="size-4" />
-              </button>
-            ) : null}
-          </label>
-        </form>
+        <div key="search_saved" className="mt-3.5">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const top = filteredMatches[0];
+              if (top) {
+                void navigate(top.params ? { to: top.to, params: top.params } : { to: top.to });
+              } else {
+                void navigate({ to: "/shabad" });
+              }
+            }}
+          >
+            <label className="relative block">
+              <span className="sr-only">पूरे ऐप में खोजें</span>
+              <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
+              <input
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSearchFilter("all");
+                }}
+                placeholder="शब्द, मंत्र, भजन, आरती, साखी, व्याख्या या नियम खोजें..."
+                className="w-full rounded-2xl bg-surface py-3.5 pr-11 pl-12 text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none transition-shadow placeholder:text-muted focus:shadow-[0_0_0_2px_var(--color-accent)]"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setSearchFilter("all");
+                  }}
+                  aria-label="खोज साफ करें"
+                  className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
+                >
+                  <X className="size-4" />
+                </button>
+              ) : null}
+            </label>
+          </form>
+
+          {trimmedQuery ? (
+            <div className="card-elevated mt-2.5 overflow-hidden p-3 sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+                <span className="text-xs font-semibold text-accent">
+                  पूरे ऐप में खोज परिणाम ({filteredMatches.length})
+                </span>
+                {availableSections.length > 1 ? (
+                  <div className="flex flex-wrap gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setSearchFilter("all")}
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                        searchFilter === "all"
+                          ? "bg-accent text-accent-fg"
+                          : "bg-surface-2 text-muted hover:text-fg"
+                      }`}
+                    >
+                      सभी ({allMatches.length})
+                    </button>
+                    {availableSections.map(([sec, label]) => (
+                      <button
+                        key={sec}
+                        type="button"
+                        onClick={() => setSearchFilter(sec)}
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                          searchFilter === sec
+                            ? "bg-accent text-accent-fg"
+                            : "bg-surface-2 text-muted hover:text-fg"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+
+              {filteredMatches.length === 0 ? (
+                <p className="py-4 text-center text-sm text-muted">
+                  “{trimmedQuery}” से संबंधित कोई शब्द, मंत्र, भजन, आरती या नियम नहीं मिला।
+                </p>
+              ) : (
+                <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
+                  {filteredMatches.slice(0, 30).map((item) => (
+                    <Link
+                      key={item.key}
+                      to={item.to}
+                      {...(item.params ? { params: item.params } : {})}
+                      className="flex items-start justify-between gap-2.5 rounded-xl bg-surface-2/65 p-2.5 transition-colors hover:bg-surface-2 active:scale-[0.99]"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent">
+                            {item.sectionLabel}
+                          </span>
+                          <span className="truncate font-serif text-sm font-semibold text-fg">
+                            {item.title}
+                          </span>
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
+                          {item.snippet}
+                        </p>
+                      </div>
+                      <ChevronRight className="mt-1 size-4 shrink-0 text-muted" />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
+        </div>
       );
     }
 

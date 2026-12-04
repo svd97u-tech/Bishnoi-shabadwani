@@ -1,12 +1,20 @@
-export function verseLines(text: string): string[] {
+export function verseLines(
+  text: string,
+  options?: { splitOnSingleDanda?: boolean },
+): string[] {
+  const splitOnSingleDanda = options?.splitOnSingleDanda ?? true;
   const normalized = text
     .replace(/।{2,}/g, "॥")
     .replace(/\s+([।॥])/g, "$1")
     .replace(/([^\S\r\n])+/g, " ")
     .trim();
 
+  const splitRe = splitOnSingleDanda
+    ? /(?:\r?\n+|(?<=[।॥])\s*)/
+    : /(?:\r?\n+|(?<=॥(?:\s*[०-९0-9]+\s*॥)?)\s*)/;
+
   const raw = normalized
-    .split(/(?:\r?\n+|(?<=[।॥])\s*)/)
+    .split(splitRe)
     .map((s) => s.trim())
     .filter(Boolean);
 
