@@ -9,7 +9,7 @@ import {
 import { useHydrated, useVault } from "@/lib/store";
 
 export const Route = createFileRoute("/shabad/")({
-  head: () => ({ meta: [{ title: "शब्दवाणी · जम्भ वाणी" }] }),
+  head: () => ({ meta: [{ title: "शब्दवाणी · 120 शब्द" }] }),
   staleTime: 300_000,
   loader: () => getCachedShabadOverrides(),
   component: ShabadList,

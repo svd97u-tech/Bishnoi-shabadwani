@@ -12,7 +12,7 @@ import { listShabadOverrides } from "@/lib/shared-texts";
 import { useHydrated, useVault } from "@/lib/store";
 
 export const Route = createFileRoute("/path")({
-  head: () => ({ meta: [{ title: "हवन पाठ · जम्भ वाणी" }] }),
+  head: () => ({ meta: [{ title: "हवन पाठ · शब्दवाणी" }] }),
   component: PathPage,
 });
 

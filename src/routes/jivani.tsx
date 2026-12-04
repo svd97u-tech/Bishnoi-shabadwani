@@ -14,7 +14,7 @@ import { deleteSiteConfig, getSiteConfig, saveSiteConfig } from "@/lib/developer
 type StorySection = (typeof jivani)[number];
 
 export const Route = createFileRoute("/jivani")({
-  head: () => ({ meta: [{ title: "जीवनी व इतिहास · श्री गुरु जम्भेश्वर · जम्भ वाणी" }] }),
+  head: () => ({ meta: [{ title: "जीवनी व इतिहास · श्री गुरु जम्भेश्वर · शब्दवाणी" }] }),
   component: JivaniPage,
 });
 

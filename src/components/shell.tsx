@@ -1,5 +1,5 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { BookOpen, CircleDot, Home, Settings } from "lucide-react";
+import { BookOpen, CircleDot, Home, Search, Settings } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { applyActiveFonts } from "@/lib/fonts";
 import { applyThemeDom, useHydrated, useVault } from "@/lib/store";
@@ -35,7 +35,7 @@ function resolveBackTarget(rawPath: string): string | null {
 
 function itemClass(on: boolean): string {
   return (
-    "relative flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[11px] font-medium transition-all duration-200 active:scale-95 sm:text-xs " +
+    "relative flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-medium transition-all duration-200 active:scale-95 sm:px-2 sm:text-xs " +
     (on
       ? "bg-gradient-to-b from-accent/40 to-gold/25 text-[#ffe1a6] shadow-[inset_0_0_0_1px_rgba(240,186,88,0.52)]"
       : "text-[#f2e5d4]/85 hover:bg-white/10 hover:text-white")
@@ -90,6 +90,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [router]);
 
   const shabadwaniOn = path.startsWith("/shabad") || path === "/path";
+  const searchOn = path === "/search";
   const settingsOn = path.startsWith("/settings") || path.startsWith("/sahayog");
   const isSingleScreen = path === "/jaap";
 
@@ -102,7 +103,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {showSplash ? (
         <div
           role="status"
-          aria-label="जम्भ वाणी लोड हो रहा है"
+          aria-label="शब्दवाणी लोड हो रहा है"
           onClick={() => {
             launchSplashShown = true;
             setFadingSplash(true);
@@ -129,7 +130,7 @@ export function Shell({ children }: { children: ReactNode }) {
               />
             </div>
           </div>
-          <h2 className="text-sacred mt-6 font-serif text-3xl tracking-tight">जम्भ वाणी</h2>
+          <h2 className="text-sacred mt-6 font-serif text-3xl tracking-tight">शब्दवाणी</h2>
           <p className="mt-1 text-xs font-medium tracking-wider text-[#f0ba58]/90">
             ॥ विष्णु विष्णु तू भण रे प्राणी ॥
           </p>
@@ -154,25 +155,30 @@ export function Shell({ children }: { children: ReactNode }) {
         aria-label="मुख्य नेविगेशन"
         className="dock-safe pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/45 via-black/15 to-transparent px-3 pt-4 pb-3"
       >
-        <div className="glass-dock pointer-events-auto mx-auto flex max-w-md items-center gap-1.5 rounded-full p-1.5 md:max-w-lg">
+        <div className="glass-dock pointer-events-auto mx-auto flex max-w-md items-center gap-1 rounded-full p-1.5 md:max-w-lg">
           <Link to="/" className={itemClass(path === "/")}>
-            {path === "/" ? <span className="absolute -top-0.5 h-0.5 w-6 rounded-full bg-[#f0ba58]" /> : null}
-            <Home className="size-5" strokeWidth={path === "/" ? 2.2 : 1.85} />
+            {path === "/" ? <span className="absolute -top-0.5 h-0.5 w-5 rounded-full bg-[#f0ba58]" /> : null}
+            <Home className="size-4.5 sm:size-5" strokeWidth={path === "/" ? 2.2 : 1.85} />
             <span>होम</span>
           </Link>
           <Link to="/shabad" className={itemClass(shabadwaniOn)}>
-            {shabadwaniOn ? <span className="absolute -top-0.5 h-0.5 w-6 rounded-full bg-[#f0ba58]" /> : null}
-            <BookOpen className="size-5" strokeWidth={shabadwaniOn ? 2.2 : 1.85} />
+            {shabadwaniOn ? <span className="absolute -top-0.5 h-0.5 w-5 rounded-full bg-[#f0ba58]" /> : null}
+            <BookOpen className="size-4.5 sm:size-5" strokeWidth={shabadwaniOn ? 2.2 : 1.85} />
             <span>शब्दवाणी</span>
           </Link>
+          <Link to="/search" className={itemClass(searchOn)}>
+            {searchOn ? <span className="absolute -top-0.5 h-0.5 w-5 rounded-full bg-[#f0ba58]" /> : null}
+            <Search className="size-4.5 sm:size-5" strokeWidth={searchOn ? 2.2 : 1.85} />
+            <span>खोज</span>
+          </Link>
           <Link to="/jaap" className={itemClass(path === "/jaap")}>
-            {path === "/jaap" ? <span className="absolute -top-0.5 h-0.5 w-6 rounded-full bg-[#f0ba58]" /> : null}
-            <CircleDot className="size-5" strokeWidth={path === "/jaap" ? 2.2 : 1.85} />
+            {path === "/jaap" ? <span className="absolute -top-0.5 h-0.5 w-5 rounded-full bg-[#f0ba58]" /> : null}
+            <CircleDot className="size-4.5 sm:size-5" strokeWidth={path === "/jaap" ? 2.2 : 1.85} />
             <span>जाप</span>
           </Link>
           <Link to="/settings" className={itemClass(settingsOn)}>
-            {settingsOn ? <span className="absolute -top-0.5 h-0.5 w-6 rounded-full bg-[#f0ba58]" /> : null}
-            <Settings className="size-5" strokeWidth={settingsOn ? 2.2 : 1.85} />
+            {settingsOn ? <span className="absolute -top-0.5 h-0.5 w-5 rounded-full bg-[#f0ba58]" /> : null}
+            <Settings className="size-4.5 sm:size-5" strokeWidth={settingsOn ? 2.2 : 1.85} />
             <span>सेटिंग</span>
           </Link>
         </div>

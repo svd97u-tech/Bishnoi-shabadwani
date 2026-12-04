@@ -9,7 +9,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "जम्भ वाणी" },
+      { title: "शब्दवाणी" },
       {
         name: "description",
         content: "गुरु जम्भेश्वर की 120 शब्दवाणी, आरती, भजन, 29 नियम, अमावस्या और जाप।",

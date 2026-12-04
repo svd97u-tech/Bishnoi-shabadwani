@@ -33,7 +33,7 @@ import { verifyAdminPin } from "@/lib/shared-texts";
 import { DEFAULT_DARK_BRIGHTNESS, DEFAULT_LIGHT_BRIGHTNESS, useHydrated, useVault } from "@/lib/store";
 
 export const Route = createFileRoute("/settings")({
-  head: () => ({ meta: [{ title: "सेटिंग्स व डेवलपर · जम्भ वाणी" }] }),
+  head: () => ({ meta: [{ title: "सेटिंग्स व डेवलपर · शब्दवाणी" }] }),
   loader: async () => {
     const rawInfo = await getSiteConfig({ data: { key: SETTINGS_INFO_KEY } }).catch(() => null);
     return { rawInfo };

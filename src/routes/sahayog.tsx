@@ -23,7 +23,7 @@ import {
 } from "@/lib/settings-info";
 
 export const Route = createFileRoute("/sahayog")({
-  head: () => ({ meta: [{ title: "सहयोग व सेवा · जम्भ वाणी" }] }),
+  head: () => ({ meta: [{ title: "सहयोग व सेवा · शब्दवाणी" }] }),
   component: SahayogPage,
 });
 
@@ -99,7 +99,7 @@ function SahayogPage() {
       <PageHeader
         backTo="/settings"
         title="सहयोग व सेवा"
-        subtitle="जम्भ वाणी सेवा अभियान में योगदान"
+        subtitle="शब्दवाणी सेवा अभियान में योगदान"
       />
 
       <div className="space-y-4 px-3 pt-4 sm:px-4 md:px-0">

@@ -23,6 +23,7 @@ import { Route as PathRouteImport } from './routes/path'
 import { Route as SahayogRouteImport } from './routes/sahayog'
 import { Route as SakhiRouteImport } from './routes/sakhi'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShabadRouteImport } from './routes/shabad'
 import { Route as AartiIndexRouteImport } from './routes/aarti.index'
@@ -106,6 +107,11 @@ const SakhiRoute = SakhiRouteImport.update({
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
   path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/sahayog': typeof SahayogRoute
   '/sakhi': typeof SakhiRouteWithChildren
   '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/shabad': typeof ShabadRouteWithChildren
   '/aarti/$id': typeof AartiIdRoute
@@ -219,6 +226,7 @@ export interface FileRoutesByTo {
   '/path': typeof PathRoute
   '/sahayog': typeof SahayogRoute
   '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/aarti/$id': typeof AartiIdRoute
   '/bhajan/$id': typeof BhajanIdRoute
@@ -249,6 +257,7 @@ export interface FileRoutesById {
   '/sahayog': typeof SahayogRoute
   '/sakhi': typeof SakhiRouteWithChildren
   '/saved': typeof SavedRoute
+  '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/shabad': typeof ShabadRouteWithChildren
   '/aarti/$id': typeof AartiIdRoute
@@ -281,6 +290,7 @@ export interface FileRouteTypes {
     | '/sahayog'
     | '/sakhi'
     | '/saved'
+    | '/search'
     | '/settings'
     | '/shabad'
     | '/aarti/$id'
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/path'
     | '/sahayog'
     | '/saved'
+    | '/search'
     | '/settings'
     | '/aarti/$id'
     | '/bhajan/$id'
@@ -335,6 +346,7 @@ export interface FileRouteTypes {
     | '/sahayog'
     | '/sakhi'
     | '/saved'
+    | '/search'
     | '/settings'
     | '/shabad'
     | '/aarti/$id'
@@ -366,6 +378,7 @@ export interface RootRouteChildren {
   SahayogRoute: typeof SahayogRoute
   SakhiRoute: typeof SakhiRouteWithChildren
   SavedRoute: typeof SavedRoute
+  SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
   ShabadRoute: typeof ShabadRouteWithChildren
 }
@@ -468,6 +481,13 @@ declare module '@tanstack/react-router' {
       path: '/saved'
       fullPath: '/saved'
       preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -663,6 +683,7 @@ const rootRouteChildren: RootRouteChildren = {
   SahayogRoute: SahayogRoute,
   SakhiRoute: SakhiRouteWithChildren,
   SavedRoute: SavedRoute,
+  SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
   ShabadRoute: ShabadRouteWithChildren,
 }

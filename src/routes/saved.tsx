@@ -5,7 +5,7 @@ import { shabadById } from "@/data/content";
 import { useHydrated, useVault } from "@/lib/store";
 
 export const Route = createFileRoute("/saved")({
-  head: () => ({ meta: [{ title: "सहेजे शब्द · जम्भ वाणी" }] }),
+  head: () => ({ meta: [{ title: "सहेजे शब्द · शब्दवाणी" }] }),
   component: SavedPage,
 });
 

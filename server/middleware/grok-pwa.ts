@@ -62,8 +62,8 @@ function injectHeadStreaming(response: Response, host: string): Response {
 
 const APP_PWA_MANIFEST = JSON.stringify(
   {
-    name: "जम्भ वाणी — गुरु जम्भेश्वर",
-    short_name: "जम्भ वाणी",
+    name: "शब्दवाणी — गुरु जम्भेश्वर",
+    short_name: "शब्दवाणी",
     description:
       "गुरु जम्भेश्वर की 120 शब्दवाणी, संध्या व हवन मंत्र, आरती, भजन, 29 नियम, पंचांग और जाप माला।",
     id: "/",
@@ -102,7 +102,7 @@ const APP_PWA_MANIFEST = JSON.stringify(
         sizes: "1200x630",
         type: "image/jpeg",
         form_factor: "wide",
-        label: "जम्भ वाणी — गुरु जम्भेश्वर",
+        label: "शब्दवाणी — गुरु जम्भेश्वर",
       },
     ],
     shortcuts: [

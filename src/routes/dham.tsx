@@ -12,7 +12,7 @@ import { useDeveloperPin } from "@/lib/admin";
 import { deleteSiteConfig, getSiteConfig, saveSiteConfig } from "@/lib/developer";
 
 export const Route = createFileRoute("/dham")({
-  head: () => ({ meta: [{ title: "दर्शनीय स्थल · अष्टधाम · जम्भ वाणी" }] }),
+  head: () => ({ meta: [{ title: "दर्शनीय स्थल · अष्टधाम · शब्दवाणी" }] }),
   component: DhamPage,
 });
 

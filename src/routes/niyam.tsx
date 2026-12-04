@@ -25,7 +25,7 @@ import { useDeveloperPin } from "@/lib/admin";
 import { deleteSiteConfig, getSiteConfig, saveSiteConfig } from "@/lib/developer";
 
 export const Route = createFileRoute("/niyam")({
-  head: () => ({ meta: [{ title: "29 नियम · जम्भ वाणी" }] }),
+  head: () => ({ meta: [{ title: "29 नियम · शब्दवाणी" }] }),
   component: NiyamPage,
 });
 

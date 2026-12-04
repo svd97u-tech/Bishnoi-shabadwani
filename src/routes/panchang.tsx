@@ -28,7 +28,7 @@ import {
 import { useHydrated, useVault } from "@/lib/store";
 
 export const Route = createFileRoute("/panchang")({
-  head: () => ({ meta: [{ title: "हिन्दू पंचांग · जम्भ वाणी" }] }),
+  head: () => ({ meta: [{ title: "हिन्दू पंचांग · शब्दवाणी" }] }),
   component: PanchangPage,
 });
 

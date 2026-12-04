@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "com.bishnoi.jambhvani",
-  appName: "जम्भ वाणी",
+  appName: "शब्दवाणी",
   webDir: "capacitor-www",
   server: {
     url: process.env.CAP_SERVER_URL || "https://jambh-vani.vercel.app",
