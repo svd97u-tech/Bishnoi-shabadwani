@@ -28,6 +28,7 @@ import { deleteSiteConfig, saveSiteConfig } from "@/lib/developer";
 import { getSiteConfigCached, isOfflineBundleOrigin, REMOTE_SYNC_ORIGIN } from "@/lib/remote-sync";
 import { cities, type CityId } from "@/lib/panchang";
 import {
+  APP_BUILD_VERSION,
   DEFAULT_SETTINGS_INFO,
   normalizeSettingsInfo,
   SETTINGS_INFO_KEY,
@@ -69,14 +70,52 @@ function SettingsPage() {
     url: string;
     sizeMb: string | null;
   }>({
-    tag: "v1.8.0",
-    name: "bishnoi-shabadwani-v1.8.apk",
+    tag: `v${APP_BUILD_VERSION}.0`,
+    name: `bishnoi-shabadwani-v${APP_BUILD_VERSION}.apk`,
     url: `${REMOTE_SYNC_ORIGIN}/api/apk`,
     sizeMb: null,
+  });
+  const [installedApp, setInstalledApp] = useState<{
+    isNative: boolean;
+    versionName: string;
+    versionCode: number | null;
+  }>({
+    isNative: false,
+    versionName: APP_BUILD_VERSION,
+    versionCode: null,
   });
   const [apkDownloading, setApkDownloading] = useState(false);
   const [apkProgress, setApkProgress] = useState<number | null>(null);
   const [apkStatus, setApkStatus] = useState("");
+
+  useEffect(() => {
+    const nativeBridge = (
+      window as {
+        JambhNative?: {
+          getAppVersion?: () => string;
+        };
+      }
+    ).JambhNative;
+    if (nativeBridge?.getAppVersion) {
+      try {
+        const parsed = JSON.parse(nativeBridge.getAppVersion()) as {
+          versionName?: string;
+          versionCode?: number;
+        };
+        if (parsed.versionName) {
+          setInstalledApp({
+            isNative: true,
+            versionName: parsed.versionName,
+            versionCode: typeof parsed.versionCode === "number" ? parsed.versionCode : null,
+          });
+        }
+      } catch {
+        setInstalledApp({ isNative: true, versionName: APP_BUILD_VERSION, versionCode: null });
+      }
+    } else if (isOfflineBundleOrigin()) {
+      setInstalledApp({ isNative: true, versionName: APP_BUILD_VERSION, versionCode: null });
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -732,11 +771,35 @@ function SettingsPage() {
                   Android ऐप (APK डाउनलोड / अपडेट)
                 </h2>
                 <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-medium tabular-nums text-accent">
-                  {apkRelease.tag}
+                  नवीनतम: {apkRelease.tag}
                   {apkRelease.sizeMb ? ` · ${apkRelease.sizeMb}` : ""}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs leading-snug text-muted">
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-0.5 font-medium tabular-nums text-fg ring-1 ring-line">
+                  {installedApp.isNative ? "इंस्टॉल्ड वर्ज़न:" : "वर्तमान वर्ज़न:"}{" "}
+                  <strong className="text-accent">v{installedApp.versionName}</strong>
+                  {installedApp.versionCode ? ` (बिल्ड ${installedApp.versionCode})` : ""}
+                </span>
+                {(() => {
+                  const latestNorm = apkRelease.tag.replace(/^v/i, "");
+                  const curNorm = installedApp.versionName.replace(/^v/i, "");
+                  const upToDate =
+                    latestNorm === curNorm || latestNorm.startsWith(`${curNorm}.`);
+                  return (
+                    <span
+                      className={`rounded-full px-2 py-0.5 font-medium ${
+                        upToDate
+                          ? "bg-good/12 text-good"
+                          : "bg-gold/15 text-gold"
+                      }`}
+                    >
+                      {upToDate ? "अप-टू-डेट ✓" : "नया अपडेट उपलब्ध"}
+                    </span>
+                  );
+                })()}
+              </div>
+              <p className="mt-1.5 text-xs leading-snug text-muted">
                 बिना इंटरनेट के पूरा ऐप चलाने तथा नवीनतम संस्करण पाने के लिए सीधे यहीं से आधिकारिक Android APK डाउनलोड या अपडेट करें।
               </p>
               {apkProgress !== null ? (

@@ -2,7 +2,9 @@ package com.bishnoi.jambhvani;
 
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.pm.PackageInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.webkit.JavascriptInterface;
@@ -53,6 +55,19 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public boolean downloadApk(String url, String fileName, String title) {
             return enqueueNativeDownload(url, fileName, title);
+        }
+
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public String getAppVersion() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                String name = info.versionName != null ? info.versionName : "1.9";
+                long code = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+                return "{\"versionName\":\"" + name.replace("\"", "") + "\",\"versionCode\":" + code + "}";
+            } catch (Exception ignored) {
+                return "{\"versionName\":\"1.9\",\"versionCode\":10}";
+            }
         }
     }
 
