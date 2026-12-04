@@ -1,8 +1,35 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { BookOpen, CircleDot, Home, Settings } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { applyActiveFonts } from "@/lib/fonts";
 import { applyThemeDom, useHydrated, useVault } from "@/lib/store";
+
+declare global {
+  interface Window {
+    __jambhHandleBack?: () => "exit" | "handled";
+  }
+}
+
+const SECTION_ROOTS = [
+  "/shabad",
+  "/mantra",
+  "/bhajan",
+  "/sakhi",
+  "/aarti",
+  "/kritiyan",
+] as const;
+
+function resolveBackTarget(rawPath: string): string | null {
+  const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath;
+  if (!path || path === "/") return null;
+  for (const root of SECTION_ROOTS) {
+    if (path.startsWith(`${root}/`)) {
+      return root;
+    }
+  }
+  if (path === "/sahayog") return "/settings";
+  return "/";
+}
 
 function itemClass(on: boolean): string {
   return (
@@ -14,6 +41,7 @@ function itemClass(on: boolean): string {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const theme = useVault((s) => s.theme);
   const brightness = useVault((s) => s.brightness);
@@ -32,6 +60,19 @@ export function Shell({ children }: { children: ReactNode }) {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
     void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.__jambhHandleBack = () => {
+      const target = resolveBackTarget(window.location.pathname);
+      if (target === null) return "exit";
+      void router.navigate({ to: target });
+      return "handled";
+    };
+    return () => {
+      delete window.__jambhHandleBack;
+    };
+  }, [router]);
 
   const shabadwaniOn = path.startsWith("/shabad") || path === "/path";
   const settingsOn = path.startsWith("/settings") || path.startsWith("/sahayog");

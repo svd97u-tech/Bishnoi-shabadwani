@@ -234,28 +234,28 @@ function JaapPage() {
           key="mala"
           className="fade-up flex min-h-0 flex-1 flex-col items-center justify-between gap-2"
         >
-          {/* Modern Top Header & Stats Tiles */}
-          <div className="grid w-full shrink-0 grid-cols-12 gap-2">
-            <div className="card-elevated col-span-6 flex flex-col justify-between rounded-2xl border border-gold/15 bg-gradient-to-br from-accent/14 via-surface to-surface px-3.5 py-2.5">
-              <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-accent/18 px-2.5 py-0.5 text-xs font-semibold text-accent">
+          {/* Centered Top Hero & Stats Details Below */}
+          <div className="flex w-full shrink-0 flex-col gap-2">
+            <div className="card-elevated flex w-full flex-col items-center justify-center rounded-2xl border border-gold/15 bg-gradient-to-br from-accent/14 via-surface to-surface px-4 py-2.5 text-center">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-accent/18 px-3 py-0.5 text-xs font-semibold text-accent">
                 <Sparkles className="size-3.5" />
                 <span>जाप माला</span>
               </div>
-              <h1 className="text-sacred-ink mt-1.5 font-serif text-2xl leading-none sm:text-[1.7rem]">
+              <h1 className="text-sacred-ink mt-1 font-serif text-2xl leading-tight sm:text-[1.75rem]">
                 विष्णु विष्णु
               </h1>
             </div>
 
-            <div className="col-span-6 grid grid-cols-2 gap-2">
-              <div className="card-elevated card-interactive flex flex-col justify-between rounded-2xl border border-gold/15 px-2.5 py-2.5 text-center">
+            <div className="grid w-full grid-cols-2 gap-2">
+              <div className="card-elevated card-interactive flex flex-col justify-between rounded-2xl border border-gold/15 px-3 py-2 text-center">
                 <span className="text-[11px] font-medium text-muted">पूरी माला</span>
-                <span className="mt-1 font-serif text-2xl leading-none tabular-nums text-accent sm:text-3xl">
+                <span className="mt-0.5 font-serif text-xl leading-none tabular-nums text-accent sm:text-2xl">
                   {mala}
                 </span>
               </div>
-              <div className="card-elevated card-interactive flex flex-col justify-between rounded-2xl border border-gold/15 px-2.5 py-2.5 text-center">
+              <div className="card-elevated card-interactive flex flex-col justify-between rounded-2xl border border-gold/15 px-3 py-2 text-center">
                 <span className="text-[11px] font-medium text-muted">कुल जाप</span>
-                <span className="mt-1 font-serif text-2xl leading-none tabular-nums text-fg sm:text-3xl">
+                <span className="mt-0.5 font-serif text-xl leading-none tabular-nums text-fg sm:text-2xl">
                   {total}
                 </span>
               </div>
@@ -351,28 +351,28 @@ function JaapPage() {
           key="dhyan"
           className="fade-up flex min-h-0 flex-1 flex-col items-center justify-between gap-2"
         >
-          {/* Modern Top Hero & Stats Tiles */}
-          <div className="grid w-full shrink-0 grid-cols-12 gap-2">
-            <div className="card-elevated col-span-6 flex flex-col justify-between rounded-2xl border border-gold/15 bg-gradient-to-br from-accent/14 via-surface to-surface px-3.5 py-2.5">
-              <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-accent/18 px-2.5 py-0.5 text-xs font-semibold text-accent">
+          {/* Centered Top Hero & Stats Details Below */}
+          <div className="flex w-full shrink-0 flex-col gap-1.5">
+            <div className="card-elevated flex w-full flex-col items-center justify-center rounded-2xl border border-gold/15 bg-gradient-to-br from-accent/14 via-surface to-surface px-4 py-2 text-center">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-accent/18 px-3 py-0.5 text-[11px] font-semibold text-accent">
                 <Flame className="size-3.5" />
                 <span>ध्यान सत्र</span>
               </div>
-              <h1 className="text-sacred-ink mt-1.5 font-serif text-2xl leading-none sm:text-[1.7rem]">
+              <h1 className="text-sacred-ink mt-0.5 font-serif text-xl leading-tight sm:text-2xl">
                 ध्यान साधना
               </h1>
             </div>
 
-            <div className="col-span-6 grid grid-cols-2 gap-2">
-              <div className="card-elevated card-interactive flex flex-col justify-between rounded-2xl border border-gold/15 px-2.5 py-2.5 text-center">
+            <div className="grid w-full grid-cols-2 gap-2">
+              <div className="card-elevated card-interactive flex items-center justify-between rounded-2xl border border-gold/15 px-3 py-1.5">
                 <span className="text-[11px] font-medium text-muted">पूर्ण सत्र</span>
-                <span className="mt-1 font-serif text-2xl leading-none tabular-nums text-accent sm:text-3xl">
+                <span className="font-serif text-lg leading-none tabular-nums text-accent sm:text-xl">
                   {hydrated ? dhyanSessions : 0}
                 </span>
               </div>
-              <div className="card-elevated card-interactive flex flex-col justify-between rounded-2xl border border-gold/15 px-2.5 py-2.5 text-center">
+              <div className="card-elevated card-interactive flex items-center justify-between rounded-2xl border border-gold/15 px-3 py-1.5">
                 <span className="text-[11px] font-medium text-muted">कुल मिनट</span>
-                <span className="mt-1 font-serif text-2xl leading-none tabular-nums text-fg sm:text-3xl">
+                <span className="font-serif text-lg leading-none tabular-nums text-fg sm:text-xl">
                   {hydrated ? dhyanMinutes : 0}
                 </span>
               </div>
@@ -437,7 +437,7 @@ function JaapPage() {
           {/* Modern Meditation Dial */}
           <div className="relative flex min-h-0 flex-1 items-center justify-center py-0.5">
             <div
-              className={`card-elevated relative grid size-[min(48vw,24dvh,204px)] place-items-center rounded-full border transition-all duration-700 sm:size-[min(46vw,26dvh,228px)] ${
+              className={`card-elevated relative grid size-[min(42vw,20dvh,184px)] place-items-center rounded-full border transition-all duration-700 sm:size-[min(42vw,23dvh,210px)] ${
                 running
                   ? breathInhale
                     ? "border-gold/50 shadow-[0_0_28px_-6px_color-mix(in_srgb,var(--color-accent)_40%,transparent)]"

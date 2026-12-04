@@ -60,6 +60,7 @@ function ShabadPage() {
     },
     disabled: editing || !baseShabad,
     scrollTopOnChange: true,
+    fullScreen: true,
   });
 
   useEffect(() => {
@@ -149,7 +150,7 @@ function ShabadPage() {
   };
 
   return (
-    <main className="pb-6">
+    <main className="min-h-[calc(100dvh-7rem)] touch-pan-y pb-6">
       <ReaderTop
         backTo="/shabad"
         kicker={`${shabad.id} / 120`}

@@ -681,6 +681,7 @@ export function CollectionReaderView({
     },
     disabled: editing || !piece,
     scrollTopOnChange: true,
+    fullScreen: true,
   });
 
   if (!piece && !loaded && parseCustomRouteId(id) !== null) {
@@ -827,7 +828,7 @@ export function CollectionReaderView({
   };
 
   return (
-    <main className="pb-6">
+    <main className="min-h-[calc(100dvh-7rem)] touch-pan-y pb-6">
       <ReaderTop
         backTo={meta.listTo}
         kicker={meta.hasCategories ? piece.category : meta.singular}

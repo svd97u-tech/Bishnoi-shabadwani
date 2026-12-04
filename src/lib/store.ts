@@ -161,7 +161,7 @@ export const useVault = create<Vault>()(
         }),
       city: "jaipur",
       setCity: (city) => set({ city }),
-      theme: "dark",
+      theme: "light",
       toggleTheme: () => {
         const next: ThemeMode = get().theme === "dark" ? "light" : "dark";
         const nextBrightness =
@@ -177,7 +177,7 @@ export const useVault = create<Vault>()(
       },
       lightBrightness: DEFAULT_LIGHT_BRIGHTNESS,
       darkBrightness: DEFAULT_DARK_BRIGHTNESS,
-      brightness: DEFAULT_DARK_BRIGHTNESS,
+      brightness: DEFAULT_LIGHT_BRIGHTNESS,
       setBrightness: (value) => {
         const clamped = Math.max(0, Math.min(100, Math.round(value)));
         const theme = get().theme;
@@ -229,15 +229,17 @@ export const useVault = create<Vault>()(
     {
       name: "jambh-vaani",
       skipHydration: true,
-      version: 2,
-      migrate: (persisted) => {
+      version: 3,
+      migrate: (persisted, version) => {
         if (!persisted || typeof persisted !== "object") return persisted as Vault;
         const p = persisted as Partial<Vault>;
         const lightB = DEFAULT_LIGHT_BRIGHTNESS;
         const darkB = DEFAULT_DARK_BRIGHTNESS;
-        const activeTheme = p.theme === "light" ? "light" : "dark";
+        const activeTheme: ThemeMode =
+          version < 3 ? "light" : p.theme === "dark" ? "dark" : "light";
         return {
           ...p,
+          theme: activeTheme,
           lightBrightness: lightB,
           darkBrightness: darkB,
           brightness: activeTheme === "light" ? lightB : darkB,

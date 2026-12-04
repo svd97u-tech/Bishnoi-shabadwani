@@ -30,6 +30,7 @@ function PathPage() {
     onPrev: () => setHavanAt(havanAt - 1),
     onNext: () => setHavanAt(havanAt + 1),
     scrollTopOnChange: true,
+    fullScreen: true,
   });
 
   useEffect(() => {
@@ -73,7 +74,7 @@ function PathPage() {
   const pct = Math.round((shabad.id / 120) * 100);
 
   return (
-    <main className="pb-6">
+    <main className="min-h-[calc(100dvh-7rem)] touch-pan-y pb-6">
       <header className="glass-header sticky top-0 z-20 px-3 pt-3.5 pb-3 sm:px-4 md:rounded-b-2xl">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">

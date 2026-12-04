@@ -14,7 +14,7 @@ export const Route = createRootRoute({
         name: "description",
         content: "गुरु जम्भेश्वर की 120 शब्दवाणी, आरती, भजन, 29 नियम, अमावस्या और जाप।",
       },
-      { name: "theme-color", content: "#342922" },
+      { name: "theme-color", content: "#fbf7ef" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
@@ -40,7 +40,7 @@ export const Route = createRootRoute({
     ],
   }),
   component: () => (
-    <html lang="hi" suppressHydrationWarning>
+    <html lang="hi" data-theme="light" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
