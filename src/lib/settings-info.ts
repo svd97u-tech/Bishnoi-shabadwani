@@ -17,7 +17,7 @@ export type SettingsInfo = {
 export const SETTINGS_INFO_KEY = "about_sahayog_info";
 
 export const DEFAULT_SETTINGS_INFO: SettingsInfo = {
-  appVersion: "बिश्नोई शब्दवाणी v1.5",
+  appVersion: "बिश्नोई शब्दवाणी v1.6",
   developerName: "बिश्नोई समाज सेवा एवं डेवलपर टीम",
   developerRole: "ऐप निर्माता व धर्म-साहित्य संकलक",
   developerPlace: "राजस्थान · भारत",

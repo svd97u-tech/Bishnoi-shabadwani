@@ -232,13 +232,13 @@ function Home() {
       return (
         <div
           key="daily_havan"
-          className="mt-3.5 grid grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-4"
+          className="mt-2.5 grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3"
         >
           {daily ? (
             <Link
               to="/shabad/$id"
               params={{ id: String(daily.id) }}
-              className="card-elevated card-interactive group relative flex flex-col justify-between overflow-hidden p-5 pl-6"
+              className="card-elevated card-interactive group relative flex flex-col justify-between overflow-hidden p-3.5 pl-5 sm:p-4 sm:pl-5"
             >
               <span
                 aria-hidden="true"
@@ -267,7 +267,7 @@ function Home() {
           ) : null}
 
           <section
-            className="card-elevated relative flex flex-col justify-between overflow-hidden touch-pan-y p-4 sm:p-5"
+            className="card-elevated relative flex flex-col justify-between overflow-hidden touch-pan-y p-3.5 sm:p-4"
             {...havanSwipe.bind}
           >
             <div
@@ -369,39 +369,33 @@ function Home() {
       const visibleTiles = homeConfig.tiles.filter((t) => !t.hidden);
       if (visibleTiles.length === 0) return null;
       return (
-        <div key="tiles" className="mt-4 grid grid-cols-2 gap-3.5 md:grid-cols-3 md:gap-4">
+        <div key="tiles" className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5">
           {visibleTiles.map((tile, idx) => {
             const aura = TILE_AURAS[idx % TILE_AURAS.length];
             return (
               <Link
                 key={tile.id}
                 to={tile.to}
-                className="card-elevated card-interactive group relative flex flex-col justify-between overflow-hidden p-4 sm:p-5"
+                className="card-elevated card-interactive group relative flex items-center gap-2.5 overflow-hidden px-3 py-2.5 sm:px-3.5 sm:py-3"
               >
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${aura} opacity-85 transition-opacity group-hover:opacity-100`}
+                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${aura} opacity-80 transition-opacity group-hover:opacity-100`}
                 />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-2 -bottom-2 scale-150 text-fg/5 transition-transform duration-300 group-hover:scale-[1.7] group-hover:text-accent/12"
-                >
+                <span className="relative grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent/25 via-accent/12 to-gold/20 text-accent shadow-xs ring-1 ring-gold/25">
                   {renderTileIcon(tile.icon)}
                 </span>
-                <div className="relative flex items-center justify-between">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-accent/25 via-accent/12 to-gold/20 text-accent shadow-xs ring-1 ring-gold/25">
-                    {renderTileIcon(tile.icon)}
+                <div className="relative min-w-0 flex-1">
+                  <span className="block truncate font-serif text-[15px] leading-tight font-medium text-fg sm:text-base">
+                    {tile.title}
                   </span>
-                  <ChevronRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
-                </div>
-                <div className="relative mt-5">
-                  <span className="block font-serif text-xl leading-snug text-fg">{tile.title}</span>
                   {tile.subtitle ? (
-                    <span className="mt-0.5 block text-xs leading-relaxed text-muted sm:text-sm">
+                    <span className="mt-0.5 block truncate text-[11px] leading-snug text-muted">
                       {tile.subtitle}
                     </span>
                   ) : null}
                 </div>
+                <ChevronRight className="relative size-3.5 shrink-0 text-muted/75 transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
               </Link>
             );
           })}
@@ -414,7 +408,7 @@ function Home() {
         <Link
           key="dham_banner"
           to="/dham"
-          className="card-elevated card-interactive relative mt-3 block overflow-hidden"
+          className="card-elevated card-interactive relative mt-2.5 block overflow-hidden"
         >
           <img
             src="/images/dhams/mukam.jpg"
@@ -498,18 +492,18 @@ function Home() {
           />
         </svg>
 
-        <div className="relative flex min-h-40 items-center justify-between gap-3 px-5 py-6 text-white md:min-h-48 md:px-7">
+        <div className="relative flex min-h-34 items-center justify-between gap-3 px-4 py-4 text-white md:min-h-42 md:px-6">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/14 px-3 py-1 ring-1 ring-white/15 backdrop-blur-md">
-              <span className="font-serif text-base leading-none text-[#f2c14e]">ॐ</span>
-              <span className="text-xs font-medium tracking-wide text-[#fbeee3]">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/14 px-2.5 py-0.5 ring-1 ring-white/15 backdrop-blur-md">
+              <span className="font-serif text-sm leading-none text-[#f2c14e]">ॐ</span>
+              <span className="text-[11px] font-medium tracking-wide text-[#fbeee3]">
                 {homeConfig.bannerBadge}
               </span>
             </div>
-            <h1 className="text-sacred mt-3 font-serif text-4xl leading-tight tracking-tight drop-shadow-sm md:text-5xl">
+            <h1 className="text-sacred mt-2 font-serif text-3xl leading-tight tracking-tight drop-shadow-sm md:text-4xl">
               {homeConfig.bannerTitle}
             </h1>
-            <p className="mt-1.5 text-xs text-[#fbeee3]/90 sm:text-sm">
+            <p className="mt-1 text-xs text-[#fbeee3]/90 sm:text-sm">
               {homeConfig.bannerSubtitle}
             </p>
           </div>
