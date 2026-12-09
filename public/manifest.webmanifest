@@ -1,0 +1,70 @@
+{
+  "name": "बिश्नोई शब्दवाणी — गुरु जम्भेश्वर",
+  "short_name": "बिश्नोई शब्दवाणी",
+  "description": "बिश्नोई शब्दवाणी — श्री गुरु जम्भेश्वर भगवान की 120 शब्दवाणी, संध्या व हवन मंत्र, आरती, भजन, 29 नियम, पंचांग और जाप माला।",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "ltr",
+  "lang": "hi",
+  "background_color": "#342922",
+  "theme_color": "#342922",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/og.jpg",
+      "sizes": "1200x630",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "बिश्नोई शब्दवाणी — गुरु जम्भेश्वर"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "शब्दवाणी",
+      "short_name": "शब्दवाणी",
+      "url": "/shabad",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "मंत्र",
+      "short_name": "मंत्र",
+      "url": "/mantra",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "जाप माला",
+      "short_name": "जाप",
+      "url": "/jaap",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "पंचांग",
+      "short_name": "पंचांग",
+      "url": "/panchang",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

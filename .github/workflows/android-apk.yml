@@ -1,0 +1,117 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional GitHub release tag to publish (e.g. v1.1)"
+        required: false
+        default: ""
+      release_title:
+        description: "Release title (e.g. बिश्नोई शब्दवाणी v1.1)"
+        required: false
+        default: ""
+      delete_previous:
+        description: "Delete older v1.0 release before publishing"
+        required: false
+        default: "false"
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Bishnoi Shabadwani APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Accept Android SDK licenses & install Platform 37
+        run: |
+          SDK_MANAGER="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK_MANAGER" --licenses >/dev/null || true
+          "$SDK_MANAGER" "platform-tools" "platforms;android-37" || true
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build offline SPA bundle for Capacitor
+        run: npm run build:cap
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Build APK (Signed Release or Debug Fallback)
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p ../dist-apk
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "../dist-apk/Bishnoi-Shabadwani.apk"
+            rm -f "$RUNNER_TEMP/release.keystore"
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "../dist-apk/Bishnoi-Shabadwani.apk"
+          fi
+
+      - name: Prepare versioned APK filename
+        if: inputs.release_tag != '' || startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG="${{ inputs.release_tag || github.ref_name }}"
+          cp dist-apk/Bishnoi-Shabadwani.apk "dist-apk/Bishnoi-Shabadwani-${TAG}.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bishnoi-shabadwani-apk-${{ github.run_number }}
+          path: dist-apk/Bishnoi-Shabadwani.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Delete previous release v1.0 when requested
+        if: inputs.release_tag != '' && inputs.delete_previous == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete v1.0 --yes --cleanup-tag || true
+
+      - name: Publish GitHub Release with APK
+        if: inputs.release_tag != '' || startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: ${{ inputs.release_title || format('बिश्नोई शब्दवाणी {0}', inputs.release_tag || github.ref_name) }}
+          body: |
+            अद्यतन जानकारी: ऐप की UI को और अधिक आकर्षक एवं आधुनिक बनाया जा रहा है, एनीमेशन व नेविगेशन की स्मूथनेस और गति को लगातार बेहतर किया जा रहा है, तथा यूज़र एक्सपीरियंस व पंचांग/सामग्री सूचनाओं को नियमित रूप से अपडेट किया जाता है।
+          files: dist-apk/Bishnoi-Shabadwani-*.apk
