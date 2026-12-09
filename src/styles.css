@@ -1,0 +1,362 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #1e1815;
+  --color-surface: #2b231f;
+  --color-surface-2: #392e28;
+  --color-fg: #f8f3eb;
+  --color-muted: #c2b4a5;
+  --color-accent: #ec7636;
+  --color-accent-fg: #190e09;
+  --color-line: #4d3f37;
+  --color-gold: #f2c15a;
+  --color-good: #4ade80;
+  --color-warn: #fbbf24;
+  --color-bad: #f87171;
+  --font-sans: "Kohinoor Devanagari", "Mukta", "Noto Sans Devanagari", sans-serif;
+  --font-serif: "Tiro Devanagari Hindi", "Kohinoor Devanagari", "Noto Serif Devanagari", serif;
+  --radius-card: 1.4rem;
+  --text-verse: 1.35rem;
+  --text-verse--line-height: 1.88;
+}
+
+:root {
+  color-scheme: dark;
+  --glass-bg: rgba(30, 24, 21, 0.88);
+  --surface-glass: rgba(43, 35, 31, 0.92);
+  --dock-bg: rgba(44, 30, 23, 0.90);
+  --switcher-glass-bg: rgba(36, 26, 20, 0.48);
+  --switcher-glass-border: rgba(242, 193, 90, 0.24);
+  --switcher-glass-highlight: rgba(255, 248, 236, 0.14);
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 248, 236, 0.08),
+    0 0 0 1px rgba(242, 193, 90, 0.14),
+    0 14px 34px -16px rgba(0, 0, 0, 0.82);
+  --shadow-card-hover:
+    inset 0 1px 0 rgba(255, 248, 236, 0.16),
+    0 0 0 1px rgba(236, 118, 54, 0.45),
+    0 18px 40px -14px rgba(236, 118, 54, 0.2),
+    0 16px 32px -14px rgba(0, 0, 0, 0.84);
+  --shadow-dock:
+    inset 0 1px 0 rgba(255, 248, 232, 0.2),
+    0 0 0 1px rgba(242, 193, 90, 0.28),
+    0 16px 42px -8px rgba(0, 0, 0, 0.8);
+  --ambient-top:
+    radial-gradient(85% 44% at 50% 0%, rgba(236, 118, 54, 0.14) 0%, rgba(242, 193, 90, 0.06) 45%, transparent 100%),
+    radial-gradient(46% 32% at 95% 18%, rgba(242, 193, 90, 0.08) 0%, transparent 100%),
+    radial-gradient(46% 32% at 5% 65%, rgba(236, 118, 54, 0.05) 0%, transparent 100%);
+  --lattice-opacity: 0.028;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f2ece0;
+  --color-surface: #faf8f3;
+  --color-surface-2: #e8dfcf;
+  --color-fg: #1c140f;
+  --color-muted: #665548;
+  --color-accent: #c84b17;
+  --color-accent-fg: #fffaf5;
+  --color-line: #d3c6b1;
+  --color-gold: #a66109;
+  --color-good: #157537;
+  --color-warn: #a64d07;
+  --color-bad: #b51c1c;
+  --glass-bg: rgba(242, 236, 224, 0.92);
+  --surface-glass: rgba(250, 248, 243, 0.95);
+  --dock-bg: rgba(74, 43, 25, 0.90);
+  --switcher-glass-bg: rgba(255, 250, 242, 0.54);
+  --switcher-glass-border: rgba(200, 75, 23, 0.2);
+  --switcher-glass-highlight: rgba(255, 255, 255, 0.72);
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 0 0 1px rgba(158, 125, 86, 0.18),
+    0 6px 18px -6px rgba(68, 42, 18, 0.08),
+    0 14px 30px -14px rgba(36, 22, 12, 0.07);
+  --shadow-card-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(200, 75, 23, 0.42),
+    0 10px 26px -8px rgba(200, 75, 23, 0.16),
+    0 16px 32px -14px rgba(36, 22, 12, 0.12);
+  --shadow-dock:
+    inset 0 1px 0 rgba(255, 244, 220, 0.22),
+    0 0 0 1px rgba(240, 186, 88, 0.34),
+    0 16px 40px -8px rgba(20, 13, 8, 0.45);
+  --ambient-top:
+    radial-gradient(85% 44% at 50% 0%, rgba(229, 114, 53, 0.11) 0%, rgba(240, 186, 88, 0.13) 45%, transparent 100%),
+    radial-gradient(46% 32% at 95% 18%, rgba(240, 186, 88, 0.12) 0%, transparent 100%),
+    radial-gradient(46% 32% at 5% 65%, rgba(229, 114, 53, 0.06) 0%, transparent 100%);
+  --lattice-opacity: 0.03;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition:
+      background-color 220ms ease,
+      color 220ms ease;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  a[href] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 768px) {
+    input,
+    textarea,
+    select {
+      font-size: max(16px, 1rem);
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 38%, transparent);
+    color: var(--color-fg);
+  }
+
+  .dock-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@layer components {
+  .ambient-backdrop {
+    position: relative;
+    background-image: var(--ambient-top);
+    background-repeat: no-repeat;
+  }
+
+  .ambient-backdrop::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--lattice-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e59b3c' stroke-width='0.8'%3E%3Ccircle cx='32' cy='32' r='22'/%3E%3Cpolygon points='32,6 39,25 58,32 39,39 32,58 25,39 6,32 25,25'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 72px 72px;
+  }
+
+  .cv-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 76px;
+  }
+
+  .ambient-backdrop > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-elevated {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    border-radius: var(--radius-card);
+    transition:
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .sacred-reader-card {
+    background-color: var(--color-surface);
+    background-image:
+      radial-gradient(120% 65% at 15% 0%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 65%),
+      radial-gradient(110% 70% at 90% 100%, color-mix(in srgb, var(--color-gold) 12%, transparent), transparent 65%);
+    box-shadow:
+      var(--shadow-card),
+      inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 22%, var(--color-line));
+    border-radius: 1.65rem;
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms ease,
+      background-color 220ms ease;
+  }
+
+  .sacred-reader-card:active {
+    transform: scale(0.995);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  @media (hover: hover) {
+    .card-interactive:hover {
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-2px);
+    }
+  }
+
+  .card-interactive:active {
+    transform: scale(0.982);
+  }
+
+  .glass-header {
+    background: var(--glass-bg);
+    backdrop-filter: blur(8px) saturate(1.2);
+    -webkit-backdrop-filter: blur(8px) saturate(1.2);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 18%, var(--color-line));
+  }
+
+  .glass-switcher {
+    background: var(--switcher-glass-bg);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--switcher-glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--switcher-glass-highlight),
+      0 10px 26px -12px rgba(40, 22, 10, 0.25);
+  }
+
+  .glass-dock {
+    background: var(--dock-bg);
+    backdrop-filter: blur(10px) saturate(1.3);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3);
+    box-shadow: var(--shadow-dock);
+  }
+
+  .text-sacred {
+    background-image: linear-gradient(125deg, #fff6e5 0%, #f7cb6b 50%, #eb7c40 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-sacred-ink {
+    background-image: linear-gradient(125deg, #fff6e5 0%, #f7cb6b 50%, #eb7c40 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  :root[data-theme="light"] .text-sacred-ink {
+    background-image: linear-gradient(125deg, #7d230f 0%, #c9521b 55%, #b4690e 100%);
+  }
+
+  .slow-spin {
+    animation: slowSpin 48s linear infinite;
+  }
+
+  .fade-up {
+    animation: fadeUp 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .jaap-stage-enter {
+    animation: jaapStageIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .jaap-tap-ripple {
+    animation: jaapTapRipple 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
+  }
+
+  .progress-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.36) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: progressShimmer 2.4s linear infinite;
+  }
+}
+
+@keyframes progressShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes jaapStageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes jaapTapRipple {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+
+@keyframes mantraFloatUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -35%) scale(0.84);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -60%) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -185%) scale(1.1);
+  }
+}
+
+.mantra-float-echo {
+  animation: mantraFloatUp 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
