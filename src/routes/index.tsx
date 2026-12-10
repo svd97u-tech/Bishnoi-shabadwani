@@ -29,10 +29,12 @@ import { HavanProgressTrack } from "@/components/havan-progress";
 import { shabadById, shabads, type Shabad } from "@/data/content";
 import {
   formatIstDate,
+  formatIstDay,
   formatIstTime,
   hinduDayInfo,
   istParts,
   upcomingAmavasya,
+  vichhudoStatusAt,
 } from "@/lib/panchang";
 import {
   getCachedHomeLayout,
@@ -141,6 +143,7 @@ function Home() {
   const { city } = useSelectedCity();
   const amavasya = now ? upcomingAmavasya(now, 1)[0] : undefined;
   const hinduToday = now ? hinduDayInfo(now, city) : null;
+  const vichhudoNow = now ? vichhudoStatusAt(now) : null;
   const dailyId = now ? dayIndex(now) : 1;
   const daily = overrides[dailyId] ?? shabadById(dailyId) ?? shabads[0];
   const currentHavan = hydrated ? havanAt : 1;
@@ -176,6 +179,14 @@ function Home() {
                 {hinduToday ? (
                   <span className="text-xs font-medium text-gold">
                     वि.सं. {hinduToday.vikramSamvat} · {hinduToday.nakshatra}
+                  </span>
+                ) : null}
+                {vichhudoNow?.active ? (
+                  <span className="rounded-full bg-purple-500/15 px-2.5 py-0.5 text-[11px] font-medium text-purple-700 ring-1 ring-purple-500/30 dark:text-purple-300">
+                    विदर सक्रिय
+                    {vichhudoNow.end
+                      ? ` · ${formatIstDay(vichhudoNow.end)} (${formatIstTime(vichhudoNow.end)}) तक`
+                      : ""}
                   </span>
                 ) : null}
               </div>

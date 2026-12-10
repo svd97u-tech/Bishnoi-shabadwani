@@ -620,6 +620,21 @@ export type HinduDayInfo = {
   vichhudoWindow: { start: Date | null; end: Date | null } | null;
 };
 
+export function vichhudoStatusAt(date: Date): {
+  active: boolean;
+  start: Date | null;
+  end: Date | null;
+} {
+  const lon = siderealMoonLon(date);
+  const active = Math.floor(lon / 30) % 12 === 7;
+  if (!active) return { active: false, start: null, end: null };
+  return {
+    active: true,
+    start: findTransitionBefore(date, 72, siderealMoonLon, 30),
+    end: findTransitionAfter(date, 72, siderealMoonLon, 30),
+  };
+}
+
 export function hinduDayInfo(date: Date, city: City = cities[0]): HinduDayInfo {
   const parts = istParts(date);
   const sunrise = sunInstant(parts, city.lat, city.lon, true);
@@ -785,15 +800,17 @@ export function hinduMonthCalendar(
     if (info.vichhudoWindow?.start && info.vichhudoWindow?.end) {
       const startKey = istDateKey(info.vichhudoWindow.start);
       if (!vichhudoMap.has(startKey)) {
+        const nowMs = today.getTime();
+        const sMs = info.vichhudoWindow.start.getTime();
+        const eMs = info.vichhudoWindow.end.getTime();
         const sMid = istMidnight(info.vichhudoWindow.start).getTime();
-        const eMid = istMidnight(info.vichhudoWindow.end).getTime();
         vichhudoMap.set(startKey, {
           key: startKey,
           start: info.vichhudoWindow.start,
           end: info.vichhudoWindow.end,
           startDateKey: startKey,
           endDateKey: istDateKey(info.vichhudoWindow.end),
-          isActiveToday: todayMidMs >= sMid && todayMidMs <= eMid,
+          isActiveToday: nowMs >= sMs && nowMs <= eMs,
           daysUntilStart: Math.round((sMid - todayMidMs) / 86400000),
         });
       }

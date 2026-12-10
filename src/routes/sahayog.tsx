@@ -890,50 +890,49 @@ function SahayogPage() {
   }));
 
   return (
-    <main className="fade-up mx-auto w-full max-w-xl pb-12">
-      {/* App-Themed Warm Devotional Sahayog Hero */}
-      <header className="relative mx-3 mt-2 overflow-hidden rounded-[1.85rem] border border-gold/35 bg-gradient-to-br from-[#8c3714] via-[#65240b] to-[#391406] text-[#fff6ea] shadow-[0_18px_38px_-16px_rgba(76,25,8,0.55)] sm:mx-4 sm:mt-3">
+    <main className="fade-up mx-auto w-full max-w-xl pb-28">
+      {/* Slim Devotional Sahayog Hero */}
+      <header className="relative mx-3 mt-2 overflow-hidden rounded-[1.65rem] border border-gold/35 bg-gradient-to-br from-[#8c3714] via-[#65240b] to-[#391406] text-[#fff6ea] shadow-[0_16px_34px_-16px_rgba(76,25,8,0.52)] sm:mx-4 sm:mt-3">
         <img
           src="/images/nivan-pranam-bg.jpg"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 size-full object-cover object-top opacity-24 mix-blend-luminosity"
+          className="absolute inset-0 size-full object-cover object-top opacity-20 mix-blend-luminosity"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#6e270d]/70 via-[#4e1b08]/82 to-[#2e1005]/94"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-12 right-6 size-44 rounded-full bg-gold/20 blur-3xl"
+          className="absolute inset-0 bg-gradient-to-b from-[#6e270d]/72 via-[#4e1b08]/85 to-[#2e1005]/95"
         />
 
-        <div className="relative px-4 pt-4 pb-6 sm:px-6 sm:pt-5">
+        <div className="relative px-4 pt-3.5 pb-4.5 sm:px-5 sm:pt-4 sm:pb-5">
           <div className="flex items-center justify-between gap-2">
             <Link
               to="/settings"
               aria-label="सेटिंग्स पर वापस जाएँ"
-              className="grid size-9 place-items-center rounded-full border border-gold/35 bg-black/30 text-[#ffd984] backdrop-blur-md transition-transform hover:bg-black/45 active:scale-95"
+              className="grid size-8 place-items-center rounded-full border border-gold/35 bg-black/30 text-[#ffd984] backdrop-blur-md transition-transform hover:bg-black/45 active:scale-95"
             >
-              <X className="size-4.5" />
+              <X className="size-4" />
             </Link>
-            <span className="rounded-full bg-white/14 px-3 py-1 text-[11px] font-semibold text-[#ffd984] ring-1 ring-white/20 backdrop-blur-md">
+            <span className="rounded-full bg-white/14 px-2.5 py-0.5 text-[11px] font-semibold text-[#ffd984] ring-1 ring-white/20">
               निःशुल्क · विज्ञापन-मुक्त
             </span>
           </div>
 
-          <h1 className="mt-4 font-serif text-2xl font-bold tracking-tight text-white drop-shadow-sm sm:text-3xl">
+          <h1 className="mt-3 font-serif text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
             {info.sahayogHeading}
           </h1>
-          <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#f3e1ce] sm:text-sm">
+          <p className="mt-1 max-w-md text-xs leading-relaxed text-[#f3e1ce]">
             {info.sahayogMessage}
           </p>
         </div>
       </header>
 
-      <div className="space-y-4 px-4 pt-3.5 sm:px-5">
-        {/* Compact 4-Pillar Values Strip (Zero Text Crowding) */}
-        <section aria-label="सेवा सिद्धांत" className="grid grid-cols-4 gap-1.5 text-center">
+      <div className="space-y-4 px-3.5 pt-3.5 sm:px-4">
+        {/* Single-Row Unified Values Strip (Zero Overlapping Cards) */}
+        <section
+          aria-label="सेवा सिद्धांत"
+          className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 rounded-2xl border border-line/70 bg-surface/80 px-3 py-2.5 text-[11px] font-medium text-fg"
+        >
           {[
             { icon: Heart, title: "सदैव निःशुल्क" },
             { icon: Leaf, title: "विज्ञापन-मुक्त" },
@@ -942,30 +941,21 @@ function SahayogPage() {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.title}
-                className="flex flex-col items-center rounded-2xl border border-line/65 bg-surface/75 px-1.5 py-2.5"
-              >
-                <span className="grid size-9 place-items-center rounded-full bg-accent/12 text-accent ring-1 ring-gold/25">
-                  <Icon className="size-4" />
-                </span>
-                <p className="mt-1.5 text-[11px] font-semibold leading-tight text-fg">
-                  {item.title}
-                </p>
-              </div>
+              <span key={item.title} className="inline-flex items-center gap-1.5">
+                <Icon className="size-3.5 text-accent" />
+                <span>{item.title}</span>
+              </span>
             );
           })}
         </section>
 
-        {/* Clean Support Divider & Note */}
-        <div className="space-y-1 pt-0.5 text-center">
-          <div className="flex items-center justify-center gap-2">
+        {/* Clean Section Heading */}
+        <div className="space-y-0.5 text-center">
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg sm:text-sm">
             <Leaf className="size-3.5 -scale-x-100 text-accent" aria-hidden="true" />
-            <p className="text-xs font-semibold tracking-wide text-fg sm:text-sm">
-              चुनें कि आप कैसे सहयोग करना चाहते हैं
-            </p>
+            <span>चुनें कि आप कैसे सहयोग करना चाहते हैं</span>
             <Leaf className="size-3.5 text-accent" aria-hidden="true" />
-          </div>
+          </p>
           {info.supportNote ? (
             <p className="mx-auto max-w-md text-[11px] leading-relaxed text-muted">
               {info.supportNote}

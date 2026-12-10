@@ -278,6 +278,56 @@ export function HinduCalendarWidget({
           </span>
           <span>शु. = शुक्ल · कृ. = कृष्ण</span>
         </div>
+
+        {/* Inside Calendar Grid Box: Monthly Vidar (Vichhudo) Schedule */}
+        {calendar.vichhudoPeriods.length > 0 ? (
+          <div className="mt-2 rounded-xl border border-purple-500/25 bg-purple-500/8 px-3 py-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-purple-700 dark:text-purple-300">
+              <AlertTriangle className="size-3 shrink-0" />
+              <span>इस माह का विदर (बिछुड़ो)</span>
+            </div>
+            <ul className="mt-1 space-y-1">
+              {calendar.vichhudoPeriods.map((vp) => {
+                const statusLabel = vp.isActiveToday
+                  ? "अभी चल रहा है"
+                  : vp.daysUntilStart === 1
+                    ? "कल से"
+                    : vp.daysUntilStart > 1
+                      ? `${vp.daysUntilStart} दिन बाद`
+                      : "विगत";
+                return (
+                  <li
+                    key={vp.key}
+                    className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedKey(vp.startDateKey)}
+                      className="text-left hover:underline"
+                    >
+                      <span className="font-medium">
+                        {formatIstDay(vp.start)} ({formatIstTime(vp.start)})
+                      </span>
+                      <span className="mx-1 text-muted">से</span>
+                      <span className="font-medium">
+                        {formatIstDay(vp.end)} ({formatIstTime(vp.end)})
+                      </span>
+                    </button>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        vp.isActiveToday
+                          ? "bg-purple-500 text-white"
+                          : "bg-surface px-2 text-purple-700 ring-1 ring-purple-500/30 dark:text-purple-300"
+                      }`}
+                    >
+                      {statusLabel}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
       </div>
 
       {selectedCell ? (
@@ -378,56 +428,6 @@ export function HinduCalendarWidget({
               />
             </span>
           </button>
-
-          {/* Compact Monthly Vidar (Vichhudo) Strip */}
-          {calendar.vichhudoPeriods.length > 0 ? (
-            <div className="mt-2 rounded-2xl border border-purple-500/28 bg-purple-500/8 px-3.5 py-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-purple-700 dark:text-purple-300">
-                <AlertTriangle className="size-3.5 shrink-0" />
-                <span>इस माह का विदर (बिछुड़ो · वृश्चिक चंद्रमा)</span>
-              </div>
-              <ul className="mt-1.5 space-y-1.5">
-                {calendar.vichhudoPeriods.map((vp) => {
-                  const statusLabel = vp.isActiveToday
-                    ? "अभी सक्रिय"
-                    : vp.daysUntilStart === 1
-                      ? "कल से"
-                      : vp.daysUntilStart > 1
-                        ? `${vp.daysUntilStart} दिन बाद`
-                        : "विगत";
-                  return (
-                    <li
-                      key={vp.key}
-                      className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setSelectedKey(vp.startDateKey)}
-                        className="text-left hover:underline"
-                      >
-                        <span className="font-medium">
-                          {formatIstDay(vp.start)} ({formatIstTime(vp.start)})
-                        </span>
-                        <span className="mx-1 text-muted">से</span>
-                        <span className="font-medium">
-                          {formatIstDay(vp.end)} ({formatIstTime(vp.end)})
-                        </span>
-                      </button>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                          vp.isActiveToday
-                            ? "bg-purple-500 text-white"
-                            : "bg-surface px-2 text-purple-700 ring-1 ring-purple-500/30 dark:text-purple-300"
-                        }`}
-                      >
-                        {statusLabel}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : null}
 
           {eventsExpanded ? (
             <ul

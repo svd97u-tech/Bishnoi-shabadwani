@@ -131,7 +131,7 @@ function SettingsPage() {
   };
 
   return (
-    <main className="fade-up pb-10">
+    <main className="fade-up pb-24">
       <PageHeader
         backTo="/"
         title="सेटिंग्स"
@@ -274,120 +274,94 @@ function SettingsPage() {
           <FontStudio embedded />
         </section>
 
-        {/* Elevated 2x2 Bento Spiritual Progress Section */}
-        <section className="card-elevated relative overflow-hidden border border-gold/25 bg-gradient-to-br from-surface via-surface to-gold/6 p-3.5 sm:p-4">
+        {/* Compact Sleek 2x2 Spiritual Progress Section */}
+        <section className="card-elevated relative overflow-hidden border border-gold/25 bg-gradient-to-br from-surface via-surface to-gold/5 p-3 sm:p-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="grid size-8 place-items-center rounded-xl bg-accent/15 text-accent ring-1 ring-accent/25">
-                <Sparkles className="size-4" />
+              <span className="grid size-7 place-items-center rounded-lg bg-accent/15 text-accent">
+                <Sparkles className="size-3.5" />
               </span>
-              <div>
-                <h2 className="font-serif text-lg leading-tight text-fg">आपकी आध्यात्मिक प्रगति</h2>
-                <p className="text-[11px] text-muted">नित्य हवन, जाप, ध्यान व संग्रह का सारांश</p>
-              </div>
+              <h2 className="font-serif text-base font-medium leading-tight text-fg sm:text-lg">
+                आपकी आध्यात्मिक प्रगति
+              </h2>
             </div>
+            <span className="text-[11px] text-muted tabular-nums">
+              {havanPct}% हवन · {hydrated ? rounds : 0} माला
+            </span>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
             <Link
               to="/path"
-              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line/75 bg-gradient-to-br from-surface-2/85 via-surface-2/55 to-accent/6 p-3 transition-all hover:border-accent/45 active:scale-[0.98]"
+              className="flex items-center gap-2.5 rounded-xl border border-line/70 bg-surface-2/65 px-2.5 py-2 transition-colors hover:border-accent/45 active:scale-[0.98]"
             >
-              <div className="flex items-center justify-between gap-1.5">
-                <span className="grid size-8 place-items-center rounded-xl bg-accent/15 text-accent">
-                  <Flame className="size-4" />
-                </span>
-                <span className="rounded-full bg-accent/14 px-2 py-0.5 text-[10px] font-bold tabular-nums text-accent">
-                  {havanPct}%
-                </span>
-              </div>
-              <div className="mt-2.5">
-                <p className="font-serif text-2xl leading-none font-bold tabular-nums text-fg">
-                  {havanCount}
-                  <span className="text-xs font-normal text-muted"> / 120</span>
-                </p>
-                <p className="mt-1 text-xs font-semibold text-fg">हवन शब्दवाणी</p>
-                <p className="text-[10px] text-muted">नित्य हवन पाठ प्रगति</p>
-              </div>
-              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-surface/90">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#e57235] to-gold transition-all duration-300"
-                  style={{ width: `${Math.max(4, havanPct)}%` }}
-                />
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent">
+                <Flame className="size-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-1">
+                  <span className="truncate text-[11px] font-semibold text-fg">हवन पाठ</span>
+                  <span className="text-[10px] font-semibold tabular-nums text-accent">
+                    {havanCount}/120
+                  </span>
+                </div>
+                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#e57235] to-gold"
+                    style={{ width: `${Math.max(4, havanPct)}%` }}
+                  />
+                </div>
               </div>
             </Link>
 
             <Link
               to="/jaap"
-              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line/75 bg-gradient-to-br from-surface-2/85 via-surface-2/55 to-gold/8 p-3 transition-all hover:border-gold/55 active:scale-[0.98]"
+              className="flex items-center gap-2.5 rounded-xl border border-line/70 bg-surface-2/65 px-2.5 py-2 transition-colors hover:border-gold/55 active:scale-[0.98]"
             >
-              <div className="flex items-center justify-between gap-1.5">
-                <span className="grid size-8 place-items-center rounded-xl bg-gold/16 text-gold">
-                  <Sparkles className="size-4" />
-                </span>
-                <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-bold tabular-nums text-gold">
-                  {currentBead}/108
-                </span>
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-gold/16 text-gold">
+                <Sparkles className="size-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-1">
+                  <span className="truncate text-[11px] font-semibold text-fg">जाप माला</span>
+                  <span className="text-[10px] font-semibold tabular-nums text-gold">
+                    {hydrated ? rounds : 0} ({currentBead}/108)
+                  </span>
+                </div>
+                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-gold to-accent"
+                    style={{ width: `${Math.max(5, beadPct)}%` }}
+                  />
+                </div>
               </div>
-              <div className="mt-2.5">
-                <p className="font-serif text-2xl leading-none font-bold tabular-nums text-fg">
-                  {hydrated ? rounds : 0}
-                  <span className="text-xs font-normal text-muted"> माला</span>
-                </p>
-                <p className="mt-1 text-xs font-semibold text-fg">जाप माला</p>
+            </Link>
+
+            <Link
+              to="/jaap"
+              className="flex items-center gap-2.5 rounded-xl border border-line/70 bg-surface-2/65 px-2.5 py-2 transition-colors hover:border-accent/45 active:scale-[0.98]"
+            >
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent/14 text-accent">
+                <Clock className="size-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[11px] font-semibold text-fg">ध्यान साधना</p>
                 <p className="text-[10px] tabular-nums text-muted">
-                  कुल {hydrated ? rounds * 108 + currentBead : 0} मनके पूर्ण
+                  {hydrated ? dhyanSessions : 0} सत्र · {hydrated ? dhyanMinutes : 0} मि
                 </p>
-              </div>
-              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-surface/90">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-gold to-accent transition-all duration-300"
-                  style={{ width: `${Math.max(5, beadPct)}%` }}
-                />
-              </div>
-            </Link>
-
-            <Link
-              to="/jaap"
-              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line/75 bg-gradient-to-br from-surface-2/85 via-surface-2/55 to-accent/6 p-3 transition-all hover:border-accent/45 active:scale-[0.98]"
-            >
-              <div className="flex items-center justify-between gap-1.5">
-                <span className="grid size-8 place-items-center rounded-xl bg-accent/14 text-accent">
-                  <Clock className="size-4" />
-                </span>
-                <span className="rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-muted">
-                  {hydrated ? dhyanMinutes : 0} मि
-                </span>
-              </div>
-              <div className="mt-2.5">
-                <p className="font-serif text-2xl leading-none font-bold tabular-nums text-fg">
-                  {hydrated ? dhyanSessions : 0}
-                  <span className="text-xs font-normal text-muted"> सत्र</span>
-                </p>
-                <p className="mt-1 text-xs font-semibold text-fg">ध्यान साधना</p>
-                <p className="text-[10px] text-muted">सत्र प्रारंभ करने हेतु खोलें</p>
               </div>
             </Link>
 
             <Link
               to="/saved"
-              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line/75 bg-gradient-to-br from-surface-2/85 via-surface-2/55 to-gold/6 p-3 transition-all hover:border-accent/45 active:scale-[0.98]"
+              className="flex items-center gap-2.5 rounded-xl border border-line/70 bg-surface-2/65 px-2.5 py-2 transition-colors hover:border-accent/45 active:scale-[0.98]"
             >
-              <div className="flex items-center justify-between gap-1.5">
-                <span className="grid size-8 place-items-center rounded-xl bg-gold/15 text-gold">
-                  <Bookmark className="size-4" />
-                </span>
-                <span className="rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-semibold text-muted">
-                  संग्रह
-                </span>
-              </div>
-              <div className="mt-2.5">
-                <p className="font-serif text-2xl leading-none font-bold tabular-nums text-fg">
-                  {totalSaved}
-                  <span className="text-xs font-normal text-muted"> पाठ</span>
-                </p>
-                <p className="mt-1 text-xs font-semibold text-fg">सहेजे गए पाठ</p>
-                <p className="text-[10px] text-muted">शब्द, मंत्र, आरती व साखियाँ</p>
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-gold/15 text-gold">
+                <Bookmark className="size-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[11px] font-semibold text-fg">सहेजे पाठ</p>
+                <p className="text-[10px] tabular-nums text-muted">{totalSaved} संग्रह</p>
               </div>
             </Link>
           </div>

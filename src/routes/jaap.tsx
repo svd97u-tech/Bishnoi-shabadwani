@@ -528,10 +528,10 @@ function JaapPage() {
           aria-label="जाप माला खंड"
           className="jaap-stage-enter relative flex min-h-0 flex-1 flex-col items-center justify-between gap-2"
         >
-          {/* Spacious 108-Bead Sanctuary Card */}
+          {/* Seamless Edge-to-Edge 108-Bead Spatial Sanctuary */}
           <div
             onClick={handleMalaTap}
-            className="card-elevated relative flex min-h-0 w-full flex-1 cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-[2rem] border border-gold/30 bg-surface px-4 py-3 shadow-[0_24px_48px_-24px_rgba(0,0,0,0.58)] transition-colors hover:border-gold/55"
+            className="relative flex min-h-0 w-full flex-1 cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-[2.25rem] bg-[radial-gradient(ellipse_85%_80%_at_50%_46%,color-mix(in_srgb,var(--color-surface)_76%,transparent)_0%,transparent_100%)] px-3 py-2"
           >
             <img
               src="/images/dhams/samrathal.webp"
@@ -683,17 +683,23 @@ function JaapPage() {
                 </span>
               ))}
 
-              {/* Large Centered Frosted Orb with Title Inside */}
+              {/* Large Centered Frosted Sanctuary Medallion with Title Inside */}
               <span
-                className={`absolute top-1/2 left-1/2 z-10 grid size-[62%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-surface/85 shadow-[0_18px_40px_-14px_rgba(32,14,5,0.55),inset_0_1px_0_rgba(255,255,255,0.24)] backdrop-blur-xl transition-all duration-150 ${
-                  tapPulse ? "border-gold/85 ring-4 ring-gold/25" : "border-gold/35"
+                className={`absolute top-1/2 left-1/2 z-10 grid size-[65%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-surface/82 shadow-[0_22px_50px_-14px_rgba(32,14,5,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-2xl transition-all duration-150 ${
+                  tapPulse
+                    ? "scale-[1.02] border-gold/90 ring-4 ring-gold/25"
+                    : "border-gold/40"
                 }`}
               >
-                <span className="flex flex-col items-center px-3 text-center">
-                  <span className="font-serif text-xs font-semibold text-accent sm:text-sm">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-3 rounded-full bg-[radial-gradient(circle_at_50%_30%,color-mix(in_srgb,var(--color-gold)_16%,transparent),transparent_68%)]"
+                />
+                <span className="relative flex flex-col items-center px-3 text-center">
+                  <span className="font-serif text-xs font-semibold tracking-wide text-accent sm:text-sm">
                     ॥ {malaHeading} ॥
                   </span>
-                  <span className="mt-1 font-serif text-[clamp(2.8rem,10vw,4.5rem)] font-bold leading-none tabular-nums text-fg">
+                  <span className="mt-1 font-serif text-[clamp(2.9rem,10.5vw,4.6rem)] font-bold leading-none tabular-nums text-fg">
                     {count}
                   </span>
                   <span className="mt-1 text-xs font-semibold tabular-nums text-muted sm:text-sm">
@@ -703,8 +709,8 @@ function JaapPage() {
               </span>
             </button>
 
-            {/* Minimal Bottom-of-Card Stats Trigger (आंकड़े) */}
-            <div className="relative z-20 mt-4 flex items-center justify-center">
+            {/* Docked Floating Glass Stats Trigger (आंकड़े) */}
+            <div className="relative z-20 mt-2 flex items-center justify-center">
               <button
                 type="button"
                 onClick={(e) => {
@@ -789,8 +795,8 @@ function JaapPage() {
           aria-label="ध्यान साधना खंड"
           className="jaap-stage-enter relative flex min-h-0 flex-1 flex-col items-center justify-between gap-2"
         >
-          {/* Main Open Center Dhyan Card (Presets + Orb + Stats Trigger Integrated Cleanly) */}
-          <div className="card-elevated relative flex min-h-0 w-full flex-1 flex-col items-center justify-between overflow-hidden rounded-[2rem] border border-gold/30 bg-surface px-4 py-3 shadow-[0_24px_48px_-24px_rgba(0,0,0,0.58)]">
+          {/* Seamless Edge-to-Edge Dhyan Sanctuary (Presets + Dial Integrated Cleanly) */}
+          <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-between overflow-hidden rounded-[2.25rem] bg-[radial-gradient(ellipse_85%_80%_at_50%_48%,color-mix(in_srgb,var(--color-surface)_72%,transparent)_0%,transparent_100%)] px-2 py-2">
             <img
               src="/images/nivan-pranam-bg.jpg"
               alt=""
@@ -863,12 +869,24 @@ function JaapPage() {
               ) : null}
             </div>
 
-            {/* Large Center Breathing Clock Orb */}
-            <div className="relative z-10 flex flex-col items-center justify-center">
+            {/* Large Center Breathing Clock Dial (Tap Dial to Play/Pause) */}
+            <div className="relative z-10 my-auto flex flex-col items-center justify-center">
               <div
-                ref={dialWrapRef}
-                className={`relative grid size-[min(64vw,35dvh,272px)] place-items-center rounded-full border bg-gradient-to-b from-surface via-surface to-surface-2 shadow-[0_22px_48px_-14px_rgba(76,38,14,0.45)] will-change-transform sm:size-[295px] md:size-[min(42vw,42dvh,335px)] ${
-                  running ? "border-gold/80 ring-4 ring-accent/22" : "border-gold/35"
+                aria-hidden="true"
+                className={`pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--color-gold)_22%,transparent)_0%,transparent_70%)] transition-opacity duration-700 ${
+                  running ? "opacity-100 animate-pulse" : "opacity-45"
+                }`}
+              />
+              <button
+                type="button"
+                ref={dialWrapRef as unknown as React.RefObject<HTMLButtonElement>}
+                onClick={() => {
+                  setSoundDrawerOpen(false);
+                  toggleRun();
+                }}
+                aria-label={running ? "ध्यान सत्र विराम दें" : "ध्यान सत्र प्रारंभ करें"}
+                className={`relative grid size-[min(68vw,38dvh,292px)] cursor-pointer select-none place-items-center rounded-full border bg-gradient-to-b from-surface/95 via-surface/90 to-surface-2/90 shadow-[0_24px_54px_-16px_rgba(76,38,14,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-2xl transition-all active:scale-[0.985] will-change-transform sm:size-[305px] md:size-[min(44vw,44dvh,345px)] ${
+                  running ? "border-gold/80 ring-4 ring-accent/22" : "border-gold/40 hover:border-gold/65"
                 }`}
               >
                 <svg viewBox="0 0 100 100" className="size-[94%]" aria-hidden="true">
@@ -887,7 +905,7 @@ function JaapPage() {
                     fill="none"
                     strokeWidth="0.65"
                     strokeDasharray="1.6 3.6"
-                    className="stroke-gold/35"
+                    className={`origin-center stroke-gold/40 ${running ? "animate-[spin_42s_linear_infinite]" : ""}`}
                   />
                   {DIAL_TICKS.map((deg) => (
                     <line
@@ -937,11 +955,11 @@ function JaapPage() {
                     </span>
                   ) : (
                     <span className="mt-2 rounded-full bg-surface-2/85 px-3 py-0.5 text-[11px] text-muted">
-                      {selectedMinutes} मिनट सत्र
+                      {running ? "विराम हेतु स्पर्श करें" : `${selectedMinutes} मिनट · स्पर्श से प्रारंभ`}
                     </span>
                   )}
                 </div>
-              </div>
+              </button>
 
               {breathGuide ? (
                 <div className="mt-2.5 flex w-56 items-center gap-2 sm:w-64">
@@ -955,23 +973,6 @@ function JaapPage() {
                   </div>
                 </div>
               ) : null}
-            </div>
-
-            {/* Bottom-of-Card Stats Trigger (आंकड़े) */}
-            <div className="relative z-10 flex items-center justify-center">
-              <button
-                type="button"
-                onClick={() => setDhyanStatsOpen((v) => !v)}
-                aria-expanded={dhyanStatsOpen}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold backdrop-blur-md transition-all active:scale-95 ${
-                  dhyanStatsOpen
-                    ? "bg-accent text-accent-fg shadow-sm"
-                    : "border border-gold/35 bg-surface/85 text-fg hover:bg-surface"
-                }`}
-              >
-                <BarChart3 className="size-3.5" />
-                <span>आंकड़े</span>
-              </button>
             </div>
           </div>
 
@@ -1105,6 +1106,25 @@ function JaapPage() {
 
             <button
               type="button"
+              onClick={() => setDhyanStatsOpen((v) => !v)}
+              aria-expanded={dhyanStatsOpen}
+              aria-label="ध्यान आंकड़े देखें"
+              title="आंकड़े"
+              className={`grid size-9 shrink-0 place-items-center rounded-full transition-colors active:scale-95 ${
+                dhyanStatsOpen
+                  ? "bg-accent/18 text-accent"
+                  : "text-muted hover:bg-surface-2 hover:text-fg"
+              }`}
+            >
+              <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 19v-6" />
+                <path d="M12 19V5" />
+                <path d="M19 19v-9" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
               onClick={resetTimer}
               disabled={!running && elapsedSec === 0 && !completed}
               aria-label="टाइमर रीसेट करें"
@@ -1118,8 +1138,8 @@ function JaapPage() {
       )}
 
       {/* Compact Circular Glass Pill Mode Switcher */}
-      <nav aria-label="जाप और ध्यान चयन" className="mx-auto flex w-full shrink-0 justify-center pt-0.5">
-        <div className="glass-switcher relative inline-grid grid-cols-2 gap-1 rounded-full p-1">
+      <nav aria-label="जाप और ध्यान चयन" className="mx-auto flex w-full shrink-0 justify-center pt-1">
+        <div className="glass-switcher relative inline-grid grid-cols-2 gap-1 rounded-full border border-gold/25 p-1 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.38)] backdrop-blur-2xl">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-full bg-gradient-to-r from-[#e57235]/90 to-[#c44a18]/90 shadow-[0_6px_16px_-4px_rgba(200,75,23,0.45),inset_0_1px_0_rgba(255,255,255,0.38)] backdrop-blur-sm ring-1 ring-white/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"

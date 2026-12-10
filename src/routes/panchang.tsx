@@ -24,6 +24,7 @@ import {
   kindLabel,
   melas,
   recentAndUpcomingAmavasya,
+  vichhudoStatusAt,
   type Amavasya,
   type ChoghaKind,
   type Slot,
@@ -62,6 +63,7 @@ function PanchangPage() {
   }, []);
 
   const todayInfo = useMemo(() => (now ? hinduDayInfo(now, city) : null), [now, city]);
+  const vichhudoNow = useMemo(() => (now ? vichhudoStatusAt(now) : null), [now]);
   const board = now ? choghadiya(now, city) : null;
   const moons = now ? recentAndUpcomingAmavasya(now, 2, 6) : [];
   const visibleSlots = board
@@ -141,7 +143,7 @@ function PanchangPage() {
                 </div>
               </div>
 
-              {todayInfo.specialTag || todayInfo.isVichhudo ? (
+              {todayInfo.specialTag || vichhudoNow?.active ? (
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   {todayInfo.specialTag ? (
                     <div className="inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-2.5 py-0.5 text-[11px] font-medium text-gold">
@@ -149,10 +151,15 @@ function PanchangPage() {
                       <span>{todayInfo.specialTag}</span>
                     </div>
                   ) : null}
-                  {todayInfo.isVichhudo ? (
+                  {vichhudoNow?.active ? (
                     <div className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/15 px-2.5 py-0.5 text-[11px] font-medium text-purple-700 ring-1 ring-purple-500/30 dark:text-purple-300">
                       <AlertTriangle className="size-3" />
-                      <span>विदर (बिछुड़ो) सक्रिय</span>
+                      <span>
+                        विदर (बिछुड़ो) अभी चल रहा है
+                        {vichhudoNow.end
+                          ? ` · ${formatIstDay(vichhudoNow.end)} (${formatIstTime(vichhudoNow.end)}) तक`
+                          : ""}
+                      </span>
                     </div>
                   ) : null}
                 </div>
