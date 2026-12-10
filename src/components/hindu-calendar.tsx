@@ -279,14 +279,10 @@ export function HinduCalendarWidget({
           <span>शु. = शुक्ल · कृ. = कृष्ण</span>
         </div>
 
-        {/* Inside Calendar Grid Box: Monthly Vidar (Vichhudo) Schedule */}
+        {/* Inside Calendar Grid Box: Compact Monthly Vidar (Vichhudo) Footer */}
         {calendar.vichhudoPeriods.length > 0 ? (
-          <div className="mt-2 rounded-xl border border-purple-500/25 bg-purple-500/8 px-3 py-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-purple-700 dark:text-purple-300">
-              <AlertTriangle className="size-3 shrink-0" />
-              <span>इस माह का विदर (बिछुड़ो)</span>
-            </div>
-            <ul className="mt-1 space-y-1">
+          <div className="mt-2 border-t border-line/40 pt-2">
+            <ul className="space-y-1">
               {calendar.vichhudoPeriods.map((vp) => {
                 const statusLabel = vp.isActiveToday
                   ? "अभी चल रहा है"
@@ -298,17 +294,21 @@ export function HinduCalendarWidget({
                 return (
                   <li
                     key={vp.key}
-                    className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg"
+                    className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl bg-purple-500/8 px-2.5 py-1.5 text-[11px] text-fg"
                   >
                     <button
                       type="button"
                       onClick={() => setSelectedKey(vp.startDateKey)}
-                      className="text-left hover:underline"
+                      className="inline-flex flex-wrap items-center gap-1 text-left hover:underline"
                     >
+                      <span className="size-1.5 shrink-0 rounded-full bg-purple-500" aria-hidden="true" />
+                      <span className="font-semibold text-purple-700 dark:text-purple-300">
+                        विदर:
+                      </span>
                       <span className="font-medium">
                         {formatIstDay(vp.start)} ({formatIstTime(vp.start)})
                       </span>
-                      <span className="mx-1 text-muted">से</span>
+                      <span className="text-muted">–</span>
                       <span className="font-medium">
                         {formatIstDay(vp.end)} ({formatIstTime(vp.end)})
                       </span>
@@ -317,7 +317,7 @@ export function HinduCalendarWidget({
                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                         vp.isActiveToday
                           ? "bg-purple-500 text-white"
-                          : "bg-surface px-2 text-purple-700 ring-1 ring-purple-500/30 dark:text-purple-300"
+                          : "bg-surface/90 px-2 text-purple-700 ring-1 ring-purple-500/25 dark:text-purple-300"
                       }`}
                     >
                       {statusLabel}

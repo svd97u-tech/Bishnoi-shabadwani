@@ -1,4 +1,4 @@
-const CACHE_NAME = "bishnoi-shabadwani-v12";
+const CACHE_NAME = "bishnoi-shabadwani-v14";
 
 const PRECACHE_URLS = [
   "/",
@@ -21,6 +21,7 @@ const PRECACHE_URLS = [
   "/privacy",
   "/manifest.webmanifest",
   "/images/guru-logo.jpg",
+  "/images/jaap-himalaya-bg.jpg",
   "/icons/apple-touch-icon.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -73,20 +74,16 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
-        const cached = (await cache.match(req)) || (await cache.match("/"));
-        const networkPromise = fetchWithTimeout(req, 2200)
-          .then((fresh) => {
-            if (fresh && fresh.ok) {
-              void cache.put(req, fresh.clone());
-            }
+        try {
+          const fresh = await fetchWithTimeout(req, 3500);
+          if (fresh && fresh.ok) {
+            void cache.put(req, fresh.clone());
             return fresh;
-          })
-          .catch(() => null);
-        if (cached) {
-          event.waitUntil(networkPromise);
-          return cached;
+          }
+        } catch {
+          // Offline fallback below
         }
-        return (await networkPromise) || Response.error();
+        return (await cache.match(req)) || (await cache.match("/")) || Response.error();
       })(),
     );
     return;

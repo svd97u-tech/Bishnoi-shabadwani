@@ -913,8 +913,8 @@ function SahayogPage() {
             >
               <X className="size-4" />
             </Link>
-            <span className="rounded-full bg-white/14 px-2.5 py-0.5 text-[11px] font-semibold text-[#ffd984] ring-1 ring-white/20">
-              निःशुल्क · विज्ञापन-मुक्त
+            <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[11px] font-medium text-[#ffd984] ring-1 ring-white/15">
+              ॥ सेवा · समर्पण ॥
             </span>
           </div>
 
@@ -928,39 +928,37 @@ function SahayogPage() {
       </header>
 
       <div className="space-y-4 px-3.5 pt-3.5 sm:px-4">
-        {/* Single-Row Unified Values Strip (Zero Overlapping Cards) */}
-        <section
-          aria-label="सेवा सिद्धांत"
-          className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 rounded-2xl border border-line/70 bg-surface/80 px-3 py-2.5 text-[11px] font-medium text-fg"
-        >
+        {/* 4 Separate Compact Pillar Cards (cleanly spaced, non-overlapping) */}
+        <section aria-label="सेवा सिद्धांत" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {[
-            { icon: Heart, title: "सदैव निःशुल्क" },
-            { icon: Leaf, title: "विज्ञापन-मुक्त" },
-            { icon: Lock, title: "कोई बाध्यता नहीं" },
-            { icon: Users, title: "साधकों हेतु" },
+            { icon: Heart, title: "सदैव निःशुल्क", subtitle: "संपूर्ण वाणी निःशुल्क रहेगी।", tone: "text-accent bg-accent/12" },
+            { icon: Leaf, title: "विज्ञापन-मुक्त", subtitle: "शांतिपूर्ण, ध्यान-केंद्रित अनुभव।", tone: "text-good bg-good/12" },
+            { icon: Lock, title: "कोई बाध्यता नहीं", subtitle: "कोई सदस्यता या छिपा शुल्क नहीं।", tone: "text-gold bg-gold/15" },
+            { icon: Users, title: "साधकों हेतु", subtitle: "लाभ नहीं, सेवा भाव से निर्मित।", tone: "text-accent bg-accent/12" },
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <span key={item.title} className="inline-flex items-center gap-1.5">
-                <Icon className="size-3.5 text-accent" />
-                <span>{item.title}</span>
-              </span>
+              <div
+                key={item.title}
+                className="flex flex-col items-center rounded-2xl border border-line/75 bg-surface/85 px-2.5 py-3 text-center shadow-xs"
+              >
+                <span className={`grid size-9 place-items-center rounded-full ${item.tone}`}>
+                  <Icon className="size-4" />
+                </span>
+                <p className="mt-2 text-xs font-semibold text-fg">{item.title}</p>
+                <p className="mt-0.5 text-[10px] leading-snug text-muted">{item.subtitle}</p>
+              </div>
             );
           })}
         </section>
 
-        {/* Clean Section Heading */}
-        <div className="space-y-0.5 text-center">
+        {/* Clean Section Heading without repeating the intro copy */}
+        <div className="pt-0.5 text-center">
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg sm:text-sm">
             <Leaf className="size-3.5 -scale-x-100 text-accent" aria-hidden="true" />
             <span>चुनें कि आप कैसे सहयोग करना चाहते हैं</span>
             <Leaf className="size-3.5 text-accent" aria-hidden="true" />
           </p>
-          {info.supportNote ? (
-            <p className="mx-auto max-w-md text-[11px] leading-relaxed text-muted">
-              {info.supportNote}
-            </p>
-          ) : null}
         </div>
 
         {/* Stacked Support Tier Cards */}

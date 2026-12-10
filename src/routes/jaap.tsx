@@ -534,14 +534,14 @@ function JaapPage() {
             className="relative flex min-h-0 w-full flex-1 cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-[2.25rem] bg-[radial-gradient(ellipse_85%_80%_at_50%_46%,color-mix(in_srgb,var(--color-surface)_76%,transparent)_0%,transparent_100%)] px-3 py-2"
           >
             <img
-              src="/images/dhams/samrathal.webp"
+              src="/images/jaap-himalaya-bg.jpg"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 size-full object-cover opacity-18 dark:opacity-22"
+              className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-34 dark:opacity-40"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-surface/72 via-surface/55 to-gold/12"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-surface/55 via-surface/35 to-gold/12"
             />
             <div
               aria-hidden="true"
@@ -798,14 +798,14 @@ function JaapPage() {
           {/* Seamless Edge-to-Edge Dhyan Sanctuary (Presets + Dial Integrated Cleanly) */}
           <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-between overflow-hidden rounded-[2.25rem] bg-[radial-gradient(ellipse_85%_80%_at_50%_48%,color-mix(in_srgb,var(--color-surface)_72%,transparent)_0%,transparent_100%)] px-2 py-2">
             <img
-              src="/images/nivan-pranam-bg.jpg"
+              src="/images/jaap-himalaya-bg.jpg"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 size-full object-cover object-top opacity-16 dark:opacity-20"
+              className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-32 dark:opacity-38"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-surface/78 via-surface/65 to-gold/12"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-surface/60 via-surface/40 to-gold/12"
             />
             <div
               ref={saffronAuraRef}
@@ -1002,8 +1002,8 @@ function JaapPage() {
 
           {/* Popup Ambient Sound Tray right above Circular Action Dock */}
           {soundDrawerOpen ? (
-            <div className="w-full shrink-0 space-y-2 rounded-2xl border border-gold/30 bg-surface/95 p-2.5 shadow-lg backdrop-blur-xl">
-              <div className="grid grid-cols-4 gap-1.5">
+            <div className="w-full shrink-0 space-y-2 rounded-2xl border border-gold/30 bg-surface/95 p-3 shadow-lg backdrop-blur-xl">
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
                 {DHYAN_SOUND_OPTIONS.map((opt) => {
                   const active = ambientSound === opt.id;
                   return (
@@ -1011,10 +1011,10 @@ function JaapPage() {
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectAmbientSound(opt.id)}
-                      className={`truncate rounded-full px-2 py-1.5 text-[11px] font-semibold transition-all active:scale-95 ${
+                      className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all active:scale-95 ${
                         active
                           ? "bg-gold text-[#1e1209] shadow-xs"
-                          : "bg-surface-2/70 text-fg/85 hover:text-fg"
+                          : "bg-surface-2/75 text-fg/85 hover:text-fg"
                       }`}
                     >
                       {opt.label}
@@ -1023,21 +1023,26 @@ function JaapPage() {
                 })}
               </div>
               {ambientSound !== "none" ? (
-                <div className="flex items-center gap-2 px-1">
-                  <Volume2 className="size-3.5 text-gold" />
-                  <input
-                    type="range"
-                    min={0.1}
-                    max={1}
-                    step={0.05}
-                    value={ambientVolume}
-                    aria-label="ध्यान ध्वनि स्तर"
-                    onChange={(e) => setAmbientVolume(Number(e.target.value))}
-                    className="h-1.5 flex-1 cursor-pointer accent-[var(--color-gold)]"
-                  />
-                  <span className="w-9 text-right text-[11px] font-semibold tabular-nums text-muted">
-                    {Math.round(ambientVolume * 100)}%
-                  </span>
+                <div className="space-y-1.5 border-t border-line/50 pt-2">
+                  <p className="text-center text-[11px] text-gold">
+                    {DHYAN_SOUND_OPTIONS.find((o) => o.id === ambientSound)?.hint}
+                  </p>
+                  <div className="flex items-center gap-2 px-1">
+                    <Volume2 className="size-3.5 text-gold" />
+                    <input
+                      type="range"
+                      min={0.1}
+                      max={1}
+                      step={0.05}
+                      value={ambientVolume}
+                      aria-label="ध्यान ध्वनि स्तर"
+                      onChange={(e) => setAmbientVolume(Number(e.target.value))}
+                      className="h-1.5 flex-1 cursor-pointer accent-[var(--color-gold)]"
+                    />
+                    <span className="w-9 text-right text-[11px] font-semibold tabular-nums text-muted">
+                      {Math.round(ambientVolume * 100)}%
+                    </span>
+                  </div>
                 </div>
               ) : null}
             </div>
