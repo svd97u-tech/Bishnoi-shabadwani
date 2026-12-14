@@ -459,15 +459,24 @@ export const Route = createFileRoute("/sahayog")({
 
 function SahayogPage() {
   const router = useRouter();
-  const { adminPin, setAdminPin, clearAdminPin, approvePin, setApprovePin, clearApprovePin } =
-    useDeveloperPin();
+  const {
+    adminPin,
+    setAdminPin,
+    clearAdminPin,
+    approvePin,
+    savedApprovePin,
+    liveApprovalEnabled,
+    setLiveApproval,
+    setApprovePin,
+    clearApprovePin,
+  } = useDeveloperPin();
   const {
     pending,
     loading: pendingLoading,
     error: pendingLoadError,
     refresh: refreshPending,
     remove: removePending,
-  } = usePendingChanges({ adminPin, approvePin });
+  } = usePendingChanges({ adminPin, approvePin: approvePin || savedApprovePin });
   const { branding, setBranding } = useAppBranding();
 
   const [info, setInfo] = useState<SettingsInfo>(DEFAULT_SETTINGS_INFO);
@@ -672,7 +681,7 @@ function SahayogPage() {
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
       }
-      setApproveMsg("अप्रूवल पासवर्ड सत्यापित — सभी फ़ोन से भेजे गए बदलाव नीचे दिख रहे हैं ✓");
+      setApproveMsg("सीधा लाइव अप्रूवल चालू — अब यह हमेशा सक्रिय रहेगा ✓");
     } catch {
       setApproveError("सत्यापन नहीं हो सका। इंटरनेट जांचें।");
     } finally {
@@ -686,7 +695,7 @@ function SahayogPage() {
     setApproveMsg("");
     setBusy(true);
     try {
-      let activeApprove = approvePin;
+      let activeApprove = approvePin || savedApprovePin;
       if (!activeApprove) {
         const clean = approveInput.trim();
         const ok = await verifyApprovePinRemote(clean);
@@ -716,12 +725,13 @@ function SahayogPage() {
   };
 
   const handleApproveSingle = async (item: PendingChange) => {
-    if (!approvePin) return;
+    const activeApprove = approvePin || savedApprovePin;
+    if (!activeApprove) return;
     setApproveError("");
     setApproveMsg("");
     setBusy(true);
     try {
-      await approvePendingChangesRemote(approvePin, item.uid);
+      await approvePendingChangesRemote(activeApprove, item.uid);
       refreshLiveCaches();
       setApproveMsg(`"${item.summary}" लाइव प्रकाशित हो गया ✓`);
     } catch (err) {
@@ -1215,21 +1225,21 @@ function SahayogPage() {
         <section>
           <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-surface/80 px-4 py-3 shadow-[0_0_0_1px_var(--color-line)]">
             <span className="flex items-center gap-2 text-xs text-muted">
-              {adminPin || approvePin ? (
+              {adminPin || liveApprovalEnabled ? (
                 <>
                   <ShieldCheck className="size-4 text-good" />
                   <span className="font-medium text-fg">
-                    {adminPin && approvePin
-                      ? "डेवलपर व अप्रूवल दोनों सक्रिय"
+                    {adminPin && liveApprovalEnabled
+                      ? "डेवलपर व लाइव अप्रूवल दोनों चालू"
                       : adminPin
                         ? "डेवलपर मोड सक्रिय (एडिट खुला है)"
-                        : "अप्रूवल मोड सक्रिय (केंद्रीकृत कतार खुली है)"}
+                        : "सीधा लाइव अप्रूवल हमेशा चालू है"}
                   </span>
                 </>
               ) : (
                 <>
                   <Lock className="size-3.5 text-muted" />
-                  <span>डेवलपर मोड व केंद्रीकृत अप्रूव चेंजेज</span>
+                  <span>डेवलपर मोड व सीधा लाइव अप्रूवल</span>
                 </>
               )}
             </span>
@@ -1288,7 +1298,41 @@ function SahayogPage() {
                 </button>
               )}
 
-              {!approvePin ? (
+              {savedApprovePin ? (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={liveApprovalEnabled}
+                  onClick={() => {
+                    const next = !liveApprovalEnabled;
+                    setLiveApproval(next);
+                    setApproveMsg(
+                      next
+                        ? "लाइव अप्रूवल चालू — अब यह हमेशा सक्रिय रहेगा ✓"
+                        : "लाइव अप्रूवल बंद (बदलाव अब समीक्षा कतार में रुकेंगे)",
+                    );
+                  }}
+                  className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
+                    liveApprovalEnabled
+                      ? "bg-good/16 text-good ring-1 ring-good/40"
+                      : "bg-surface-2 text-muted ring-1 ring-line hover:text-fg"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
+                      liveApprovalEnabled ? "bg-good" : "bg-line"
+                    }`}
+                  >
+                    <span
+                      className={`size-3 rounded-full bg-white shadow-xs transition-transform ${
+                        liveApprovalEnabled ? "translate-x-3.5" : "translate-x-0.5"
+                      }`}
+                    />
+                  </span>
+                  <span>लाइव अप्रूवल: {liveApprovalEnabled ? "चालू" : "बंद"}</span>
+                </button>
+              ) : (
                 <button
                   type="button"
                   onClick={() => {
@@ -1298,27 +1342,24 @@ function SahayogPage() {
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-fg shadow-xs"
                 >
                   <KeyRound className="size-3.5" />
-                  <span>अप्रूव चेंजेज</span>
+                  <span>लाइव अप्रूवल चालू करें</span>
                 </button>
-              ) : null}
+              )}
 
-              {adminPin || approvePin ? (
+              {adminPin ? (
                 <button
                   type="button"
                   onClick={() => {
                     clearAdminPin();
-                    clearApprovePin();
                     setEditPanel("none");
                     setAuthBox("none");
                     setChangingApprovePin(false);
                     setSaveMsg("");
                     setSaveError("");
-                    setApproveMsg("");
-                    setApproveError("");
                   }}
                   className="min-h-8 rounded-full bg-surface-2 px-3 py-1 text-xs text-muted hover:text-fg"
                 >
-                  लॉक करें
+                  एडिट लॉक करें
                 </button>
               ) : null}
             </div>
@@ -1354,7 +1395,7 @@ function SahayogPage() {
             </form>
           ) : null}
 
-          {authBox === "approve" && !approvePin ? (
+          {authBox === "approve" && !savedApprovePin ? (
             <form
               onSubmit={(e) => void handleStandaloneApproveUnlock(e)}
               className="card-elevated mt-3 space-y-2.5 p-4"
@@ -1383,20 +1424,20 @@ function SahayogPage() {
             </form>
           ) : null}
 
-          {(adminPin || approvePin) ? (
+          {(adminPin || savedApprovePin) ? (
             <div className="card-elevated mt-3 space-y-3 p-4">
               {adminPin ? (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs leading-relaxed text-muted">
-                      नीचे दिए किसी भी अनुभाग में बदलाव करें — सभी बदलाव केंद्रीकृत सर्वर कतार में सुरक्षित जुड़ेंगे:
+                      नीचे दिए किसी भी अनुभाग में बदलाव करें — {liveApprovalEnabled ? "सीधे लाइव प्रकाशित होंगे" : "केंद्रीकृत सर्वर कतार में जुड़ेंगे"}:
                     </p>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                        approvePin ? "bg-good/15 text-good" : "bg-gold/15 text-gold"
+                        liveApprovalEnabled ? "bg-good/15 text-good" : "bg-gold/15 text-gold"
                       }`}
                     >
-                      {approvePin ? "सीधा लाइव अप्रूवल चालू" : "केंद्रीकृत प्रतीक्षारत मोड"}
+                      {liveApprovalEnabled ? "सीधा लाइव अप्रूवल चालू ✓" : "प्रतीक्षारत कतार मोड"}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -1446,16 +1487,16 @@ function SahayogPage() {
                       <RefreshCw className={`size-3 ${pendingLoading ? "animate-spin" : ""}`} />
                       <span>रिफ़्रेश</span>
                     </button>
-                    {approvePin ? (
+                    {savedApprovePin ? (
                       <button
                         type="button"
                         onClick={() => {
                           clearApprovePin();
-                          setApproveMsg("");
+                          setApproveMsg("अप्रूवल पासवर्ड इस डिवाइस से हटा दिया गया");
                         }}
-                        className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium text-muted ring-1 ring-line hover:text-fg"
+                        className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium text-muted ring-1 ring-line hover:text-bad"
                       >
-                        अप्रूवल लॉक
+                        पासवर्ड हटाएँ
                       </button>
                     ) : null}
                     <button
@@ -1509,7 +1550,7 @@ function SahayogPage() {
                             </div>
 
                             <div className="flex shrink-0 items-center gap-1">
-                              {approvePin ? (
+                              {savedApprovePin ? (
                                 <button
                                   type="button"
                                   disabled={busy}
@@ -1628,9 +1669,9 @@ function SahayogPage() {
                   </p>
                 )}
 
-                {(!approvePin || pending.length > 0) ? (
+                {(!savedApprovePin || pending.length > 0) ? (
                   <form onSubmit={(e) => void handleApproveAll(e)} className="flex flex-wrap gap-2">
-                    {!approvePin ? (
+                    {!savedApprovePin ? (
                       <input
                         type="password"
                         value={approveInput}
@@ -1651,7 +1692,7 @@ function SahayogPage() {
                           ? "प्रक्रिया जारी…"
                           : pending.length > 0
                             ? `सभी अप्रूव व लाइव करें (${pending.length})`
-                            : "सीधा अप्रूवल चालू करें"}
+                            : "लाइव अप्रूवल चालू करें"}
                       </span>
                     </button>
                   </form>

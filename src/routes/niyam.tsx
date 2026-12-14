@@ -7,11 +7,8 @@ import {
   HeartHandshake,
   Leaf,
   Pencil,
-  Search,
   ShieldCheck,
-  Sparkles,
   Trash2,
-  X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -50,7 +47,6 @@ function NiyamPage() {
   const [saveError, setSaveError] = useState("");
 
   const [selectedGroup, setSelectedGroup] = useState<string>("सभी");
-  const [query, setQuery] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -142,7 +138,6 @@ function NiyamPage() {
       },
     ];
     setSelectedGroup("सभी");
-    setQuery("");
     setEditMode(true);
     setEditingIndex(next.length - 1);
     void persist(next);
@@ -151,14 +146,9 @@ function NiyamPage() {
   const groups = Array.from(new Set(items.map((r) => r.group)));
   const activeGroup =
     selectedGroup === "सभी" || groups.includes(selectedGroup) ? selectedGroup : "सभी";
-  const q = query.trim();
   const filtered = editMode
     ? items
-    : items.filter((r) => {
-        if (activeGroup !== "सभी" && r.group !== activeGroup) return false;
-        if (!q) return true;
-        return String(r.n) === q || r.title.includes(q) || r.detail.includes(q) || r.group.includes(q);
-      });
+    : items.filter((r) => activeGroup === "सभी" || r.group === activeGroup);
 
   let last = "";
 
@@ -177,39 +167,13 @@ function NiyamPage() {
             backgroundImage: "linear-gradient(135deg, #c9521b 0%, #7d2511 100%)",
           }}
         >
-          <div className="flex items-center gap-2 text-xs font-medium text-white/85">
-            <Sparkles className="size-3.5 text-[#f2c14e]" />
-            <span>बीस + नौ = बिश्नोई</span>
-          </div>
-          <p className="mt-1.5 font-serif text-lg leading-relaxed text-white">
+          <p className="font-serif text-lg leading-relaxed text-white">
             “उनतीस धर्म की आखड़ी, हिरदै धरियो जोय। जाम्भेजी कृपा करी, नाम विश्नोई होय।”
           </p>
         </div>
 
         {!editMode ? (
-          <>
-            <label className="relative mt-4 block">
-              <span className="sr-only">नियम खोजें</span>
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="नियम संख्या (1–29) या विषय खोजें..."
-                className="w-full rounded-2xl bg-surface py-3 pr-10 pl-10 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none placeholder:text-muted focus:shadow-[0_0_0_2px_var(--color-accent)]"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="खोज साफ करें"
-                  className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
-                >
-                  <X className="size-4" />
-                </button>
-              ) : null}
-            </label>
-
-            <div className="mt-3.5 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedGroup("सभी")}
@@ -242,8 +206,7 @@ function NiyamPage() {
                   </button>
                 );
               })}
-            </div>
-          </>
+          </div>
         ) : null}
 
         {filtered.length === 0 ? (
@@ -252,7 +215,6 @@ function NiyamPage() {
             <button
               type="button"
               onClick={() => {
-                setQuery("");
                 setSelectedGroup("सभी");
               }}
               className="mt-3 rounded-full bg-surface-2 px-4 py-2 text-xs font-medium text-accent"

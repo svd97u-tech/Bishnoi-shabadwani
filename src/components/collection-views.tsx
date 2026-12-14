@@ -485,17 +485,19 @@ export function CollectionListView({
           </div>
         ) : null}
 
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <ul className={`grid grid-cols-1 md:grid-cols-2 ${activeKind === "mantra" ? "gap-2" : "gap-3"}`}>
           {visibleItems.map((item, idx) => (
             <li key={item.id} className="cv-row flex items-stretch gap-2">
               <Link
                 to={meta.detailTo}
                 params={{ id: item.id }}
-                className="card-elevated card-interactive flex min-w-0 flex-1 items-center gap-3.5 p-4"
+                className={`card-elevated card-interactive flex min-w-0 flex-1 items-center ${
+                  activeKind === "mantra" ? "gap-3 px-3 py-2.5" : "gap-3.5 p-4"
+                }`}
               >
                 {meta.iconStyle === "om" ? (
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent/12 font-serif text-xl leading-none text-accent">
-                    ॐ
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/12 font-serif text-sm font-bold leading-none text-accent ring-1 ring-accent/20">
+                    ओ३म्
                   </span>
                 ) : meta.iconStyle === "music" ? (
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/12 text-accent">
@@ -507,18 +509,22 @@ export function CollectionListView({
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
-                  {meta.hasCategories ? (
-                    <span className="inline-block rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-gold">
-                      {item.category}
-                    </span>
-                  ) : null}
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    {meta.hasCategories ? (
+                      <span className="inline-block rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-medium text-gold">
+                        {item.category}
+                      </span>
+                    ) : null}
+                  </span>
                   <span
-                    className={`${meta.hasCategories ? "mt-1 " : ""}block font-serif text-xl leading-snug text-fg`}
+                    className={`${meta.hasCategories ? "mt-0.5 " : ""}block font-serif ${
+                      activeKind === "mantra" ? "text-base sm:text-lg leading-snug" : "text-xl leading-snug"
+                    } text-fg`}
                   >
                     {item.title}
                   </span>
-                  <span className="mt-1 line-clamp-2 block text-sm text-muted">
-                    {verseLines(item.text)[0]}
+                  <span className="mt-0.5 line-clamp-1 block text-xs text-muted">
+                    {activeKind === "mantra" && item.note ? item.note : verseLines(item.text)[0]}
                   </span>
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-muted" />
@@ -1039,17 +1045,20 @@ export function CollectionReaderView({
           </div>
         ) : null}
 
-        {piece.note ? (
-          <div className="px-3 pt-3 sm:px-4">
-            <p className="rounded-2xl bg-surface/70 px-4 py-3 text-sm leading-relaxed text-muted shadow-[0_0_0_1px_var(--color-line)]">
-              {piece.note}
-            </p>
-          </div>
-        ) : null}
-
         <article className="px-3 pt-4 pb-3 sm:px-4" style={swipe.style}>
           <VerseBlock text={piece.text} badge={badgeText} flow={kind === "mantra"} />
         </article>
+
+        {piece.note ? (
+          <div className="px-3 pb-3 sm:px-4">
+            <div className="rounded-2xl border border-gold/25 bg-surface/85 px-4 py-3 shadow-xs">
+              <p className="text-[11px] font-semibold tracking-wide text-accent">
+                {kind === "mantra" ? "संक्षिप्त भावार्थ व सार" : "संदर्भ व परिचय"}
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-fg/90">{piece.note}</p>
+            </div>
+          </div>
+        ) : null}
 
         <p className="px-3 pb-4 text-center text-[11px] text-muted sm:px-4">
           अगले या पिछले {meta.singular} के लिए बाएँ–दाएँ स्वाइप करें

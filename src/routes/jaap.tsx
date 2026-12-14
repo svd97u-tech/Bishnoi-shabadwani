@@ -201,12 +201,12 @@ function JaapPage() {
   const endAtRef = useRef<number | null>(null);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
 
-  // Direct DOM refs for 60fps zero-lag breathing animation
-  const saffronAuraRef = useRef<HTMLDivElement | null>(null);
-  const lotusAuraRef = useRef<HTMLDivElement | null>(null);
-  const dialWrapRef = useRef<HTMLDivElement | null>(null);
+  // Direct DOM refs for 120fps zero-lag breathing animation
+  const dialWrapRef = useRef<HTMLButtonElement | null>(null);
   const breathBarRef = useRef<HTMLDivElement | null>(null);
   const lastPhaseRef = useRef<BreathPhaseKey>("inhale");
+  const [dhyanTapSeq, setDhyanTapSeq] = useState(0);
+  const [bgLoaded, setBgLoaded] = useState(false);
 
   const count = hydrated ? jaap % 108 : 0;
   const mala = hydrated ? rounds : 0;
@@ -221,16 +221,8 @@ function JaapPage() {
 
   useEffect(() => {
     if (!breathActive) {
-      if (saffronAuraRef.current) {
-        saffronAuraRef.current.style.opacity = running ? "0.46" : "0.26";
-        saffronAuraRef.current.style.transform = "scale(0.95)";
-      }
-      if (lotusAuraRef.current) {
-        lotusAuraRef.current.style.opacity = "0";
-        lotusAuraRef.current.style.transform = "scale(0.92)";
-      }
       if (dialWrapRef.current) {
-        dialWrapRef.current.style.transform = "scale(1)";
+        dialWrapRef.current.style.transform = "translate3d(0,0,0) scale(1)";
       }
       if (breathBarRef.current) {
         breathBarRef.current.style.width = "10%";
@@ -250,19 +242,8 @@ function JaapPage() {
         setBreathPhase(f.phase);
       }
 
-      const auraScale = (0.88 + f.level * 0.22).toFixed(4);
-      const baseOp = 0.22 + f.level * 0.42;
-
-      if (saffronAuraRef.current) {
-        saffronAuraRef.current.style.opacity = (baseOp * (1 - f.exhaleBlend * 0.78)).toFixed(3);
-        saffronAuraRef.current.style.transform = `scale(${auraScale})`;
-      }
-      if (lotusAuraRef.current) {
-        lotusAuraRef.current.style.opacity = (baseOp * f.exhaleBlend * 0.92).toFixed(3);
-        lotusAuraRef.current.style.transform = `scale(${auraScale})`;
-      }
       if (dialWrapRef.current) {
-        dialWrapRef.current.style.transform = `scale(${(0.975 + f.level * 0.048).toFixed(4)})`;
+        dialWrapRef.current.style.transform = `translate3d(0,0,0) scale(${(0.978 + f.level * 0.044).toFixed(4)})`;
       }
       if (breathBarRef.current) {
         breathBarRef.current.style.width = `${Math.max(8, Math.round(f.level * 100))}%`;
@@ -315,25 +296,46 @@ function JaapPage() {
   }, [confirmReset]);
 
   useEffect(() => {
-    if (!running) {
+    const native = (
+      window as unknown as {
+        ShabadwaniNative?: { setKeepScreenOn?: (enable: boolean) => void };
+      }
+    ).ShabadwaniNative;
+    const shouldStayAwake = running;
+    native?.setKeepScreenOn?.(shouldStayAwake);
+
+    if (!shouldStayAwake) {
       if (wakeLockRef.current) {
         void wakeLockRef.current.release().catch(() => undefined);
         wakeLockRef.current = null;
       }
       return;
     }
+
     const nav = navigator as Navigator & {
       wakeLock?: { request: (type: "screen") => Promise<{ release: () => Promise<void> }> };
     };
-    if (nav.wakeLock) {
+    const acquireWakeLock = () => {
+      if (!nav.wakeLock) return;
       void nav.wakeLock
         .request("screen")
         .then((sentinel) => {
           wakeLockRef.current = sentinel;
         })
         .catch(() => undefined);
-    }
+    };
+    acquireWakeLock();
+
+    const onVisChange = () => {
+      if (document.visibilityState === "visible" && running) {
+        acquireWakeLock();
+        native?.setKeepScreenOn?.(true);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisChange);
     return () => {
+      document.removeEventListener("visibilitychange", onVisChange);
+      native?.setKeepScreenOn?.(false);
       if (wakeLockRef.current) {
         void wakeLockRef.current.release().catch(() => undefined);
         wakeLockRef.current = null;
@@ -534,10 +536,15 @@ function JaapPage() {
             className="relative flex min-h-0 w-full flex-1 cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-[2.25rem] bg-[radial-gradient(ellipse_85%_80%_at_50%_46%,color-mix(in_srgb,var(--color-surface)_76%,transparent)_0%,transparent_100%)] px-3 py-2"
           >
             <img
-              src="/images/jaap-himalaya-bg.jpg"
+              src="/images/jaap-himalaya-bg.webp"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-34 dark:opacity-40"
+              loading="eager"
+              decoding="sync"
+              onLoad={() => setBgLoaded(true)}
+              className={`pointer-events-none absolute inset-0 size-full object-cover object-center transition-opacity duration-300 ${
+                bgLoaded ? "opacity-34 dark:opacity-40" : "opacity-0"
+              }`}
             />
             <div
               aria-hidden="true"
@@ -795,42 +802,27 @@ function JaapPage() {
           aria-label="ध्यान साधना खंड"
           className="jaap-stage-enter relative flex min-h-0 flex-1 flex-col items-center justify-between gap-2"
         >
-          {/* Seamless Edge-to-Edge Dhyan Sanctuary (Presets + Dial Integrated Cleanly) */}
-          <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-between overflow-hidden rounded-[2.25rem] bg-[radial-gradient(ellipse_85%_80%_at_50%_48%,color-mix(in_srgb,var(--color-surface)_72%,transparent)_0%,transparent_100%)] px-2 py-2">
+          {/* Dark Tranquil Himalaya Dhyan Sanctuary (Presets + Dial Cleanly Centered) */}
+          <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-between overflow-hidden rounded-[2.25rem] bg-[#100906] px-2 py-2.5 text-[#fff6ea] shadow-[0_22px_48px_-18px_rgba(10,5,3,0.68)]">
             <img
-              src="/images/jaap-himalaya-bg.jpg"
+              src="/images/jaap-himalaya-bg.webp"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-32 dark:opacity-38"
+              loading="eager"
+              decoding="sync"
+              onLoad={() => setBgLoaded(true)}
+              className={`pointer-events-none absolute inset-0 size-full object-cover object-center transition-opacity duration-300 ${
+                bgLoaded ? "opacity-38" : "opacity-0"
+              }`}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-surface/60 via-surface/40 to-gold/12"
-            />
-            <div
-              ref={saffronAuraRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-1/2 size-[min(70vw,38dvh,300px)] -translate-x-1/2 -translate-y-1/2 rounded-full will-change-transform md:size-[360px]"
-              style={{
-                opacity: running ? 0.46 : 0.26,
-                background:
-                  "radial-gradient(circle, rgba(236,118,54,0.36) 0%, rgba(242,193,90,0.20) 48%, transparent 72%)",
-              }}
-            />
-            <div
-              ref={lotusAuraRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-1/2 size-[min(70vw,38dvh,300px)] -translate-x-1/2 -translate-y-1/2 rounded-full will-change-transform md:size-[360px]"
-              style={{
-                opacity: 0,
-                background:
-                  "radial-gradient(circle, rgba(242,193,90,0.40) 0%, rgba(236,118,54,0.22) 48%, transparent 72%)",
-              }}
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0d0704]/78 via-[#140b07]/58 to-[#0a0604]/90"
             />
 
-            {/* Integrated Minimal Duration Bar Inside Top of Center Sanctum */}
+            {/* Integrated Minimal Duration Bar Inside Top of Dark Sanctum */}
             <div className="relative z-10 flex w-full items-center justify-center gap-2">
-              <div className="inline-flex rounded-full border border-gold/25 bg-surface/80 p-1 backdrop-blur-md">
+              <div className="inline-flex rounded-full border border-gold/30 bg-[#1a100b]/85 p-1 backdrop-blur-md">
                 {DHYAN_PRESETS.map((p) => {
                   const on = selectedMinutes === p.minutes;
                   return (
@@ -842,7 +834,7 @@ function JaapPage() {
                       className={`rounded-full px-3 py-1 text-xs font-semibold transition-all active:scale-95 disabled:opacity-60 sm:px-3.5 ${
                         on
                           ? "bg-gradient-to-r from-[#e57235] to-[#b83f16] text-white shadow-xs"
-                          : "text-muted hover:text-fg"
+                          : "text-[#d5c3ae] hover:text-white"
                       }`}
                     >
                       {p.label}
@@ -862,31 +854,33 @@ function JaapPage() {
                     setEditingJaap((v) => !v);
                   }}
                   aria-label="ध्यान शीर्षक एडिट"
-                  className="grid size-8 shrink-0 place-items-center rounded-full border border-gold/35 bg-surface/80 text-accent backdrop-blur-md"
+                  className="grid size-8 shrink-0 place-items-center rounded-full border border-gold/35 bg-[#1a100b]/85 text-[#ffd984] backdrop-blur-md"
                 >
                   <Pencil className="size-3.5" />
                 </button>
               ) : null}
             </div>
 
-            {/* Large Center Breathing Clock Dial (Tap Dial to Play/Pause) */}
+            {/* Clean Dark Breathing Clock Dial (Zero minor bg circles, smooth tap wave) */}
             <div className="relative z-10 my-auto flex flex-col items-center justify-center">
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--color-gold)_22%,transparent)_0%,transparent_70%)] transition-opacity duration-700 ${
-                  running ? "opacity-100 animate-pulse" : "opacity-45"
-                }`}
-              />
+              {dhyanTapSeq > 0 ? (
+                <span
+                  key={dhyanTapSeq}
+                  aria-hidden="true"
+                  className="jaap-tap-ripple pointer-events-none absolute size-[min(68vw,38dvh,292px)] rounded-full border-2 border-[#f2c15a]/75 sm:size-[305px] md:size-[min(44vw,44dvh,345px)]"
+                />
+              ) : null}
               <button
                 type="button"
-                ref={dialWrapRef as unknown as React.RefObject<HTMLButtonElement>}
+                ref={dialWrapRef}
                 onClick={() => {
                   setSoundDrawerOpen(false);
+                  setDhyanTapSeq((s) => s + 1);
                   toggleRun();
                 }}
                 aria-label={running ? "ध्यान सत्र विराम दें" : "ध्यान सत्र प्रारंभ करें"}
-                className={`relative grid size-[min(68vw,38dvh,292px)] cursor-pointer select-none place-items-center rounded-full border bg-gradient-to-b from-surface/95 via-surface/90 to-surface-2/90 shadow-[0_24px_54px_-16px_rgba(76,38,14,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-2xl transition-all active:scale-[0.985] will-change-transform sm:size-[305px] md:size-[min(44vw,44dvh,345px)] ${
-                  running ? "border-gold/80 ring-4 ring-accent/22" : "border-gold/40 hover:border-gold/65"
+                className={`relative grid size-[min(68vw,38dvh,292px)] cursor-pointer select-none place-items-center rounded-full border bg-gradient-to-b from-[#251710]/95 via-[#1a100b]/95 to-[#120b07]/98 shadow-[0_24px_54px_-12px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,228,180,0.18)] backdrop-blur-2xl transition-all duration-200 active:scale-[0.975] will-change-transform sm:size-[305px] md:size-[min(44vw,44dvh,345px)] ${
+                  running ? "border-gold/85 ring-4 ring-accent/25" : "border-gold/40 hover:border-gold/65"
                 }`}
               >
                 <svg viewBox="0 0 100 100" className="size-[94%]" aria-hidden="true">
@@ -897,16 +891,7 @@ function JaapPage() {
                       <stop offset="100%" stopColor="#ffd678" />
                     </linearGradient>
                   </defs>
-                  <circle cx="50" cy="50" r="42" fill="none" strokeWidth="2.8" className="stroke-surface-2" />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="36"
-                    fill="none"
-                    strokeWidth="0.65"
-                    strokeDasharray="1.6 3.6"
-                    className={`origin-center stroke-gold/40 ${running ? "animate-[spin_42s_linear_infinite]" : ""}`}
-                  />
+                  <circle cx="50" cy="50" r="42" fill="none" strokeWidth="2.8" stroke="rgba(255,244,225,0.10)" />
                   {DIAL_TICKS.map((deg) => (
                     <line
                       key={deg}
@@ -916,7 +901,7 @@ function JaapPage() {
                       y2="7"
                       strokeWidth={deg % 90 === 0 ? "1.35" : "0.75"}
                       strokeLinecap="round"
-                      className={deg % 90 === 0 ? "stroke-gold/80" : "stroke-muted/35"}
+                      stroke={deg % 90 === 0 ? "rgba(242,193,90,0.82)" : "rgba(255,240,214,0.24)"}
                       transform={`rotate(${deg} 50 50)`}
                     />
                   ))}
@@ -936,25 +921,25 @@ function JaapPage() {
                 </svg>
 
                 <div className="absolute flex flex-col items-center px-3 text-center">
-                  <span className="font-serif text-xs font-semibold text-accent sm:text-sm">
+                  <span className="font-serif text-xs font-semibold text-[#f7b174] sm:text-sm">
                     ॥ {dhyanHeading} ॥
                   </span>
-                  <span className="mt-1 font-serif text-[clamp(2.4rem,9vw,3.9rem)] font-bold leading-none tabular-nums text-fg">
+                  <span className="mt-1 font-serif text-[clamp(2.4rem,9vw,3.9rem)] font-bold leading-none tabular-nums text-[#fff6ea]">
                     {formatClock(remainingSec)}
                   </span>
 
                   {breathActive ? (
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-accent/15 px-3 py-0.5 text-[11px] font-semibold text-accent ring-1 ring-accent/35">
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-accent/22 px-3 py-0.5 text-[11px] font-semibold text-[#ffbe88] ring-1 ring-accent/45">
                       <Wind className="size-3" />
                       <span>{BREATH_PHASE_COPY[breathPhase]}</span>
                     </span>
                   ) : completed ? (
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-good/16 px-3 py-0.5 text-[11px] font-semibold text-good">
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-good/20 px-3 py-0.5 text-[11px] font-semibold text-good">
                       <CheckCircle2 className="size-3" />
                       <span>पूर्ण · निवण प्रणाम</span>
                     </span>
                   ) : (
-                    <span className="mt-2 rounded-full bg-surface-2/85 px-3 py-0.5 text-[11px] text-muted">
+                    <span className="mt-2 rounded-full bg-white/10 px-3 py-0.5 text-[11px] text-[#e2ceb5]">
                       {running ? "विराम हेतु स्पर्श करें" : `${selectedMinutes} मिनट · स्पर्श से प्रारंभ`}
                     </span>
                   )}
@@ -962,9 +947,9 @@ function JaapPage() {
               </button>
 
               {breathGuide ? (
-                <div className="mt-2.5 flex w-56 items-center gap-2 sm:w-64">
-                  <span className="text-[11px] font-medium text-muted">श्वास</span>
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2/80 ring-1 ring-line/40">
+                <div className="mt-3 flex w-56 items-center gap-2 sm:w-64">
+                  <span className="text-[11px] font-medium text-[#d7c4ae]">श्वास</span>
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/12 ring-1 ring-white/15">
                     <div
                       ref={breathBarRef}
                       className="h-full rounded-full bg-gradient-to-r from-[#ec7636] via-[#f2c15a] to-[#ffd678]"
@@ -976,33 +961,33 @@ function JaapPage() {
             </div>
           </div>
 
-          {/* Expandable Dhyan Stats Sheet */}
+          {/* Expandable Dark Dhyan Stats Sheet */}
           {dhyanStatsOpen ? (
-            <div className="grid w-full shrink-0 grid-cols-3 gap-2 rounded-2xl border border-gold/30 bg-surface/95 p-3 text-center shadow-lg backdrop-blur-xl">
-              <div className="rounded-xl bg-surface-2/75 px-2 py-2">
-                <p className="text-[10px] font-medium text-muted">पूर्ण सत्र</p>
-                <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-fg">
+            <div className="grid w-full shrink-0 grid-cols-3 gap-2 rounded-2xl border border-gold/30 bg-[#170e09]/94 p-3 text-center text-[#fff6ea] shadow-lg backdrop-blur-xl">
+              <div className="rounded-xl bg-white/7 px-2 py-2">
+                <p className="text-[10px] font-medium text-[#ccb8a0]">पूर्ण सत्र</p>
+                <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-[#fff6ea]">
                   {hydrated ? dhyanSessions : 0}
                 </p>
               </div>
-              <div className="rounded-xl bg-surface-2/75 px-2 py-2">
-                <p className="text-[10px] font-medium text-muted">कुल मिनट</p>
-                <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-accent">
+              <div className="rounded-xl bg-white/7 px-2 py-2">
+                <p className="text-[10px] font-medium text-[#ccb8a0]">कुल मिनट</p>
+                <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-[#f59c5b]">
                   {hydrated ? dhyanMinutes : 0}
                 </p>
               </div>
-              <div className="rounded-xl bg-surface-2/75 px-2 py-2">
-                <p className="text-[10px] font-medium text-muted">वर्तमान अवधि</p>
-                <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-gold">
+              <div className="rounded-xl bg-white/7 px-2 py-2">
+                <p className="text-[10px] font-medium text-[#ccb8a0]">वर्तमान अवधि</p>
+                <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-[#ffd678]">
                   {selectedMinutes} मि
                 </p>
               </div>
             </div>
           ) : null}
 
-          {/* Popup Ambient Sound Tray right above Circular Action Dock */}
+          {/* Popup Dark Ambient Sound Tray right above Circular Action Dock */}
           {soundDrawerOpen ? (
-            <div className="w-full shrink-0 space-y-2 rounded-2xl border border-gold/30 bg-surface/95 p-3 shadow-lg backdrop-blur-xl">
+            <div className="w-full shrink-0 space-y-2 rounded-2xl border border-gold/30 bg-[#170e09]/95 p-3 text-[#fff6ea] shadow-lg backdrop-blur-xl">
               <div className="flex flex-wrap items-center justify-center gap-1.5">
                 {DHYAN_SOUND_OPTIONS.map((opt) => {
                   const active = ambientSound === opt.id;
@@ -1013,8 +998,8 @@ function JaapPage() {
                       onClick={() => handleSelectAmbientSound(opt.id)}
                       className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all active:scale-95 ${
                         active
-                          ? "bg-gold text-[#1e1209] shadow-xs"
-                          : "bg-surface-2/75 text-fg/85 hover:text-fg"
+                          ? "bg-[#f2c15a] text-[#1e1209] shadow-xs"
+                          : "bg-white/10 text-[#e8d7c3] hover:bg-white/16 hover:text-white"
                       }`}
                     >
                       {opt.label}
@@ -1023,12 +1008,12 @@ function JaapPage() {
                 })}
               </div>
               {ambientSound !== "none" ? (
-                <div className="space-y-1.5 border-t border-line/50 pt-2">
-                  <p className="text-center text-[11px] text-gold">
+                <div className="space-y-1.5 border-t border-white/10 pt-2">
+                  <p className="text-center text-[11px] text-[#ffd678]">
                     {DHYAN_SOUND_OPTIONS.find((o) => o.id === ambientSound)?.hint}
                   </p>
                   <div className="flex items-center gap-2 px-1">
-                    <Volume2 className="size-3.5 text-gold" />
+                    <Volume2 className="size-3.5 text-[#ffd678]" />
                     <input
                       type="range"
                       min={0.1}
@@ -1037,9 +1022,9 @@ function JaapPage() {
                       value={ambientVolume}
                       aria-label="ध्यान ध्वनि स्तर"
                       onChange={(e) => setAmbientVolume(Number(e.target.value))}
-                      className="h-1.5 flex-1 cursor-pointer accent-[var(--color-gold)]"
+                      className="h-1.5 flex-1 cursor-pointer accent-[#f2c15a]"
                     />
-                    <span className="w-9 text-right text-[11px] font-semibold tabular-nums text-muted">
+                    <span className="w-9 text-right text-[11px] font-semibold tabular-nums text-[#d8c4ae]">
                       {Math.round(ambientVolume * 100)}%
                     </span>
                   </div>
@@ -1048,15 +1033,15 @@ function JaapPage() {
             </div>
           ) : null}
 
-          {/* Circular Glass Pill Action Dock (Bell · Start · Breath · Sound · Reset) */}
-          <div className="inline-flex shrink-0 flex-wrap items-center justify-center gap-1 rounded-full border border-gold/25 bg-surface/95 p-1.5 shadow-[0_14px_30px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+          {/* Dark Circular Glass Pill Action Dock (Bell · Start · Breath · Sound · Stats · Reset) */}
+          <div className="inline-flex shrink-0 flex-wrap items-center justify-center gap-1 rounded-full border border-gold/30 bg-[#170e09]/92 p-1.5 text-[#f7ecdd] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.65)] backdrop-blur-xl">
             <button
               type="button"
               onClick={() => setBellEnabled((v) => !v)}
               aria-label={bellEnabled ? "मंदिर घंटी बंद करें" : "मंदिर घंटी चालू करें"}
               aria-pressed={bellEnabled}
               className={`inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors active:scale-95 ${
-                bellEnabled ? "bg-gold/18 text-gold" : "text-muted hover:text-fg"
+                bellEnabled ? "bg-gold/22 text-[#ffd678]" : "text-[#bcae9c] hover:text-white"
               }`}
             >
               {bellEnabled ? <Bell className="size-3.5" /> : <BellOff className="size-3.5" />}
@@ -1067,6 +1052,7 @@ function JaapPage() {
               type="button"
               onClick={() => {
                 setSoundDrawerOpen(false);
+                setDhyanTapSeq((s) => s + 1);
                 toggleRun();
               }}
               className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#e57235] to-[#b83f16] px-4 text-xs font-semibold text-white shadow-md ring-1 ring-gold/40 transition-transform active:scale-95 sm:px-5 sm:text-sm"
@@ -1087,7 +1073,7 @@ function JaapPage() {
               aria-label={breathGuide ? "श्वास गाइड बंद करें" : "श्वास गाइड चालू करें"}
               aria-pressed={breathGuide}
               className={`inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors active:scale-95 ${
-                breathGuide ? "bg-accent/16 text-accent" : "text-muted hover:text-fg"
+                breathGuide ? "bg-accent/22 text-[#f7a872]" : "text-[#bcae9c] hover:text-white"
               }`}
             >
               <Wind className="size-3.5" />
@@ -1101,8 +1087,8 @@ function JaapPage() {
               aria-label="ध्वनि चुनें"
               className={`inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors active:scale-95 ${
                 soundDrawerOpen || ambientSound !== "none"
-                  ? "bg-gold/18 text-gold"
-                  : "text-muted hover:text-fg"
+                  ? "bg-gold/22 text-[#ffd678]"
+                  : "text-[#bcae9c] hover:text-white"
               }`}
             >
               <Volume2 className="size-3.5" />
@@ -1117,8 +1103,8 @@ function JaapPage() {
               title="आंकड़े"
               className={`grid size-9 shrink-0 place-items-center rounded-full transition-colors active:scale-95 ${
                 dhyanStatsOpen
-                  ? "bg-accent/18 text-accent"
-                  : "text-muted hover:bg-surface-2 hover:text-fg"
+                  ? "bg-accent/25 text-[#f7a872]"
+                  : "text-[#bcae9c] hover:bg-white/10 hover:text-white"
               }`}
             >
               <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1134,7 +1120,7 @@ function JaapPage() {
               disabled={!running && elapsedSec === 0 && !completed}
               aria-label="टाइमर रीसेट करें"
               title="रीसेट"
-              className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg active:scale-95 disabled:opacity-35"
+              className="grid size-9 shrink-0 place-items-center rounded-full text-[#bcae9c] transition-colors hover:bg-white/10 hover:text-white active:scale-95 disabled:opacity-35"
             >
               <RotateCcw className="size-3.5" />
             </button>

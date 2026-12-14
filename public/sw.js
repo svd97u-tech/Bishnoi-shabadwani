@@ -1,4 +1,4 @@
-const CACHE_NAME = "bishnoi-shabadwani-v14";
+const CACHE_NAME = "bishnoi-shabadwani-v15";
 
 const PRECACHE_URLS = [
   "/",
@@ -21,7 +21,7 @@ const PRECACHE_URLS = [
   "/privacy",
   "/manifest.webmanifest",
   "/images/guru-logo.jpg",
-  "/images/jaap-himalaya-bg.jpg",
+  "/images/jaap-himalaya-bg.webp",
   "/icons/apple-touch-icon.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",

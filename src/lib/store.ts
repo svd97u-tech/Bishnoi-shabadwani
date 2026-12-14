@@ -272,7 +272,8 @@ export const useVault = create<Vault>()(
       removeCustomItem: (id) =>
         set({ customItems: get().customItems.filter((item) => item.id !== id) }),
       activeFontId: DEFAULT_FONT_ID,
-      setActiveFontId: (activeFontId) => set({ activeFontId }),
+      setActiveFontId: (activeFontId) =>
+        set({ activeFontId: activeFontId === "rozha" ? DEFAULT_FONT_ID : activeFontId }),
       fontScope: "all",
       setFontScope: (fontScope) => set({ fontScope }),
       customFonts: [],
@@ -304,6 +305,8 @@ export const useVault = create<Vault>()(
           ...p,
           savedPieces: Array.isArray(p.savedPieces) ? p.savedPieces : [],
           customCities: Array.isArray(p.customCities) ? p.customCities : [],
+          activeFontId: p.activeFontId === "rozha" ? DEFAULT_FONT_ID : p.activeFontId ?? DEFAULT_FONT_ID,
+          customFonts: [],
           theme: activeTheme,
           lightBrightness: lightB,
           darkBrightness: darkB,
@@ -311,6 +314,9 @@ export const useVault = create<Vault>()(
         } as Vault;
       },
       onRehydrateStorage: () => (state) => {
+        if (state && state.activeFontId === "rozha") {
+          state.setActiveFontId(DEFAULT_FONT_ID);
+        }
         if (state?.theme) {
           const b = state.theme === "light" ? state.lightBrightness : state.darkBrightness;
           applyThemeDom(state.theme, b);

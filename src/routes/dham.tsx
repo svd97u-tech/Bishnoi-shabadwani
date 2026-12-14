@@ -9,8 +9,15 @@ import {
 import { PageHeader } from "@/components/reader";
 import { dhams, type Dham } from "@/data/content";
 import { useDeveloperPin } from "@/lib/admin";
+import {
+  dhamMelaTargets,
+  findNextMelaOccurrence,
+  formatIstDay,
+  formatMelaCountdown,
+} from "@/lib/panchang";
 import { commitOrStageChange } from "@/lib/pending-changes";
 import { getSiteConfigCached, subscribeRemoteSync } from "@/lib/remote-sync";
+import { useHydrated } from "@/lib/store";
 
 export const Route = createFileRoute("/dham")({
   head: () => ({ meta: [{ title: "दर्शनीय स्थल · अष्टधाम · बिश्नोई शब्दवाणी" }] }),
@@ -21,6 +28,8 @@ const CONFIG_KEY = "dham_items";
 
 function DhamPage() {
   const { adminPin, approvePin } = useDeveloperPin();
+  const hydrated = useHydrated();
+  const [now] = useState<Date>(() => new Date());
   const [items, setItems] = useState<Dham[]>([...dhams]);
   const [hasSaved, setHasSaved] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -163,6 +172,22 @@ function DhamPage() {
                         <CalendarDays className="size-3.5 shrink-0 text-[#f2c14e]" />
                         <span>{d.mela}</span>
                       </div>
+                      {(() => {
+                        if (!hydrated) return null;
+                        const targets = dhamMelaTargets(d.name);
+                        const nextMela = findNextMelaOccurrence(now, targets);
+                        if (!nextMela) return null;
+                        return (
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-medium text-[#ffe3a3] ring-1 ring-gold/40 backdrop-blur-sm">
+                              <span>आगामी: {formatIstDay(nextMela.date)}</span>
+                            </span>
+                            <span className="rounded-full bg-[#f2c15a] px-2 py-0.5 text-[10px] font-bold text-[#1e1209]">
+                              {formatMelaCountdown(nextMela.daysLeft)}
+                            </span>
+                          </div>
+                        );
+                      })()}
                       <p className="mt-2 text-sm leading-relaxed text-white/90">{d.note}</p>
                     </div>
                   </div>

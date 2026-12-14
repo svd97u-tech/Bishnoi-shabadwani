@@ -67,13 +67,6 @@ export const BUILTIN_HINDI_FONTS: FontPreset[] = [
     styleTag: "कोमल · गोल अक्षर",
     family: '"Baloo 2", "Mukta", sans-serif',
   },
-  {
-    id: "rozha",
-    name: "रोज़ा वन",
-    label: "Rozha One",
-    styleTag: "राजसी शीर्षक",
-    family: '"Rozha One", "Tiro Devanagari Hindi", serif',
-  },
 ];
 
 export const DEFAULT_FONT_ID = "tiro";
@@ -118,7 +111,7 @@ export function loadAllBuiltinGoogleFonts(): void {
   if (typeof document === "undefined" || allBuiltinLoaded) return;
   allBuiltinLoaded = true;
   const href =
-    "https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Eczar:wght@400;500;600;700&family=Kalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Rozha+One&family=Yatra+One&display=swap";
+    "https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Eczar:wght@400;500;600;700&family=Kalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Yatra+One&display=swap";
   if (loadedLinks.has(href)) return;
   loadedLinks.add(href);
   const link = document.createElement("link");

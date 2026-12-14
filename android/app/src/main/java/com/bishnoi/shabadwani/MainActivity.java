@@ -13,6 +13,8 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Parcelable;
 import android.provider.MediaStore;
+import android.view.Display;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.widget.Toast;
@@ -334,6 +336,17 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void setKeepScreenOn(boolean enable) {
+            runOnUiThread(() -> {
+                if (enable) {
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } else {
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
+
+        @JavascriptInterface
         @SuppressWarnings("deprecation")
         public String getAppVersion() {
             try {
@@ -351,6 +364,33 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
+        // Request highest supported display refresh rate (90Hz/120Hz+) for ultra-smooth scrolling & animations
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ? getDisplay()
+                    : getWindowManager().getDefaultDisplay();
+                if (display != null) {
+                    Display.Mode currentMode = display.getMode();
+                    Display.Mode bestMode = currentMode;
+                    for (Display.Mode m : display.getSupportedModes()) {
+                        boolean sameRes = m.getPhysicalWidth() == currentMode.getPhysicalWidth()
+                            && m.getPhysicalHeight() == currentMode.getPhysicalHeight();
+                        if (sameRes && m.getRefreshRate() > bestMode.getRefreshRate()) {
+                            bestMode = m;
+                        }
+                    }
+                    if (bestMode != null) {
+                        WindowManager.LayoutParams attrs = getWindow().getAttributes();
+                        attrs.preferredDisplayModeId = bestMode.getModeId();
+                        getWindow().setAttributes(attrs);
+                    }
+                }
+            } catch (Exception ignored) {
+                // Ignore on devices that lock display mode switching
+            }
+        }
 
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebView wv = getBridge().getWebView();

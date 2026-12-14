@@ -16,11 +16,14 @@ import { HinduCalendarWidget, PanchangAngasGrid } from "@/components/hindu-calen
 import { PageHeader } from "@/components/reader";
 import {
   choghadiya,
+  choghadiyaForCivilDay,
+  findNextMelaOccurrence,
   formatIstDate,
   formatIstDay,
   formatIstTime,
+  formatMelaCountdown,
   hinduDayInfo,
-  istMidnight,
+  istDateKey,
   kindLabel,
   melas,
   recentAndUpcomingAmavasya,
@@ -47,12 +50,19 @@ function kindDotClass(kind: ChoghaKind): string {
   return "bg-bad";
 }
 
+function kindBarGradient(kind: ChoghaKind): string {
+  if (kind === "shubh") return "bg-gradient-to-r from-[#16a34a] via-[#22c55e] to-[#4ade80]";
+  if (kind === "madhyam") return "bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#fbbf24]";
+  return "bg-gradient-to-r from-[#dc2626] via-[#ef4444] to-[#fb7185]";
+}
+
 function PanchangPage() {
   const [now, setNow] = useState<Date | null>(null);
 
   const { city } = useSelectedCity();
   const [detailTab, setDetailTab] = useState<"minimal" | "angas" | "choghadiya">("minimal");
   const [choghaPhase, setChoghaPhase] = useState<"दिन" | "रात" | null>(null);
+  const [selectedChoghaDate, setSelectedChoghaDate] = useState<Date | null>(null);
   const [allAmavasyaOpen, setAllAmavasyaOpen] = useState(false);
   const [melasOpen, setMelasOpen] = useState(false);
 
@@ -66,14 +76,22 @@ function PanchangPage() {
   const vichhudoNow = useMemo(() => (now ? vichhudoStatusAt(now) : null), [now]);
   const board = now ? choghadiya(now, city) : null;
   const moons = now ? recentAndUpcomingAmavasya(now, 2, 6) : [];
-  const visibleSlots = board
-    ? board.slots.filter((s) => {
-        if (!now) return false;
-        const start = istMidnight(now).getTime();
-        const end = start + 86400000;
-        return s.end.getTime() > start && s.start.getTime() < end;
-      })
-    : [];
+  const sortedMelas = useMemo(() => {
+    if (!now) return [];
+    return melas
+      .map((m) => ({
+        ...m,
+        next: findNextMelaOccurrence(now, m.targets),
+      }))
+      .sort((a, b) => (a.next?.daysLeft ?? 999) - (b.next?.daysLeft ?? 999));
+  }, [now]);
+
+  const targetChoghaDate = selectedChoghaDate ?? now;
+  const isTodayChogha = Boolean(now && targetChoghaDate && istDateKey(targetChoghaDate) === istDateKey(now));
+  const customChoghaBoard = useMemo(
+    () => (targetChoghaDate ? choghadiyaForCivilDay(targetChoghaDate, city) : null),
+    [targetChoghaDate, city],
+  );
 
   const slotPct =
     now && board?.current
@@ -95,8 +113,12 @@ function PanchangPage() {
       ? Math.max(1, Math.ceil((board.current.end.getTime() - now.getTime()) / 60000))
       : null;
   const activePhase: "दिन" | "रात" =
-    choghaPhase ?? (board?.current?.phase === "रात" ? "रात" : "दिन");
-  const phaseSlots = visibleSlots.filter((s) => s.phase === activePhase);
+    choghaPhase ?? (isTodayChogha && board?.current?.phase === "रात" ? "रात" : "दिन");
+  const phaseSlots = customChoghaBoard
+    ? activePhase === "दिन"
+      ? customChoghaBoard.daySlots
+      : customChoghaBoard.nightSlots
+    : [];
 
   return (
     <main className="fade-up mx-auto w-full max-w-lg pb-12">
@@ -165,50 +187,65 @@ function PanchangPage() {
                 </div>
               ) : null}
 
-              {/* Minimal Live Choghadiya Strip */}
-              <div className="mt-3 rounded-xl bg-surface-2/65 p-3 ring-1 ring-line/60">
+              {/* Modern Progress Bar Live Choghadiya Card */}
+              <div className="mt-3 rounded-2xl border border-gold/25 bg-gradient-to-br from-surface-2/85 via-surface-2/60 to-surface p-3.5 shadow-xs">
                 {board?.current ? (
                   <>
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
-                        <Clock className="size-3.5 shrink-0 text-accent" />
-                        <span className="text-xs font-semibold text-fg">
-                          {board.current.name} चौघड़िया
-                        </span>
-                        <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] text-muted">
-                          {board.current.phase}
-                        </span>
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${kindBadgeClass(board.current.kind)}`}
+                          className={`grid size-7 shrink-0 place-items-center rounded-xl ${kindBadgeClass(board.current.kind)}`}
                         >
-                          <span className={`size-1.5 rounded-full ${kindDotClass(board.current.kind)}`} />
-                          {kindLabel(board.current.kind)}
+                          <Clock className="size-3.5" />
                         </span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-serif text-sm font-bold text-fg">
+                              {board.current.name} चौघड़िया
+                            </span>
+                            <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-medium text-muted ring-1 ring-line/60">
+                              {board.current.phase}
+                            </span>
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${kindBadgeClass(board.current.kind)}`}
+                            >
+                              {kindLabel(board.current.kind)}
+                            </span>
+                          </div>
+                        </div>
                       </div>
                       {remainingMinutes !== null ? (
-                        <span className="shrink-0 text-[11px] font-semibold tabular-nums text-accent">
+                        <span className="shrink-0 rounded-full bg-accent/14 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-accent ring-1 ring-accent/25">
                           {remainingMinutes} मि शेष
                         </span>
                       ) : null}
                     </div>
 
-                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${kindDotClass(board.current.kind)}`}
-                        style={{ width: `${Math.round(slotPct)}%` }}
+                    <div className="relative mt-3 flex items-center">
+                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface ring-1 ring-line/60">
+                        <div
+                          className={`progress-shimmer relative h-full rounded-full transition-all duration-300 ${kindBarGradient(board.current.kind)}`}
+                          style={{ width: `${Math.max(4, Math.round(slotPct))}%` }}
+                        />
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className={`absolute size-4 -translate-x-1/2 rounded-full border-2 border-surface shadow-sm transition-all duration-300 ${kindDotClass(board.current.kind)}`}
+                        style={{ left: `${Math.min(97, Math.max(4, Math.round(slotPct)))}%` }}
                       />
                     </div>
 
-                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
-                      <span className="tabular-nums">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+                      <span className="font-medium tabular-nums text-fg/85">
                         {formatIstTime(board.current.start, city.timeZone)} –{" "}
-                        {formatIstTime(board.current.end, city.timeZone)}
+                        {formatIstTime(board.current.end, city.timeZone)}{" "}
+                        <span className="text-muted">({Math.round(slotPct)}%)</span>
                       </span>
                       {nextSlot ? (
-                        <span className="inline-flex items-center gap-1">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-surface/90 px-2.5 py-0.5 ring-1 ring-line/50">
                           <span>अगला:</span>
                           <span className={`size-1.5 rounded-full ${kindDotClass(nextSlot.kind)}`} />
-                          <strong className="font-medium text-fg">{nextSlot.name}</strong>
+                          <strong className="font-semibold text-fg">{nextSlot.name}</strong>
                           <span className="tabular-nums">
                             ({formatIstTime(nextSlot.start, city.timeZone)})
                           </span>
@@ -250,8 +287,47 @@ function PanchangPage() {
 
               {detailTab === "choghadiya" ? (
                 <div className="mt-3 space-y-2.5 border-t border-line/60 pt-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-muted">आज के चौघड़िया पहर</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedChoghaDate(now)}
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                          isTodayChogha
+                            ? "bg-accent/18 text-accent ring-1 ring-accent/30"
+                            : "bg-surface-2 text-muted hover:text-fg"
+                        }`}
+                      >
+                        आज
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedChoghaDate(new Date(now.getTime() + 86400000))}
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                          targetChoghaDate &&
+                          istDateKey(targetChoghaDate) ===
+                            istDateKey(new Date(now.getTime() + 86400000))
+                            ? "bg-accent/18 text-accent ring-1 ring-accent/30"
+                            : "bg-surface-2 text-muted hover:text-fg"
+                        }`}
+                      >
+                        कल
+                      </button>
+                      <input
+                        type="date"
+                        value={targetChoghaDate ? istDateKey(targetChoghaDate) : istDateKey(now)}
+                        aria-label="चौघड़िया तिथि चुनें"
+                        onChange={(e) => {
+                          if (!e.target.value) return;
+                          const [y, m, d] = e.target.value.split("-").map(Number);
+                          if (y && m && d) {
+                            setSelectedChoghaDate(new Date(Date.UTC(y, m - 1, d, 6, 30)));
+                          }
+                        }}
+                        className="rounded-full bg-surface-2 px-2.5 py-0.5 text-[11px] text-fg ring-1 ring-line/70 outline-none"
+                      />
+                    </div>
+
                     <div
                       role="tablist"
                       aria-label="दिन व रात्रि चौघड़िया"
@@ -276,12 +352,19 @@ function PanchangPage() {
                       })}
                     </div>
                   </div>
+
+                  {targetChoghaDate ? (
+                    <p className="text-[11px] font-medium text-muted">
+                      {isTodayChogha ? "आज के चौघड़िया पहर" : `${formatIstDay(targetChoghaDate)} के चौघड़िया पहर`}
+                    </p>
+                  ) : null}
+
                   <ul className="grid grid-cols-2 gap-2">
                     {phaseSlots.map((slot) => (
                       <SlotTile
                         key={`${slot.phase}-${slot.start.toISOString()}`}
                         slot={slot}
-                        current={board?.current ?? null}
+                        current={isTodayChogha ? (board?.current ?? null) : null}
                         timeZone={city.timeZone}
                       />
                     ))}
@@ -301,7 +384,7 @@ function PanchangPage() {
               <CalendarDays className="size-4.5 text-accent" />
               <h2 className="font-serif text-xl text-fg">हिन्दू कैलेंडर</h2>
             </div>
-            <HinduCalendarWidget now={now} city={city} />
+            <HinduCalendarWidget now={now} city={city} onSelectDate={setSelectedChoghaDate} />
           </section>
         ) : null}
 
@@ -358,7 +441,7 @@ function PanchangPage() {
           })()}
         </section>
 
-        {/* Collapsible Melas Section */}
+        {/* Collapsible Melas Section with Upcoming Date & Days Countdown */}
         <section>
           <button
             type="button"
@@ -366,14 +449,19 @@ function PanchangPage() {
             aria-expanded={melasOpen}
             className="card-elevated flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition-colors hover:bg-surface-2/50"
           >
-            <div className="flex items-center gap-2">
-              <h2 className="font-serif text-lg text-fg">प्रमुख मेले और स्मरण</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-serif text-lg text-fg">प्रमुख बिश्नोई मेले व पर्व</h2>
               <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-accent">
                 {melas.length}
               </span>
+              {sortedMelas[0]?.next ? (
+                <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-semibold text-gold">
+                  आगामी: {sortedMelas[0].name} ({formatMelaCountdown(sortedMelas[0].next.daysLeft)})
+                </span>
+              ) : null}
             </div>
             <ChevronDown
-              className={`size-4 text-muted transition-transform duration-200 ${
+              className={`size-4 shrink-0 text-muted transition-transform duration-200 ${
                 melasOpen ? "rotate-180 text-accent" : ""
               }`}
             />
@@ -381,9 +469,16 @@ function PanchangPage() {
 
           {melasOpen ? (
             <ul className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {melas.map((m) => (
+              {sortedMelas.map((m) => (
                 <li key={m.name} className="card-elevated p-3.5">
-                  <p className="font-serif text-lg text-fg">{m.name}</p>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="font-serif text-lg text-fg">{m.name}</p>
+                    {m.next ? (
+                      <span className="rounded-full bg-accent/14 px-2.5 py-0.5 text-[10px] font-bold tabular-nums text-accent ring-1 ring-accent/25">
+                        {formatMelaCountdown(m.next.daysLeft)}
+                      </span>
+                    ) : null}
+                  </div>
                   <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-medium text-accent">
                     <span>{m.when}</span>
                     <span>·</span>
@@ -392,6 +487,12 @@ function PanchangPage() {
                       {m.place}
                     </span>
                   </p>
+                  {m.next ? (
+                    <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold/14 px-2.5 py-0.5 text-[11px] font-semibold text-gold">
+                      <CalendarDays className="size-3" />
+                      <span>आगामी तिथि: {formatIstDate(m.next.date)}</span>
+                    </p>
+                  ) : null}
                   <p className="mt-1.5 text-xs leading-relaxed text-muted">{m.note}</p>
                 </li>
               ))}

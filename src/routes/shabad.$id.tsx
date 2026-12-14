@@ -227,7 +227,10 @@ function ShabadPage() {
         </div>
 
         <article className="px-3 pt-4 pb-5 sm:px-4" style={swipe.style}>
-          <VerseBlock text={shabad.text} badge={`शब्द ${shabad.id}`} />
+          <VerseBlock
+            text={/^(ॐ|ओ३म्)/.test(shabad.text.trim()) ? shabad.text : `ॐ ${shabad.text.trimStart()}`}
+            badge={`शब्द ${shabad.id}`}
+          />
           <ShabadSaarCard id={shabad.id} />
           <p className="mt-3 text-center text-xs text-muted">
             ← बाएँ या दाएँ स्वाइप करके शब्द बदलें →

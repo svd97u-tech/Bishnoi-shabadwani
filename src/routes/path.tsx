@@ -122,7 +122,10 @@ function PathPage() {
         </div>
 
         <article className="px-3 pt-4 pb-5 sm:px-4" style={swipe.style}>
-          <VerseBlock text={shabad.text} badge={`हवन · ${shabad.id} / 120`} />
+          <VerseBlock
+            text={/^(ॐ|ओ३म्)/.test(shabad.text.trim()) ? shabad.text : `ॐ ${shabad.text.trimStart()}`}
+            badge={`हवन · ${shabad.id} / 120`}
+          />
           <ShabadSaarCard id={shabad.id} />
           <p className="mt-3 text-center text-xs text-muted">
             ← बाएँ या दाएँ स्वाइप करके शब्द बदलें →

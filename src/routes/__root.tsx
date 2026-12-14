@@ -27,6 +27,7 @@ export const Route = createRootRoute({
       { rel: "icon", type: "image/png", sizes: "512x512", href: "/icons/icon-512.png" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "preload", as: "image", href: "/images/jaap-himalaya-bg.webp" },
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
     ],

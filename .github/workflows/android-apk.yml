@@ -113,5 +113,6 @@ jobs:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
           name: ${{ inputs.release_title || format('बिश्नोई शब्दवाणी {0}', inputs.release_tag || github.ref_name) }}
           body: |
-            अद्यतन जानकारी: ऐप की UI को और अधिक आकर्षक एवं आधुनिक बनाया जा रहा है, एनीमेशन व नेविगेशन की स्मूथनेस और गति को लगातार बेहतर किया जा रहा है, तथा यूज़र एक्सपीरियंस व पंचांग/सामग्री सूचनाओं को नियमित रूप से अपडेट किया जाता है।
+            Features & App Experience Improvement · User Experience Improvement
+            ऐप की UI, गति, स्मूथनेस, पंचांग-चौघड़िया और यूज़र एक्सपीरियंस में सुधार के साथ नवीनतम अपडेट।
           files: dist-apk/Bishnoi-Shabadwani-*.apk

@@ -1,6 +1,7 @@
-import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight, Clock, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  choghadiyaForCivilDay,
   formatIstDate,
   formatIstDay,
   formatIstTime,
@@ -8,6 +9,7 @@ import {
   istDateKey,
   istMidnight,
   istParts,
+  kindLabel,
   VAAR_SHORT,
   type CalendarCell,
   type City,
@@ -82,11 +84,13 @@ export function HinduCalendarWidget({
   city,
   showEvents = true,
   embedded = false,
+  onSelectDate,
 }: {
   now: Date;
   city: City;
   showEvents?: boolean;
   embedded?: boolean;
+  onSelectDate?: (date: Date) => void;
 }) {
   const [viewYm, setViewYm] = useState<{ y: number; m: number }>(() => {
     const p = istParts(now);
@@ -95,6 +99,8 @@ export function HinduCalendarWidget({
   const [selectedKey, setSelectedKey] = useState<string>(() => istDateKey(now));
   const [eventsExpanded, setEventsExpanded] = useState(false);
   const [dayDetailsOpen, setDayDetailsOpen] = useState(false);
+  const [dayChoghaOpen, setDayChoghaOpen] = useState(false);
+  const [dayChoghaPhase, setDayChoghaPhase] = useState<"दिन" | "रात">("दिन");
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -209,7 +215,10 @@ export function HinduCalendarWidget({
               <button
                 key={cell.dateKey}
                 type="button"
-                onClick={() => setSelectedKey(cell.dateKey)}
+                onClick={() => {
+                  setSelectedKey(cell.dateKey);
+                  onSelectDate?.(cell.date);
+                }}
                 className={`relative flex h-11 flex-col items-center justify-center rounded-xl px-0.5 transition-all active:scale-95 sm:h-12 ${
                   isSelected
                     ? "bg-accent text-accent-fg shadow-sm"
@@ -279,55 +288,64 @@ export function HinduCalendarWidget({
           <span>शु. = शुक्ल · कृ. = कृष्ण</span>
         </div>
 
-        {/* Inside Calendar Grid Box: Compact Monthly Vidar (Vichhudo) Footer */}
-        {calendar.vichhudoPeriods.length > 0 ? (
-          <div className="mt-2 border-t border-line/40 pt-2">
-            <ul className="space-y-1">
-              {calendar.vichhudoPeriods.map((vp) => {
-                const statusLabel = vp.isActiveToday
-                  ? "अभी चल रहा है"
-                  : vp.daysUntilStart === 1
-                    ? "कल से"
-                    : vp.daysUntilStart > 1
-                      ? `${vp.daysUntilStart} दिन बाद`
-                      : "विगत";
-                return (
-                  <li
-                    key={vp.key}
-                    className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl bg-purple-500/8 px-2.5 py-1.5 text-[11px] text-fg"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedKey(vp.startDateKey)}
-                      className="inline-flex flex-wrap items-center gap-1 text-left hover:underline"
+        {/* Show Vidar notice inside Calendar box ONLY when active today or starting tomorrow/day-after */}
+        {(() => {
+          const alertVidar = calendar.vichhudoPeriods.filter(
+            (vp) => vp.isActiveToday || (vp.daysUntilStart >= 0 && vp.daysUntilStart <= 2),
+          );
+          if (alertVidar.length === 0) return null;
+          return (
+            <div className="mt-2 border-t border-line/40 pt-2">
+              <ul className="space-y-1">
+                {alertVidar.map((vp) => {
+                  const statusLabel = vp.isActiveToday
+                    ? "अभी चल रहा है"
+                    : vp.daysUntilStart === 0
+                      ? "आज से"
+                      : vp.daysUntilStart === 1
+                        ? "कल से"
+                        : "परसों से";
+                  return (
+                    <li
+                      key={vp.key}
+                      className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl bg-purple-500/8 px-2.5 py-1.5 text-[11px] text-fg"
                     >
-                      <span className="size-1.5 shrink-0 rounded-full bg-purple-500" aria-hidden="true" />
-                      <span className="font-semibold text-purple-700 dark:text-purple-300">
-                        विदर:
+                      <button
+                        type="button"
+                        onClick={() => setSelectedKey(vp.startDateKey)}
+                        className="inline-flex flex-wrap items-center gap-1 text-left hover:underline"
+                      >
+                        <span
+                          className="size-1.5 shrink-0 rounded-full bg-purple-500"
+                          aria-hidden="true"
+                        />
+                        <span className="font-semibold text-purple-700 dark:text-purple-300">
+                          विदर:
+                        </span>
+                        <span className="font-medium">
+                          {formatIstDay(vp.start)} ({formatIstTime(vp.start)})
+                        </span>
+                        <span className="text-muted">–</span>
+                        <span className="font-medium">
+                          {formatIstDay(vp.end)} ({formatIstTime(vp.end)})
+                        </span>
+                      </button>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          vp.isActiveToday
+                            ? "bg-purple-500 text-white"
+                            : "bg-surface/90 px-2 text-purple-700 ring-1 ring-purple-500/25 dark:text-purple-300"
+                        }`}
+                      >
+                        {statusLabel}
                       </span>
-                      <span className="font-medium">
-                        {formatIstDay(vp.start)} ({formatIstTime(vp.start)})
-                      </span>
-                      <span className="text-muted">–</span>
-                      <span className="font-medium">
-                        {formatIstDay(vp.end)} ({formatIstTime(vp.end)})
-                      </span>
-                    </button>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        vp.isActiveToday
-                          ? "bg-purple-500 text-white"
-                          : "bg-surface/90 px-2 text-purple-700 ring-1 ring-purple-500/25 dark:text-purple-300"
-                      }`}
-                    >
-                      {statusLabel}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })()}
       </div>
 
       {selectedCell ? (
@@ -355,19 +373,34 @@ export function HinduCalendarWidget({
               <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-[11px] font-medium text-gold">
                 वि.सं. {selectedCell.info.vikramSamvat}
               </span>
-              <button
-                type="button"
-                onClick={() => setDayDetailsOpen((v) => !v)}
-                aria-expanded={dayDetailsOpen}
-                className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-muted ring-1 ring-line/70 transition-colors hover:text-fg"
-              >
-                <span>{dayDetailsOpen ? "कम देखें" : "पूरा पंचांग"}</span>
-                <ChevronDown
-                  className={`size-3 transition-transform duration-200 ${
-                    dayDetailsOpen ? "rotate-180 text-accent" : ""
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDayChoghaOpen((v) => !v)}
+                  aria-expanded={dayChoghaOpen}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ring-1 transition-colors ${
+                    dayChoghaOpen
+                      ? "bg-accent text-accent-fg ring-accent"
+                      : "bg-surface-2 text-muted ring-line/70 hover:text-fg"
                   }`}
-                />
-              </button>
+                >
+                  <Clock className="size-3" />
+                  <span>चौघड़िए</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDayDetailsOpen((v) => !v)}
+                  aria-expanded={dayDetailsOpen}
+                  className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-muted ring-1 ring-line/70 transition-colors hover:text-fg"
+                >
+                  <span>{dayDetailsOpen ? "कम देखें" : "पूरा पंचांग"}</span>
+                  <ChevronDown
+                    className={`size-3 transition-transform duration-200 ${
+                      dayDetailsOpen ? "rotate-180 text-accent" : ""
+                    }`}
+                  />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -378,7 +411,7 @@ export function HinduCalendarWidget({
                 <span>{selectedCell.info.specialTag}</span>
               </p>
             ) : null}
-            {selectedCell.info.isVichhudo ? (
+            {selectedCell.info.isVichhudo && selectedCell.dateKey !== istDateKey(now) ? (
               <p className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/14 px-3 py-1 text-xs font-medium text-purple-600 ring-1 ring-purple-500/30 dark:text-purple-300">
                 <AlertTriangle className="size-3.5 shrink-0" />
                 <span>
@@ -396,6 +429,63 @@ export function HinduCalendarWidget({
           </div>
 
           {dayDetailsOpen ? <PanchangAngasGrid info={selectedCell.info} compact /> : null}
+
+          {dayChoghaOpen ? (
+            <div className="mt-3 space-y-2 border-t border-line/60 pt-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-accent">
+                  चयनित दिन के चौघड़िए ({formatIstDay(selectedCell.date)})
+                </span>
+                <div className="inline-flex rounded-full bg-surface-2 p-0.5">
+                  {(["दिन", "रात"] as const).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setDayChoghaPhase(p)}
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                        dayChoghaPhase === p ? "bg-accent text-accent-fg" : "text-muted hover:text-fg"
+                      }`}
+                    >
+                      {p === "रात" ? "रात्रि" : "दिन"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {(() => {
+                const { daySlots, nightSlots } = choghadiyaForCivilDay(selectedCell.date, city);
+                const list = dayChoghaPhase === "दिन" ? daySlots : nightSlots;
+                return (
+                  <ul className="grid grid-cols-2 gap-1.5">
+                    {list.map((slot) => (
+                      <li
+                        key={`${slot.phase}-${slot.start.toISOString()}`}
+                        className="rounded-xl bg-surface-2/70 p-2 ring-1 ring-line/60"
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="font-serif text-xs font-semibold text-fg">{slot.name}</span>
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 text-[9px] font-semibold ${
+                              slot.kind === "shubh"
+                                ? "bg-good/15 text-good"
+                                : slot.kind === "madhyam"
+                                  ? "bg-warn/15 text-warn"
+                                  : "bg-bad/15 text-bad"
+                            }`}
+                          >
+                            {kindLabel(slot.kind)}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[10px] tabular-nums text-muted">
+                          {formatIstTime(slot.start, city.timeZone)} –{" "}
+                          {formatIstTime(slot.end, city.timeZone)}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                );
+              })()}
+            </div>
+          ) : null}
         </div>
       ) : null}
 

@@ -892,6 +892,23 @@ export function choghadiya(now: Date, city: City): { slots: Slot[]; current: Slo
   return { slots, current };
 }
 
+export function choghadiyaForCivilDay(
+  date: Date,
+  city: City,
+): { daySlots: Slot[]; nightSlots: Slot[]; sunrise: Date; sunset: Date } {
+  const day = istParts(date);
+  const tom = addIstDays(day, 1);
+  const rise = sunInstant(day, city.lat, city.lon, true);
+  const set = sunInstant(day, city.lat, city.lon, false);
+  const riseNext = sunInstant(tom, city.lat, city.lon, true);
+  return {
+    sunrise: rise,
+    sunset: set,
+    daySlots: buildSlots(rise, set, DAY[day.weekday] ?? DAY[0], "दिन"),
+    nightSlots: buildSlots(set, riseNext, NIGHT[day.weekday] ?? NIGHT[0], "रात"),
+  };
+}
+
 export function newMoon(k: number): Date {
   const T = k / 1236.85;
   const T2 = T * T;
@@ -1061,29 +1078,133 @@ export function kindLabel(kind: ChoghaKind): string {
   return "त्याज्य";
 }
 
-export const melas = [
+export type MelaTarget = { masaIndex: number; tithiNumber: number };
+
+export const melas: readonly {
+  name: string;
+  when: string;
+  place: string;
+  note: string;
+  targets: readonly MelaTarget[];
+}[] = [
   {
     name: "मुकाम मेला",
-    when: "माघ अमावस्या",
+    when: "फाल्गुन एवं आश्विन (आसोज) अमावस्या",
     place: "मुक्तिधाम मुकाम, नोखा",
     note: "सबसे बड़ा समागम। समाधि दर्शन और शब्दवाणी का पाठ।",
+    targets: [
+      { masaIndex: 11, tithiNumber: 30 },
+      { masaIndex: 6, tithiNumber: 30 },
+    ],
   },
   {
     name: "समराथल",
-    when: "कार्तिक बदी अष्टमी",
+    when: "कार्तिक कृष्ण अष्टमी व अमावस्या",
     place: "समराथल धोरा, नोखा",
     note: "सन् 1485 में यहीं उनतीस नियमों की दीक्षा हुई थी।",
+    targets: [
+      { masaIndex: 7, tithiNumber: 23 },
+      { masaIndex: 11, tithiNumber: 30 },
+      { masaIndex: 6, tithiNumber: 30 },
+    ],
   },
   {
-    name: "खेजड़ली स्मरण",
+    name: "खेजड़ली स्मरण (शहीद मेला)",
     when: "भाद्रपद शुक्ल दशमी",
     place: "खेजड़ली, जोधपुर",
-    note: "1730 में अमृता देवी और 363 लोगों ने खेजड़ी बचाने के लिए प्राण दिए।",
+    note: "सन् 1730 में अमृता देवी और 363 लोगों ने खेजड़ी बचाने के लिए प्राण दिए।",
+    targets: [{ masaIndex: 5, tithiNumber: 10 }],
   },
   {
-    name: "पीपासर",
-    when: "कृष्ण जन्माष्टमी",
+    name: "पीपासर (जम्भेश्वर जन्मोत्सव)",
+    when: "भाद्रपद कृष्ण अष्टमी (जन्माष्टमी)",
     place: "पीपासर, नागौर",
-    note: "गुरु जम्भेश्वर का जन्मस्थान।",
+    note: "गुरु जम्भेश्वर का पावन जन्मस्थान।",
+    targets: [{ masaIndex: 5, tithiNumber: 23 }],
+  },
+  {
+    name: "लालासर साथरी",
+    when: "मार्गशीर्ष कृष्ण नवमी (चिलत नवमी)",
+    place: "लालासर, नोखा",
+    note: "सन् 1536 में गुरु ने यहीं महाप्रयाण किया।",
+    targets: [{ masaIndex: 8, tithiNumber: 24 }],
+  },
+  {
+    name: "जांगलू व लोदीपुर मेला",
+    when: "चैत्र एवं भाद्रपद अमावस्या",
+    place: "जांगलू (बीकानेर) / लोदीपुर (उ.प्र.)",
+    note: "गुरु की पावन स्मृति व परंपरागत वार्षिक मेला।",
+    targets: [
+      { masaIndex: 0, tithiNumber: 30 },
+      { masaIndex: 5, tithiNumber: 30 },
+    ],
+  },
+  {
+    name: "जाम्भोलाव मेला",
+    when: "चैत्र अमावस्या एवं भाद्रपद पूर्णिमा",
+    place: "जाम्भोलाव, फलौदी",
+    note: "पवित्र सरोवर स्नान और माधा मेला।",
+    targets: [
+      { masaIndex: 0, tithiNumber: 30 },
+      { masaIndex: 5, tithiNumber: 15 },
+    ],
+  },
+  {
+    name: "रोटू मेला",
+    when: "चैत्र एवं आश्विन नवरात्रि स्मरण पर्व",
+    place: "रोटू, जायल (नागौर)",
+    note: "ऐतिहासिक पावन धाम जहाँ ऊमा का भात भरा गया।",
+    targets: [
+      { masaIndex: 0, tithiNumber: 1 },
+      { masaIndex: 6, tithiNumber: 1 },
+    ],
   },
 ] as const;
+
+export function findNextMelaOccurrence(
+  now: Date,
+  targets: readonly MelaTarget[],
+): { date: Date; daysLeft: number } | null {
+  if (targets.length === 0) return null;
+  const startParts = istParts(now);
+  const todayMidMs = istMidnight(now).getTime();
+  for (let offset = 0; offset <= 390; offset++) {
+    const dayParts = addIstDays(startParts, offset);
+    const probe = dateFromIstYmd(dayParts.y, dayParts.m, dayParts.d, 12, 0);
+    const rise = sunInstant(dayParts, cities[0].lat, cities[0].lon, true);
+    const d = tithiAngle(rise);
+    const tNum = (Math.floor(d / 12) % 30) + 1;
+    const masa = purnimantaMasa(rise, tNum);
+    if (
+      !masa.isAdhik &&
+      targets.some((t) => t.masaIndex === masa.index && t.tithiNumber === tNum)
+    ) {
+      const mMid = istMidnight(probe).getTime();
+      return {
+        date: probe,
+        daysLeft: Math.round((mMid - todayMidMs) / 86400000),
+      };
+    }
+  }
+  return null;
+}
+
+export function dhamMelaTargets(name: string): readonly MelaTarget[] {
+  if (name.includes("मुकाम")) return melas[0]!.targets;
+  if (name.includes("समराथल")) return melas[1]!.targets;
+  if (name.includes("पीपासर")) return melas[3]!.targets;
+  if (name.includes("लालासर")) return melas[4]!.targets;
+  if (name.includes("जांगलू")) return melas[5]!.targets;
+  if (name.includes("जाम्भोलाव")) return melas[6]!.targets;
+  if (name.includes("रोटू")) return melas[7]!.targets;
+  if (name.includes("खेजड़ली")) return melas[2]!.targets;
+  if (name.includes("लोदीपुर")) return [{ masaIndex: 0, tithiNumber: 30 }];
+  return [];
+}
+
+export function formatMelaCountdown(daysLeft: number): string {
+  if (daysLeft === 0) return "आज";
+  if (daysLeft === 1) return "कल";
+  if (daysLeft === 2) return "परसों";
+  return `${daysLeft} दिन बाद`;
+}
