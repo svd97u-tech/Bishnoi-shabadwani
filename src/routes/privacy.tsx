@@ -77,6 +77,22 @@ function PrivacyPage() {
           })}
         </section>
 
+        {/* Copyright & Fair Use Disclaimer */}
+        <section className="card-elevated space-y-2 border border-gold/25 p-4 text-xs leading-relaxed text-muted sm:text-sm">
+          <h3 className="font-serif text-base font-semibold text-fg">
+            कॉपीराइट एवं श्रेय अस्वीकरण (Copyright Disclaimer)
+          </h3>
+          <p>
+            यह सामग्री पब्लिक डोमेन, पारंपरिक स्रोतों एवं स्वैच्छिक सामुदायिक योगदान पर आधारित है। हम सभी
+            मूल लेखकों, संतों व प्रकाशकों का पूर्ण सम्मान करते हैं। इसका उद्देश्य किसी भी प्रकार का व्यावसायिक
+            लाभ कमाना नहीं है — यह केवल धर्म-प्रचार व स्वाध्याय के लिए निःशुल्क उपलब्ध है।
+          </p>
+          <p>
+            यदि किसी लेखक, प्रकाशक या संबंधित पक्ष को किसी अंश पर कोई आपत्ति हो, तो वे सहयोग एवं संपर्क
+            अनुभाग के माध्यम से सीधे संपर्क कर सकते हैं; तुरंत यथोचित सुधार या संशोधन किया जाएगा।
+          </p>
+        </section>
+
         {/* Additional Transparency Note */}
         <section className="card-elevated space-y-2.5 p-4 text-xs leading-relaxed text-muted sm:text-sm">
           <h3 className="font-serif text-base font-semibold text-fg">

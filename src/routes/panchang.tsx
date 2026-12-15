@@ -121,7 +121,7 @@ function PanchangPage() {
     : [];
 
   return (
-    <main className="fade-up mx-auto w-full max-w-lg pb-12">
+    <main className="fade-up w-full pb-12">
       <PageHeader
         backTo="/"
         title="हिन्दू पंचांग"

@@ -185,7 +185,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
-      {!showSplash && hasUpdate && dismissedTag !== updateRelease.tag ? (
+      {!showSplash && hasUpdate && path !== "/" && path !== "/settings" && dismissedTag !== updateRelease.tag ? (
         <div
           role="region"
           aria-label="ऐप अपडेट सूचना"

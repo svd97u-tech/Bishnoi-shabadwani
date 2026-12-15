@@ -489,9 +489,9 @@ function SahayogPage() {
   const [editPanel, setEditPanel] = useState<"none" | "sahayog" | "profile" | "branding">("none");
   const [brandingDraft, setBrandingDraft] = useState<AppBrandingConfig>(branding);
 
-  const [authBox, setAuthBox] = useState<"none" | "dev" | "approve">("none");
-  const [pinInput, setPinInput] = useState("");
-  const [pinError, setPinError] = useState("");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [unifiedPin, setUnifiedPin] = useState("");
+  const [unifiedPinError, setUnifiedPinError] = useState("");
 
   const [approveInput, setApproveInput] = useState("");
   const [approveMsg, setApproveMsg] = useState("");
@@ -638,52 +638,37 @@ function SahayogPage() {
     }
   };
 
-  const handleDeveloperUnlock = async (e: React.FormEvent) => {
+  const handleUnifiedUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    setPinError("");
+    const clean = unifiedPin.trim();
+    if (!clean) return;
+    setUnifiedPinError("");
     setSaveError("");
+    setApproveError("");
+    setApproveMsg("");
     setSaveMsg("");
     setBusy(true);
     try {
-      const ok = await verifyDeveloperPinRemote(pinInput.trim());
-      if (!ok) {
-        setPinError("गलत डेवलपर पिन।");
+      const [isDev, isApprove] = await Promise.all([
+        verifyDeveloperPinRemote(clean).catch(() => false),
+        verifyApprovePinRemote(clean).catch(() => false),
+      ]);
+      if (!isDev && !isApprove) {
+        setUnifiedPinError("गलत पासवर्ड / पिन। कृपया पुनः जांचें।");
         return;
       }
-      setAdminPin(pinInput.trim());
-      setPinInput("");
-      setAuthBox("none");
+      if (isDev) setAdminPin(clean);
+      if (isApprove) {
+        setApprovePin(clean);
+        setApproveMsg("लाइव अप्रूवल चालू — अब यह हमेशा सक्रिय रहेगा ✓");
+      }
+      setUnifiedPin("");
+      setAuthOpen(false);
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
       }
     } catch {
-      setPinError("सत्यापन नहीं हो सका। इंटरनेट जांचें।");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleStandaloneApproveUnlock = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setApproveError("");
-    setApproveMsg("");
-    setBusy(true);
-    try {
-      const clean = approveInput.trim();
-      const ok = await verifyApprovePinRemote(clean);
-      if (!ok) {
-        setApproveError("गलत अप्रूवल पासवर्ड।");
-        return;
-      }
-      setApprovePin(clean);
-      setApproveInput("");
-      setAuthBox("none");
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-      setApproveMsg("सीधा लाइव अप्रूवल चालू — अब यह हमेशा सक्रिय रहेगा ✓");
-    } catch {
-      setApproveError("सत्यापन नहीं हो सका। इंटरनेट जांचें।");
+      setUnifiedPinError("सत्यापन नहीं हो सका। इंटरनेट जांचें।");
     } finally {
       setBusy(false);
     }
@@ -900,7 +885,7 @@ function SahayogPage() {
   }));
 
   return (
-    <main className="fade-up mx-auto w-full max-w-xl pb-28">
+    <main className="fade-up w-full pb-28">
       {/* Slim Devotional Sahayog Hero */}
       <header className="relative mx-3 mt-2 overflow-hidden rounded-[1.65rem] border border-gold/35 bg-gradient-to-br from-[#8c3714] via-[#65240b] to-[#391406] text-[#fff6ea] shadow-[0_16px_34px_-16px_rgba(76,25,8,0.52)] sm:mx-4 sm:mt-3">
         <img
@@ -1221,25 +1206,27 @@ function SahayogPage() {
           </Link>
         </section>
 
-        {/* Centralized Developer Mode & Approve Changes Section */}
+        {/* Unified Single-Input Access Panel (Detects Developer Edit PIN or Approval PIN Automatically) */}
         <section>
           <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-surface/80 px-4 py-3 shadow-[0_0_0_1px_var(--color-line)]">
             <span className="flex items-center gap-2 text-xs text-muted">
-              {adminPin || liveApprovalEnabled ? (
+              {adminPin || liveApprovalEnabled || savedApprovePin ? (
                 <>
                   <ShieldCheck className="size-4 text-good" />
                   <span className="font-medium text-fg">
                     {adminPin && liveApprovalEnabled
-                      ? "डेवलपर व लाइव अप्रूवल दोनों चालू"
+                      ? "एडिट व लाइव अप्रूवल दोनों सक्रिय"
                       : adminPin
-                        ? "डेवलपर मोड सक्रिय (एडिट खुला है)"
-                        : "सीधा लाइव अप्रूवल हमेशा चालू है"}
+                        ? "संपादन मोड सक्रिय"
+                        : liveApprovalEnabled
+                          ? "लाइव अप्रूवल हमेशा चालू है"
+                          : "अप्रूवल कतार अनलॉक"}
                   </span>
                 </>
               ) : (
                 <>
                   <Lock className="size-3.5 text-muted" />
-                  <span>डेवलपर मोड व सीधा लाइव अप्रूवल</span>
+                  <span>प्रबंधन व पासवर्ड लॉगिन</span>
                 </>
               )}
             </span>
@@ -1284,19 +1271,7 @@ function SahayogPage() {
                     <span>स्प्लैश व अस्वीकरण</span>
                   </button>
                 </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthBox((v) => (v === "dev" ? "none" : "dev"));
-                    setPinError("");
-                  }}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-medium text-accent ring-1 ring-line hover:bg-line"
-                >
-                  <Unlock className="size-3.5" />
-                  <span>डेवलपर लॉगिन</span>
-                </button>
-              )}
+              ) : null}
 
               {savedApprovePin ? (
                 <button
@@ -1332,19 +1307,21 @@ function SahayogPage() {
                   </span>
                   <span>लाइव अप्रूवल: {liveApprovalEnabled ? "चालू" : "बंद"}</span>
                 </button>
-              ) : (
+              ) : null}
+
+              {(!adminPin || !savedApprovePin) ? (
                 <button
                   type="button"
                   onClick={() => {
-                    setAuthBox((v) => (v === "approve" ? "none" : "approve"));
-                    setApproveError("");
+                    setAuthOpen((v) => !v);
+                    setUnifiedPinError("");
                   }}
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-fg shadow-xs"
                 >
                   <KeyRound className="size-3.5" />
-                  <span>लाइव अप्रूवल चालू करें</span>
+                  <span>{adminPin || savedApprovePin ? "पिन दर्ज करें" : "अनलॉक करें"}</span>
                 </button>
-              )}
+              ) : null}
 
               {adminPin ? (
                 <button
@@ -1352,34 +1329,33 @@ function SahayogPage() {
                   onClick={() => {
                     clearAdminPin();
                     setEditPanel("none");
-                    setAuthBox("none");
+                    setAuthOpen(false);
                     setChangingApprovePin(false);
                     setSaveMsg("");
                     setSaveError("");
                   }}
                   className="min-h-8 rounded-full bg-surface-2 px-3 py-1 text-xs text-muted hover:text-fg"
                 >
-                  एडिट लॉक करें
+                  लॉक करें
                 </button>
               ) : null}
             </div>
           </div>
 
-          {authBox === "dev" && !adminPin ? (
+          {authOpen && (!adminPin || !savedApprovePin) ? (
             <form
-              onSubmit={(e) => void handleDeveloperUnlock(e)}
+              onSubmit={(e) => void handleUnifiedUnlock(e)}
               className="card-elevated mt-3 space-y-2.5 p-4"
             >
               <p className="text-xs font-medium text-fg">
-                डेवलपर पिन दर्ज करें (किसी भी फ़ोन से बदलाव केंद्रीकृत कतार में भेजने के लिए)
+                पासवर्ड / पिन दर्ज करें
               </p>
               <div className="flex gap-2">
                 <input
                   type="password"
-                  inputMode="numeric"
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="डेवलपर पिन"
+                  value={unifiedPin}
+                  onChange={(e) => setUnifiedPin(e.target.value)}
+                  placeholder="पिन या पासवर्ड लिखें…"
                   required
                   className="min-w-0 flex-1 rounded-xl bg-surface-2 px-3.5 py-2.5 text-base text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
                 />
@@ -1388,39 +1364,10 @@ function SahayogPage() {
                   disabled={busy}
                   className="rounded-xl bg-accent px-4 py-2 text-xs font-medium text-accent-fg"
                 >
-                  {busy ? "जांच…" : "खोलें"}
+                  {busy ? "जांच…" : "प्रवेश करें"}
                 </button>
               </div>
-              {pinError ? <p className="text-xs text-bad">{pinError}</p> : null}
-            </form>
-          ) : null}
-
-          {authBox === "approve" && !savedApprovePin ? (
-            <form
-              onSubmit={(e) => void handleStandaloneApproveUnlock(e)}
-              className="card-elevated mt-3 space-y-2.5 p-4"
-            >
-              <p className="text-xs font-medium text-fg">
-                अप्रूवल पासवर्ड दर्ज करें (सभी फ़ोन से भेजे गए बदलाव देखने व लाइव अप्रूव करने के लिए)
-              </p>
-              <div className="flex gap-2">
-                <input
-                  type="password"
-                  value={approveInput}
-                  onChange={(e) => setApproveInput(e.target.value)}
-                  placeholder="अप्रूवल पासवर्ड"
-                  required
-                  className="min-w-0 flex-1 rounded-xl bg-surface-2 px-3.5 py-2.5 text-base text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="rounded-xl bg-accent px-4 py-2 text-xs font-medium text-accent-fg"
-                >
-                  {busy ? "जांच…" : "कतार देखें"}
-                </button>
-              </div>
-              {approveError ? <p className="text-xs text-bad">{approveError}</p> : null}
+              {unifiedPinError ? <p className="text-xs text-bad">{unifiedPinError}</p> : null}
             </form>
           ) : null}
 

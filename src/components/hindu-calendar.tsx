@@ -204,9 +204,9 @@ export function HinduCalendarWidget({
           ))}
         </div>
 
-        <div className="mt-1 grid grid-cols-7 gap-1">
+        <div className="mt-1 grid grid-cols-7 gap-1 md:gap-1.5">
           {Array.from({ length: calendar.firstWeekday }).map((_, i) => (
-            <div key={`empty-${i}`} className="h-11 sm:h-12" aria-hidden="true" />
+            <div key={`empty-${i}`} className="h-11 sm:h-13 md:h-16" aria-hidden="true" />
           ))}
           {calendar.cells.map((cell) => {
             const isSelected = selectedCell?.dateKey === cell.dateKey;
@@ -219,21 +219,27 @@ export function HinduCalendarWidget({
                   setSelectedKey(cell.dateKey);
                   onSelectDate?.(cell.date);
                 }}
-                className={`relative flex h-11 flex-col items-center justify-center rounded-xl px-0.5 transition-all active:scale-95 sm:h-12 ${
+                className={`relative flex h-11 flex-col items-center justify-center rounded-xl px-0.5 transition-all active:scale-95 sm:h-13 md:h-16 ${
                   isSelected
                     ? "bg-accent text-accent-fg shadow-sm"
                     : cell.isToday
                       ? "bg-accent/15 text-fg ring-1 ring-accent"
-                      : cell.isAmavasya
-                        ? "bg-surface-2 text-fg ring-1 ring-accent/45 hover:bg-surface-2"
-                        : cell.isPurnima
-                          ? "bg-surface-2 text-fg ring-1 ring-gold/50 hover:bg-surface-2"
-                          : "hover:bg-surface-2/80"
+                      : cell.isHoliday
+                        ? "bg-good/10 text-fg ring-1 ring-good/40 hover:bg-good/16"
+                        : cell.isAmavasya
+                          ? "bg-surface-2 text-fg ring-1 ring-accent/45 hover:bg-surface-2"
+                          : cell.isPurnima
+                            ? "bg-surface-2 text-fg ring-1 ring-gold/50 hover:bg-surface-2"
+                            : "hover:bg-surface-2/80"
                 }`}
               >
                 <span
-                  className={`text-xs font-semibold leading-none tabular-nums sm:text-sm ${
-                    isSelected ? "text-accent-fg" : isSun ? "text-accent" : "text-fg"
+                  className={`text-xs font-semibold leading-none tabular-nums sm:text-sm md:text-base ${
+                    isSelected
+                      ? "text-accent-fg"
+                      : cell.isHoliday || isSun
+                        ? "text-good"
+                        : "text-fg"
                   }`}
                 >
                   {cell.day}
@@ -252,11 +258,11 @@ export function HinduCalendarWidget({
                   {cell.info.pakshaShort}
                   {cell.info.tithiShort}
                 </span>
-                {cell.isFestival && !isSelected ? (
+                {(cell.isFestival || cell.isHoliday) && !isSelected ? (
                   <span
                     aria-hidden="true"
                     className={`absolute top-1 right-1 size-1.5 rounded-full ${
-                      cell.isPurnima ? "bg-gold" : "bg-accent"
+                      cell.isHoliday ? "bg-good" : cell.isPurnima ? "bg-gold" : "bg-accent"
                     }`}
                   />
                 ) : null}
@@ -280,6 +286,10 @@ export function HinduCalendarWidget({
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-gold" />
             पूर्णिमा
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-good" />
+            सरकारी अवकाश
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-purple-500" />
@@ -405,6 +415,11 @@ export function HinduCalendarWidget({
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {selectedCell.info.govtHoliday ? (
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-good/15 px-3 py-1 text-xs font-semibold text-good ring-1 ring-good/30">
+                <span>🇮🇳 {selectedCell.info.govtHoliday}</span>
+              </p>
+            ) : null}
             {selectedCell.info.specialTag ? (
               <p className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1 text-xs font-medium text-accent">
                 <Sparkles className="size-3.5" />
@@ -503,7 +518,7 @@ export function HinduCalendarWidget({
           >
             <div className="flex min-w-0 items-center gap-2">
               <h3 className="font-serif text-base font-medium text-fg sm:text-lg">
-                इस माह के व्रत व पर्व
+                इस माह के व्रत, पर्व व सरकारी अवकाश
               </h3>
               <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-accent">
                 {calendar.events.length}
@@ -575,7 +590,9 @@ export function HinduCalendarWidget({
                           </span>
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium text-fg">
-                              {ev.info.specialTag}
+                              {ev.info.govtHoliday && ev.info.specialTag
+                                ? `${ev.info.specialTag} · ${ev.info.govtHoliday}`
+                                : ev.info.govtHoliday || ev.info.specialTag}
                             </p>
                             <p className="truncate text-xs text-muted">
                               {ev.info.masa} {ev.info.paksha} {ev.info.tithiName}

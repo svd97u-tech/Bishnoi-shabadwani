@@ -602,15 +602,28 @@ function SettingsPage() {
           {shareMsg ? <p className="mt-1.5 text-[11px] font-medium text-good">{shareMsg}</p> : null}
         </section>
 
-        {/* Disclaimer */}
-        <section className="card-elevated border border-gold/25 bg-gradient-to-br from-gold/10 via-surface to-surface p-3.5">
+        {/* Disclaimer & Copyright Notice */}
+        <section className="card-elevated space-y-2.5 border border-gold/25 bg-gradient-to-br from-gold/10 via-surface to-surface p-3.5">
           <div className="flex items-start gap-2.5">
             <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-gold/18 text-gold">
               <Info className="size-4" />
             </span>
-            <div>
+            <div className="min-w-0 flex-1 space-y-1.5">
               <h2 className="font-serif text-sm font-semibold text-fg sm:text-base">{branding.disclaimerTitle}</h2>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-muted sm:text-xs">{branding.disclaimerBody}</p>
+              <p className="text-[11px] leading-relaxed text-muted sm:text-xs">{branding.disclaimerBody}</p>
+              <div className="rounded-xl border border-line/60 bg-surface-2/60 p-2.5 text-[11px] leading-relaxed text-fg/90">
+                <p className="font-semibold text-accent">कॉपीराइट व श्रेय अस्वीकरण (Copyright Disclaimer)</p>
+                <p className="mt-0.5 text-muted">
+                  इस ऐप में प्रस्तुत समस्त वाणी, मंत्र, आरती, भजन, साखियाँ व साहित्य पब्लिक डोमेन, पारंपरिक स्रोतों
+                  एवं स्वैच्छिक योगदान पर आधारित हैं। हमारा उद्देश्य इन पवित्र ग्रंथों से किसी भी प्रकार का
+                  व्यावसायिक लाभ कमाना नहीं है; यह सेवा पूर्णतः निःशुल्क, धर्म-प्रचार व व्यक्तिगत अध्ययन हेतु है।
+                  यदि किसी लेखक, प्रकाशक या संस्था को किसी सामग्री पर कोई आपत्ति हो, तो कृपया{" "}
+                  <Link to="/sahayog" className="font-semibold text-accent underline underline-offset-2">
+                    यहाँ संपर्क करें
+                  </Link>{" "}
+                  — तुरंत उचित कार्रवाई की जाएगी।
+                </p>
+              </div>
             </div>
           </div>
         </section>

@@ -438,10 +438,28 @@ function JaapPage() {
   const dhyanHeading = stripDecor(jaapConfig.dhyanHeading || DEFAULT_JAAP_CONFIG.dhyanHeading);
 
   return (
-    <main className="fade-up mx-auto flex h-full w-full max-w-lg flex-col justify-between gap-2 overflow-hidden px-3 pt-2 pb-1.5 sm:max-w-xl sm:gap-2.5 sm:px-4 md:max-w-2xl md:px-5 lg:max-w-3xl lg:px-6">
+    <main className="fade-up relative mx-auto flex h-full w-full max-w-lg flex-col justify-between gap-2 overflow-hidden px-3 pt-2 pb-1.5 text-[#fff6ea] sm:max-w-xl sm:gap-2.5 sm:px-4 md:max-w-2xl md:px-5 lg:max-w-3xl lg:px-6">
+      {/* Full-Page Edge-to-Edge Himalaya Sunrise Backdrop for Both Jaap & Dhyan */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#140d09]"
+      >
+        <img
+          src="/images/jaap-himalaya-bg.webp"
+          alt=""
+          loading="eager"
+          decoding="sync"
+          onLoad={() => setBgLoaded(true)}
+          className={`size-full object-cover object-center transition-opacity duration-300 ${
+            bgLoaded ? "opacity-75" : "opacity-0"
+          }`}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#160e0a]/42 via-[#150d09]/26 to-[#0d0805]/62" />
+      </div>
+
       {/* Subtle Developer Quick Edit Form (No Bulky Page Header) */}
       {adminPin && (editingJaap || jaapStatus) ? (
-        <div className="shrink-0">
+        <div className="relative z-10 shrink-0">
           {jaapStatus ? (
             <p className="mb-1 text-center text-[11px] font-medium text-good">{jaapStatus}</p>
           ) : null}
@@ -524,37 +542,17 @@ function JaapPage() {
       ) : null}
 
       {mode === "mala" ? (
-        /* Uncluttered Large-Center 108-Bead Sacred Mala */
+        /* Uncluttered Large-Center 108-Bead Sacred Mala over Full-Page Himalaya Backdrop */
         <section
           key="mala"
           aria-label="जाप माला खंड"
-          className="jaap-stage-enter relative flex min-h-0 flex-1 flex-col items-center justify-between gap-2"
+          className="jaap-stage-enter relative z-10 flex min-h-0 flex-1 flex-col items-center justify-between gap-2"
         >
-          {/* Seamless Edge-to-Edge 108-Bead Spatial Sanctuary */}
+          {/* Open Transparent 108-Bead Sanctuary (inherits full-page Himalaya wallpaper) */}
           <div
             onClick={handleMalaTap}
-            className="relative flex min-h-0 w-full flex-1 cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-[2.25rem] bg-[radial-gradient(ellipse_85%_80%_at_50%_46%,color-mix(in_srgb,var(--color-surface)_76%,transparent)_0%,transparent_100%)] px-3 py-2"
+            className="relative flex min-h-0 w-full flex-1 cursor-pointer select-none flex-col items-center justify-center px-3 py-2"
           >
-            <img
-              src="/images/jaap-himalaya-bg.webp"
-              alt=""
-              aria-hidden="true"
-              loading="eager"
-              decoding="sync"
-              onLoad={() => setBgLoaded(true)}
-              className={`pointer-events-none absolute inset-0 size-full object-cover object-center transition-opacity duration-300 ${
-                bgLoaded ? "opacity-34 dark:opacity-40" : "opacity-0"
-              }`}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-surface/55 via-surface/35 to-gold/12"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(242,193,90,0.18),transparent_60%)]"
-            />
-
             {adminPin ? (
               <button
                 type="button"
@@ -568,7 +566,7 @@ function JaapPage() {
                   setEditingJaap((v) => !v);
                 }}
                 aria-label="जाप शीर्षक एडिट"
-                className="absolute top-3.5 right-3.5 z-20 grid size-8 place-items-center rounded-full border border-gold/35 bg-surface/80 text-accent backdrop-blur-md hover:bg-surface"
+                className="absolute top-3.5 right-3.5 z-20 grid size-8 place-items-center rounded-full border border-gold/40 bg-[#1a100b]/70 text-[#ffd984] backdrop-blur-md hover:bg-[#1a100b]/90"
               >
                 <Pencil className="size-3.5" />
               </button>
@@ -692,24 +690,24 @@ function JaapPage() {
 
               {/* Large Centered Frosted Sanctuary Medallion with Title Inside */}
               <span
-                className={`absolute top-1/2 left-1/2 z-10 grid size-[65%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-surface/82 shadow-[0_22px_50px_-14px_rgba(32,14,5,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-2xl transition-all duration-150 ${
+                className={`absolute top-1/2 left-1/2 z-10 grid size-[65%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-[#1b120d]/72 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,232,190,0.22)] backdrop-blur-2xl transition-all duration-150 ${
                   tapPulse
                     ? "scale-[1.02] border-gold/90 ring-4 ring-gold/25"
-                    : "border-gold/40"
+                    : "border-gold/45"
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-3 rounded-full bg-[radial-gradient(circle_at_50%_30%,color-mix(in_srgb,var(--color-gold)_16%,transparent),transparent_68%)]"
+                  className="pointer-events-none absolute inset-3 rounded-full bg-[radial-gradient(circle_at_50%_30%,rgba(242,193,90,0.18),transparent_68%)]"
                 />
                 <span className="relative flex flex-col items-center px-3 text-center">
-                  <span className="font-serif text-xs font-semibold tracking-wide text-accent sm:text-sm">
+                  <span className="font-serif text-xs font-semibold tracking-wide text-[#f7b174] sm:text-sm">
                     ॥ {malaHeading} ॥
                   </span>
-                  <span className="mt-1 font-serif text-[clamp(2.9rem,10.5vw,4.6rem)] font-bold leading-none tabular-nums text-fg">
+                  <span className="mt-1 font-serif text-[clamp(2.9rem,10.5vw,4.6rem)] font-bold leading-none tabular-nums text-[#fff6ea]">
                     {count}
                   </span>
-                  <span className="mt-1 text-xs font-semibold tabular-nums text-muted sm:text-sm">
+                  <span className="mt-1 text-xs font-semibold tabular-nums text-[#decab2] sm:text-sm">
                     / 108 · माला {mala}
                   </span>
                 </span>
@@ -727,8 +725,8 @@ function JaapPage() {
                 aria-expanded={malaStatsOpen}
                 className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold backdrop-blur-md transition-all active:scale-95 ${
                   malaStatsOpen
-                    ? "bg-accent text-accent-fg shadow-sm"
-                    : "border border-gold/35 bg-surface/85 text-fg hover:bg-surface"
+                    ? "bg-gradient-to-r from-[#e57235] to-[#b83f16] text-white shadow-sm ring-1 ring-gold/40"
+                    : "border border-gold/40 bg-[#1a100b]/72 text-[#fff6ea] hover:bg-[#1a100b]/88"
                 }`}
               >
                 <BarChart3 className="size-3.5" />
@@ -737,30 +735,30 @@ function JaapPage() {
             </div>
           </div>
 
-          {/* Expandable Jaap Stats Sheet */}
+          {/* Expandable Dark Frosted Jaap Stats Sheet */}
           {malaStatsOpen ? (
-            <div className="w-full shrink-0 rounded-2xl border border-gold/30 bg-surface/95 p-3 shadow-lg backdrop-blur-xl">
+            <div className="w-full shrink-0 rounded-2xl border border-gold/35 bg-[#19100b]/88 p-3 text-[#fff6ea] shadow-lg backdrop-blur-xl">
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-surface-2/75 px-2 py-2">
-                  <p className="text-[10px] font-medium text-muted">कुल जाप</p>
-                  <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-fg">
+                <div className="rounded-xl bg-white/8 px-2 py-2">
+                  <p className="text-[10px] font-medium text-[#ccb8a0]">कुल जाप</p>
+                  <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-[#fff6ea]">
                     {total}
                   </p>
                 </div>
-                <div className="rounded-xl bg-surface-2/75 px-2 py-2">
-                  <p className="text-[10px] font-medium text-muted">पूर्ण मालाएँ</p>
-                  <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-accent">
+                <div className="rounded-xl bg-white/8 px-2 py-2">
+                  <p className="text-[10px] font-medium text-[#ccb8a0]">पूर्ण मालाएँ</p>
+                  <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-[#f59c5b]">
                     {mala}
                   </p>
                 </div>
-                <div className="rounded-xl bg-surface-2/75 px-2 py-2">
-                  <p className="text-[10px] font-medium text-muted">वर्तमान माला</p>
-                  <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-gold">
+                <div className="rounded-xl bg-white/8 px-2 py-2">
+                  <p className="text-[10px] font-medium text-[#ccb8a0]">वर्तमान माला</p>
+                  <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-[#ffd678]">
                     {count}/108
                   </p>
                 </div>
               </div>
-              <div className="mt-2 flex items-center justify-between gap-2 border-t border-line/50 pt-2">
+              <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/12 pt-2">
                 <button
                   type="button"
                   disabled={count === 0 && mala === 0}
@@ -768,7 +766,7 @@ function JaapPage() {
                     undoTap();
                     setConfirmReset(false);
                   }}
-                  className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-[11px] font-medium text-muted hover:text-fg disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-[#e4d2bc] hover:text-white disabled:opacity-40"
                 >
                   <Undo2 className="size-3" />
                   <span>1 मनका वापस</span>
@@ -785,7 +783,7 @@ function JaapPage() {
                     setConfirmReset(false);
                   }}
                   className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium disabled:opacity-40 ${
-                    confirmReset ? "bg-bad/18 text-bad" : "bg-surface-2 text-muted hover:text-fg"
+                    confirmReset ? "bg-bad/25 text-[#fca5a5]" : "bg-white/10 text-[#e4d2bc] hover:text-white"
                   }`}
                 >
                   <RotateCcw className="size-3" />
@@ -796,33 +794,17 @@ function JaapPage() {
           ) : null}
         </section>
       ) : (
-        /* Simplified Open Dhyan Sanctum */
+        /* Simplified Open Dhyan Sanctum (Lighter Translucent Dark over Full-Page Himalaya Backdrop) */
         <section
           key="dhyan"
           aria-label="ध्यान साधना खंड"
-          className="jaap-stage-enter relative flex min-h-0 flex-1 flex-col items-center justify-between gap-2"
+          className="jaap-stage-enter relative z-10 flex min-h-0 flex-1 flex-col items-center justify-between gap-2"
         >
-          {/* Dark Tranquil Himalaya Dhyan Sanctuary (Presets + Dial Cleanly Centered) */}
-          <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-between overflow-hidden rounded-[2.25rem] bg-[#100906] px-2 py-2.5 text-[#fff6ea] shadow-[0_22px_48px_-18px_rgba(10,5,3,0.68)]">
-            <img
-              src="/images/jaap-himalaya-bg.webp"
-              alt=""
-              aria-hidden="true"
-              loading="eager"
-              decoding="sync"
-              onLoad={() => setBgLoaded(true)}
-              className={`pointer-events-none absolute inset-0 size-full object-cover object-center transition-opacity duration-300 ${
-                bgLoaded ? "opacity-38" : "opacity-0"
-              }`}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0d0704]/78 via-[#140b07]/58 to-[#0a0604]/90"
-            />
-
-            {/* Integrated Minimal Duration Bar Inside Top of Dark Sanctum */}
+          {/* Open Balanced Himalaya Dhyan Sanctuary (Presets + Dial Cleanly Centered) */}
+          <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-between px-2 py-2.5 text-[#fff6ea]">
+            {/* Integrated Minimal Duration Bar Inside Top of Sanctum */}
             <div className="relative z-10 flex w-full items-center justify-center gap-2">
-              <div className="inline-flex rounded-full border border-gold/30 bg-[#1a100b]/85 p-1 backdrop-blur-md">
+              <div className="inline-flex rounded-full border border-gold/35 bg-[#1a100b]/68 p-1 backdrop-blur-md">
                 {DHYAN_PRESETS.map((p) => {
                   const on = selectedMinutes === p.minutes;
                   return (
@@ -879,8 +861,8 @@ function JaapPage() {
                   toggleRun();
                 }}
                 aria-label={running ? "ध्यान सत्र विराम दें" : "ध्यान सत्र प्रारंभ करें"}
-                className={`relative grid size-[min(68vw,38dvh,292px)] cursor-pointer select-none place-items-center rounded-full border bg-gradient-to-b from-[#251710]/95 via-[#1a100b]/95 to-[#120b07]/98 shadow-[0_24px_54px_-12px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,228,180,0.18)] backdrop-blur-2xl transition-all duration-200 active:scale-[0.975] will-change-transform sm:size-[305px] md:size-[min(44vw,44dvh,345px)] ${
-                  running ? "border-gold/85 ring-4 ring-accent/25" : "border-gold/40 hover:border-gold/65"
+                className={`relative grid size-[min(68vw,38dvh,292px)] cursor-pointer select-none place-items-center rounded-full border bg-gradient-to-b from-[#251710]/74 via-[#1c110c]/72 to-[#140c08]/78 shadow-[0_20px_48px_-14px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,228,180,0.22)] backdrop-blur-xl transition-all duration-200 active:scale-[0.975] will-change-transform sm:size-[305px] md:size-[min(44vw,44dvh,345px)] ${
+                  running ? "border-gold/85 ring-4 ring-accent/25" : "border-gold/45 hover:border-gold/70"
                 }`}
               >
                 <svg viewBox="0 0 100 100" className="size-[94%]" aria-hidden="true">
@@ -961,9 +943,9 @@ function JaapPage() {
             </div>
           </div>
 
-          {/* Expandable Dark Dhyan Stats Sheet */}
+          {/* Expandable Dark Frosted Dhyan Stats Sheet */}
           {dhyanStatsOpen ? (
-            <div className="grid w-full shrink-0 grid-cols-3 gap-2 rounded-2xl border border-gold/30 bg-[#170e09]/94 p-3 text-center text-[#fff6ea] shadow-lg backdrop-blur-xl">
+            <div className="grid w-full shrink-0 grid-cols-3 gap-2 rounded-2xl border border-gold/35 bg-[#19100b]/82 p-3 text-center text-[#fff6ea] shadow-lg backdrop-blur-xl">
               <div className="rounded-xl bg-white/7 px-2 py-2">
                 <p className="text-[10px] font-medium text-[#ccb8a0]">पूर्ण सत्र</p>
                 <p className="mt-0.5 font-serif text-lg font-bold tabular-nums text-[#fff6ea]">
@@ -985,9 +967,9 @@ function JaapPage() {
             </div>
           ) : null}
 
-          {/* Popup Dark Ambient Sound Tray right above Circular Action Dock */}
+          {/* Popup Dark Frosted Ambient Sound Tray right above Circular Action Dock */}
           {soundDrawerOpen ? (
-            <div className="w-full shrink-0 space-y-2 rounded-2xl border border-gold/30 bg-[#170e09]/95 p-3 text-[#fff6ea] shadow-lg backdrop-blur-xl">
+            <div className="w-full shrink-0 space-y-2 rounded-2xl border border-gold/35 bg-[#19100b]/84 p-3 text-[#fff6ea] shadow-lg backdrop-blur-xl">
               <div className="flex flex-wrap items-center justify-center gap-1.5">
                 {DHYAN_SOUND_OPTIONS.map((opt) => {
                   const active = ambientSound === opt.id;
@@ -1033,8 +1015,8 @@ function JaapPage() {
             </div>
           ) : null}
 
-          {/* Dark Circular Glass Pill Action Dock (Bell · Start · Breath · Sound · Stats · Reset) */}
-          <div className="inline-flex shrink-0 flex-wrap items-center justify-center gap-1 rounded-full border border-gold/30 bg-[#170e09]/92 p-1.5 text-[#f7ecdd] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+          {/* Frosted Translucent Circular Action Dock (Bell · Start · Breath · Sound · Stats · Reset) */}
+          <div className="inline-flex shrink-0 flex-wrap items-center justify-center gap-1 rounded-full border border-gold/35 bg-[#1a100b]/76 p-1.5 text-[#f7ecdd] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.55)] backdrop-blur-xl">
             <button
               type="button"
               onClick={() => setBellEnabled((v) => !v)}
@@ -1129,8 +1111,8 @@ function JaapPage() {
       )}
 
       {/* Compact Circular Glass Pill Mode Switcher */}
-      <nav aria-label="जाप और ध्यान चयन" className="mx-auto flex w-full shrink-0 justify-center pt-1">
-        <div className="glass-switcher relative inline-grid grid-cols-2 gap-1 rounded-full border border-gold/25 p-1 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.38)] backdrop-blur-2xl">
+      <nav aria-label="जाप और ध्यान चयन" className="relative z-10 mx-auto flex w-full shrink-0 justify-center pt-1">
+        <div className="relative inline-grid grid-cols-2 gap-1 rounded-full border border-gold/35 bg-[#1a100b]/74 p-1 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-full bg-gradient-to-r from-[#e57235]/90 to-[#c44a18]/90 shadow-[0_6px_16px_-4px_rgba(200,75,23,0.45),inset_0_1px_0_rgba(255,255,255,0.38)] backdrop-blur-sm ring-1 ring-white/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
@@ -1144,7 +1126,7 @@ function JaapPage() {
             onClick={() => setMode("mala")}
             aria-pressed={mode === "mala"}
             className={`relative z-10 inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors duration-200 active:scale-[0.98] sm:px-5 sm:text-sm ${
-              mode === "mala" ? "text-white" : "text-fg/80 hover:text-fg"
+              mode === "mala" ? "text-white" : "text-[#e5d5c1] hover:text-white"
             }`}
           >
             <Sparkles className="size-3.5 shrink-0" />
@@ -1156,7 +1138,7 @@ function JaapPage() {
             onClick={() => setMode("dhyan")}
             aria-pressed={mode === "dhyan"}
             className={`relative z-10 inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors duration-200 active:scale-[0.98] sm:px-5 sm:text-sm ${
-              mode === "dhyan" ? "text-white" : "text-fg/80 hover:text-fg"
+              mode === "dhyan" ? "text-white" : "text-[#e5d5c1] hover:text-white"
             }`}
           >
             <Clock className="size-3.5 shrink-0" />

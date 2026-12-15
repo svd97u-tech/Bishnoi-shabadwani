@@ -555,6 +555,7 @@ function detectFestival(
     if (masaIndex === 0 && tithiNumber === 9) return "रामनवमी";
     if (masaIndex === 0 && tithiNumber === 15) return "हनुमान जयंती";
     if (masaIndex === 1 && tithiNumber === 3) return "अक्षय तृतीया";
+    if (masaIndex === 1 && tithiNumber === 15) return "बुद्ध पूर्णिमा";
     if (masaIndex === 3 && tithiNumber === 11) return "देवशयनी एकादशी";
     if (masaIndex === 3 && tithiNumber === 15) return "गुरु पूर्णिमा";
     if (masaIndex === 4 && tithiNumber === 15) return "रक्षाबंधन";
@@ -569,7 +570,7 @@ function detectFestival(
     if (masaIndex === 7 && tithiNumber === 30) return "दीपावली · कार्तिक अमावस्या";
     if (masaIndex === 7 && tithiNumber === 1) return "गोवर्धन पूजा";
     if (masaIndex === 7 && tithiNumber === 11) return "देवउठनी एकादशी";
-    if (masaIndex === 7 && tithiNumber === 15) return "कार्तिक पूर्णिमा";
+    if (masaIndex === 7 && tithiNumber === 15) return "कार्तिक पूर्णिमा · गुरु नानक जयंती";
     if (masaIndex === 10 && tithiNumber === 5) return "वसंत पंचमी";
     if (masaIndex === 10 && tithiNumber === 30) return "माघ अमावस्या · मुकाम मेला";
     if (masaIndex === 11 && tithiNumber === 29) return "महाशिवरात्रि";
@@ -585,6 +586,41 @@ function detectFestival(
   if (tithiNumber === 11 || tithiNumber === 26) return "एकादशी व्रत";
   if (tithiNumber === 13 || tithiNumber === 28) return "प्रदोष व्रत";
   if (tithiNumber === 19) return "संकष्टी चतुर्थी";
+  return null;
+}
+
+function detectGovtHoliday(
+  parts: IstParts,
+  masaIndex: number,
+  isAdhik: boolean,
+  tithiNumber: number,
+  sunLon: number,
+  prevSunLon: number,
+): string | null {
+  const m = parts.m + 1; // 1..12
+  const d = parts.d;
+  // Fixed National & Major Indian Government Holidays
+  if (m === 1 && d === 26) return "गणतंत्र दिवस (सरकारी अवकाश)";
+  if (m === 4 && d === 14) return "अम्बेडकर जयंती (सरकारी अवकाश)";
+  if (m === 5 && d === 1) return "मजदूर दिवस (अवकाश)";
+  if (m === 8 && d === 15) return "स्वतंत्रता दिवस (सरकारी अवकाश)";
+  if (m === 10 && d === 2) return "गांधी जयंती (सरकारी अवकाश)";
+  if (m === 12 && d === 25) return "क्रिसमस (सरकारी अवकाश)";
+
+  // Solar / Lunar Gazetted Holidays
+  if (prevSunLon < 270 && sunLon >= 270) return "मकर संक्रांति (अवकाश)";
+  if (!isAdhik) {
+    if (masaIndex === 0 && tithiNumber === 9) return "रामनवमी (सरकारी अवकाश)";
+    if (masaIndex === 0 && tithiNumber === 13) return "महावीर जयंती (सरकारी अवकाश)";
+    if (masaIndex === 1 && tithiNumber === 15) return "बुद्ध पूर्णिमा (सरकारी अवकाश)";
+    if (masaIndex === 4 && tithiNumber === 15) return "रक्षाबंधन (अवकाश)";
+    if (masaIndex === 5 && tithiNumber === 23) return "कृष्ण जन्माष्टमी (सरकारी अवकाश)";
+    if (masaIndex === 6 && tithiNumber === 10) return "दशहरा / विजयादशमी (सरकारी अवकाश)";
+    if (masaIndex === 7 && tithiNumber === 30) return "दीपावली (सरकारी अवकाश)";
+    if (masaIndex === 7 && tithiNumber === 15) return "गुरु नानक जयंती (सरकारी अवकाश)";
+    if (masaIndex === 11 && tithiNumber === 29) return "महाशिवरात्रि (सरकारी अवकाश)";
+    if (masaIndex === 11 && tithiNumber === 16) return "धुलंडी / होली (सरकारी अवकाश)";
+  }
   return null;
 }
 
@@ -616,6 +652,7 @@ export type HinduDayInfo = {
   rahuKaal: { start: Date; end: Date };
   abhijitMuhurat: { start: Date; end: Date } | null;
   specialTag: string | null;
+  govtHoliday: string | null;
   isVichhudo: boolean;
   vichhudoWindow: { start: Date | null; end: Date | null } | null;
 };
@@ -725,6 +762,7 @@ export function hinduDayInfo(date: Date, city: City = cities[0]): HinduDayInfo {
     rahuKaal,
     abhijitMuhurat,
     specialTag: detectFestival(masaInfo.index, masaInfo.isAdhik, tithiNumber, sunSid, prevSunSid),
+    govtHoliday: detectGovtHoliday(parts, masaInfo.index, masaInfo.isAdhik, tithiNumber, sunSid, prevSunSid),
     isVichhudo,
     vichhudoWindow,
   };
@@ -749,6 +787,7 @@ export type CalendarCell = {
   isPurnima: boolean;
   isEkadashi: boolean;
   isFestival: boolean;
+  isHoliday: boolean;
   isVichhudo: boolean;
 };
 
@@ -794,7 +833,8 @@ export function hinduMonthCalendar(
     const isAmavasya = info.tithiNumber === 30;
     const isPurnima = info.tithiNumber === 15;
     const isEkadashi = info.tithiNumber === 11 || info.tithiNumber === 26;
-    const isFestival = info.specialTag !== null;
+    const isHoliday = info.govtHoliday !== null;
+    const isFestival = info.specialTag !== null || isHoliday;
     const isVichhudo = info.isVichhudo;
 
     if (info.vichhudoWindow?.start && info.vichhudoWindow?.end) {
@@ -826,6 +866,7 @@ export function hinduMonthCalendar(
       isPurnima,
       isEkadashi,
       isFestival,
+      isHoliday,
       isVichhudo,
     });
   }
@@ -1101,7 +1142,7 @@ export const melas: readonly {
     name: "समराथल",
     when: "कार्तिक कृष्ण अष्टमी व अमावस्या",
     place: "समराथल धोरा, नोखा",
-    note: "सन् 1485 में यहीं उनतीस नियमों की दीक्षा हुई थी।",
+    note: "सन् 1485 (वि.सं. 1542) में यहीं समराथल धोरे पर श्री गुरु जम्भेश्वर भगवान द्वारा बिश्नोई पंथ की स्थापना हुई और उनतीस नियमों की दीक्षा दी गई।",
     targets: [
       { masaIndex: 7, tithiNumber: 23 },
       { masaIndex: 11, tithiNumber: 30 },
