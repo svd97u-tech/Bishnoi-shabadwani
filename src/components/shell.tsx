@@ -139,10 +139,28 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className={`ambient-backdrop w-full overflow-x-clip bg-bg pt-[env(safe-area-inset-top)] text-fg ${
-        isSingleScreen ? "h-[100svh] overflow-hidden" : "min-h-[100svh]"
-      }`}
+      className={
+        isSingleScreen
+          ? "relative h-[100dvh] w-full overflow-hidden bg-[#140d09] text-fg"
+          : "ambient-backdrop min-h-[100dvh] w-full overflow-x-clip bg-bg pt-[env(safe-area-inset-top)] text-fg"
+      }
     >
+      {isSingleScreen ? (
+        <div
+          aria-hidden="true"
+          style={{ position: "fixed", inset: 0, zIndex: 0 }}
+          className="pointer-events-none overflow-hidden bg-[#140d09]"
+        >
+          <img
+            src="/images/jaap-himalaya-bg.webp"
+            alt=""
+            loading="eager"
+            decoding="sync"
+            className="size-full object-cover object-center opacity-80"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#160e0a]/34 via-[#150d09]/20 to-[#0d0805]/48" />
+        </div>
+      ) : null}
       {showSplash ? (
         <div
           role="status"
@@ -264,10 +282,10 @@ export function Shell({ children }: { children: ReactNode }) {
       ) : null}
 
       <div
-        className={`mx-auto w-full max-w-xl md:max-w-3xl md:px-4 lg:max-w-5xl lg:px-6 ${
+        className={`relative z-10 mx-auto w-full max-w-xl md:max-w-3xl md:px-4 lg:max-w-5xl lg:px-6 ${
           isSingleScreen
-            ? "h-full overflow-hidden pb-[calc(5.15rem+env(safe-area-inset-bottom))]"
-            : "min-h-[100svh] pb-28"
+            ? "h-full overflow-hidden pt-[env(safe-area-inset-top)] pb-[calc(5.15rem+env(safe-area-inset-bottom))]"
+            : "min-h-[100dvh] pb-28"
         }`}
       >
         {children}
@@ -276,9 +294,17 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* Balanced medium-height floating bottom navigation dock */}
       <nav
         aria-label="मुख्य नेविगेशन"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/42 via-black/12 to-transparent px-3 pt-3.5 pb-[max(0.9rem,calc(env(safe-area-inset-bottom)+0.45rem))]"
+        className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t ${
+          isSingleScreen
+            ? "from-black/18 via-transparent to-transparent"
+            : "from-black/42 via-black/12 to-transparent"
+        } px-3 pt-3.5 pb-[max(0.9rem,calc(env(safe-area-inset-bottom)+0.45rem))]`}
       >
-        <div className="glass-dock pointer-events-auto mx-auto flex max-w-md items-center gap-1 rounded-full p-1.5 md:max-w-lg">
+        <div
+          className={`glass-dock pointer-events-auto mx-auto flex max-w-md items-center gap-1 rounded-full p-1.5 md:max-w-lg ${
+            isSingleScreen ? "!bg-[#1d130d]/68 backdrop-blur-md" : ""
+          }`}
+        >
           <Link to="/" className={itemClass(path === "/")}>
             {path === "/" ? <span className="absolute -top-0.5 h-0.5 w-5 rounded-full bg-[#f0ba58]" /> : null}
             <Home className="size-4.5 sm:size-5" strokeWidth={path === "/" ? 2.2 : 1.85} />

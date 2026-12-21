@@ -160,19 +160,32 @@ export function FontControls() {
   );
 }
 
+function compactVerseSizeClass(scale: number): string {
+  if (scale <= 0) return "text-[13.5px] leading-[1.52]";
+  if (scale === 1) return "text-[14.5px] leading-[1.56] sm:text-[15.5px]";
+  if (scale === 2) return "text-[15.5px] leading-[1.58] sm:text-[16.5px]";
+  return "text-[17px] leading-[1.62] sm:text-[18px]";
+}
+
 export function VerseBlock({
   text,
   badge,
   flow = false,
+  compact = false,
 }: {
   text: string;
   badge?: string;
   flow?: boolean;
+  compact?: boolean;
 }) {
   const scale = useVault((s) => s.fontScale);
   const lines = verseLines(text, { splitOnSingleDanda: !flow });
   return (
-    <div className="sacred-reader-card fade-up relative overflow-hidden px-5 py-7 sm:px-8 sm:py-9">
+    <div
+      className={`sacred-reader-card fade-up relative overflow-hidden ${
+        compact ? "px-3.5 py-4 sm:px-5 sm:py-5" : "px-5 py-7 sm:px-8 sm:py-9"
+      }`}
+    >
       {/* Modern interactive radiant halos */}
       <div
         aria-hidden="true"
@@ -205,22 +218,38 @@ export function VerseBlock({
         className="pointer-events-none absolute right-3 bottom-3 size-4 rounded-br-md border-r-2 border-b-2 border-gold/50"
       />
 
-      <div className="relative mb-5 flex items-center gap-3">
+      <div className={`relative flex items-center gap-3 ${compact ? "mb-3" : "mb-5"}`}>
         <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/45" />
         <span className="rounded-full bg-gradient-to-r from-accent/16 via-gold/16 to-accent/16 px-3.5 py-0.5 font-serif text-xs tracking-wider text-gold ring-1 ring-gold/30 shadow-xs">
           {badge ?? "॥ ॐ ॥"}
         </span>
         <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/45" />
       </div>
-      <div className={`relative font-serif text-fg ${verseSizeClass(scale)}`}>
+      <div
+        className={`relative font-serif text-fg ${
+          compact ? compactVerseSizeClass(scale) : verseSizeClass(scale)
+        }`}
+      >
         {lines.map((rawLine, i) => {
           const isBold = rawLine.startsWith("**") && rawLine.endsWith("**") && rawLine.length > 4;
           const cleanLine = isBold ? rawLine.slice(2, -2).trim() : rawLine;
+          const isSectionHeading =
+            compact && (cleanLine === "॥ दोहा ॥" || cleanLine === "॥ चौपाई ॥");
+          if (isSectionHeading) {
+            return (
+              <p
+                key={i}
+                className="mt-2.5 mb-1.5 text-center text-xs font-semibold tracking-wider text-gold first:mt-0"
+              >
+                {cleanLine}
+              </p>
+            );
+          }
           return (
             <p
               key={i}
               className={`break-words transition-colors duration-200 ${
-                flow ? "mb-2.5 last:mb-0" : "mb-3.5 last:mb-0"
+                compact ? "mb-1.5 last:mb-0" : flow ? "mb-2.5 last:mb-0" : "mb-3.5 last:mb-0"
               } ${isBold ? "font-bold text-fg" : ""}`}
             >
               {cleanLine}
@@ -228,7 +257,7 @@ export function VerseBlock({
           );
         })}
       </div>
-      <div className="relative mt-6 flex items-center justify-center gap-2">
+      <div className={`relative flex items-center justify-center gap-2 ${compact ? "mt-4" : "mt-6"}`}>
         <span className="h-px w-14 bg-gradient-to-r from-transparent to-gold/55" />
         <span className="size-2 rotate-45 rounded-[2px] bg-gold/80 shadow-[0_0_8px_var(--color-gold)]" />
         <span className="h-px w-14 bg-gradient-to-l from-transparent to-gold/55" />

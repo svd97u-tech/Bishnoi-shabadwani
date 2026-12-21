@@ -206,7 +206,6 @@ function JaapPage() {
   const breathBarRef = useRef<HTMLDivElement | null>(null);
   const lastPhaseRef = useRef<BreathPhaseKey>("inhale");
   const [dhyanTapSeq, setDhyanTapSeq] = useState(0);
-  const [bgLoaded, setBgLoaded] = useState(false);
 
   const count = hydrated ? jaap % 108 : 0;
   const mala = hydrated ? rounds : 0;
@@ -438,25 +437,7 @@ function JaapPage() {
   const dhyanHeading = stripDecor(jaapConfig.dhyanHeading || DEFAULT_JAAP_CONFIG.dhyanHeading);
 
   return (
-    <main className="fade-up relative mx-auto flex h-full w-full max-w-lg flex-col justify-between gap-2 overflow-hidden px-3 pt-2 pb-1.5 text-[#fff6ea] sm:max-w-xl sm:gap-2.5 sm:px-4 md:max-w-2xl md:px-5 lg:max-w-3xl lg:px-6">
-      {/* Full-Page Edge-to-Edge Himalaya Sunrise Backdrop for Both Jaap & Dhyan */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#140d09]"
-      >
-        <img
-          src="/images/jaap-himalaya-bg.webp"
-          alt=""
-          loading="eager"
-          decoding="sync"
-          onLoad={() => setBgLoaded(true)}
-          className={`size-full object-cover object-center transition-opacity duration-300 ${
-            bgLoaded ? "opacity-75" : "opacity-0"
-          }`}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#160e0a]/42 via-[#150d09]/26 to-[#0d0805]/62" />
-      </div>
-
+    <main className="relative mx-auto flex h-full w-full max-w-lg flex-col justify-between gap-2 overflow-hidden px-3 pt-2 pb-1.5 text-[#fff6ea] sm:max-w-xl sm:gap-2.5 sm:px-4 md:max-w-2xl md:px-5 lg:max-w-3xl lg:px-6">
       {/* Subtle Developer Quick Edit Form (No Bulky Page Header) */}
       {adminPin && (editingJaap || jaapStatus) ? (
         <div className="relative z-10 shrink-0">

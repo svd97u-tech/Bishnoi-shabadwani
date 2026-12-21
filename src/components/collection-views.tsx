@@ -485,14 +485,14 @@ export function CollectionListView({
           </div>
         ) : null}
 
-        <ul className={`grid grid-cols-1 md:grid-cols-2 ${activeKind === "mantra" ? "gap-2" : "gap-3"}`}>
+        <ul className={`grid grid-cols-1 md:grid-cols-2 ${activeKind === "mantra" || activeKind === "aarti" ? "gap-2" : "gap-3"}`}>
           {visibleItems.map((item, idx) => (
             <li key={item.id} className="cv-row flex items-stretch gap-2">
               <Link
                 to={meta.detailTo}
                 params={{ id: item.id }}
                 className={`card-elevated card-interactive flex min-w-0 flex-1 items-center ${
-                  activeKind === "mantra" ? "gap-3 px-3 py-2.5" : "gap-3.5 p-4"
+                  activeKind === "mantra" || activeKind === "aarti" ? "gap-3 px-3 py-2" : "gap-3.5 p-4"
                 }`}
               >
                 {meta.iconStyle === "om" ? (
@@ -504,7 +504,11 @@ export function CollectionListView({
                     <Music className="size-4" />
                   </span>
                 ) : (
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/12 font-serif text-base font-semibold tabular-nums text-accent">
+                  <span
+                    className={`grid shrink-0 place-items-center rounded-xl bg-accent/12 font-serif font-semibold tabular-nums text-accent ${
+                      activeKind === "aarti" ? "size-8 text-sm" : "size-10 text-base"
+                    }`}
+                  >
                     {idx + 1}
                   </span>
                 )}
@@ -518,7 +522,9 @@ export function CollectionListView({
                   </span>
                   <span
                     className={`${meta.hasCategories ? "mt-0.5 " : ""}block font-serif ${
-                      activeKind === "mantra" ? "text-base sm:text-lg leading-snug" : "text-xl leading-snug"
+                      activeKind === "mantra" || activeKind === "aarti"
+                        ? "text-base sm:text-lg leading-snug"
+                        : "text-xl leading-snug"
                     } text-fg`}
                   >
                     {item.title}
@@ -1046,7 +1052,12 @@ export function CollectionReaderView({
         ) : null}
 
         <article className="px-3 pt-4 pb-3 sm:px-4" style={swipe.style}>
-          <VerseBlock text={piece.text} badge={badgeText} flow={kind === "mantra"} />
+          <VerseBlock
+            text={piece.text}
+            badge={badgeText}
+            flow={kind === "mantra" || piece.id === "a16"}
+            compact={piece.id === "a16"}
+          />
         </article>
 
         {piece.note ? (
