@@ -885,135 +885,169 @@ function SahayogPage() {
 
   return (
     <main className="fade-up w-full pb-28">
-      {/* Slim Devotional Sahayog Hero */}
-      <header className="relative mx-3 mt-2 overflow-hidden rounded-[1.65rem] border border-gold/35 bg-gradient-to-br from-[#8c3714] via-[#65240b] to-[#391406] text-[#fff6ea] shadow-[0_16px_34px_-16px_rgba(76,25,8,0.52)] sm:mx-4 sm:mt-3">
-        <img
-          src="/images/nivan-pranam-bg.jpg"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 size-full object-cover object-top opacity-20 mix-blend-luminosity"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#6e270d]/72 via-[#4e1b08]/85 to-[#2e1005]/95"
-        />
-
-        <div className="relative px-4 pt-3.5 pb-4.5 sm:px-5 sm:pt-4 sm:pb-5">
-          <div className="flex items-center justify-between gap-2">
+      {/* Compact Modern Header */}
+      <header className="glass-header sticky top-0 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-4 md:rounded-b-2xl">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <Link
               to="/settings"
               aria-label="सेटिंग्स पर वापस जाएँ"
-              className="grid size-8 place-items-center rounded-full border border-gold/35 bg-black/30 text-[#ffd984] backdrop-blur-md transition-transform hover:bg-black/45 active:scale-95"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-fg shadow-[0_0_0_1px_var(--color-line)] transition-all hover:bg-surface-2 active:scale-95"
             >
-              <X className="size-4" />
+              <X className="size-4.5" />
             </Link>
-            <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[11px] font-medium text-[#ffd984] ring-1 ring-white/15">
-              ॥ सेवा · समर्पण ॥
-            </span>
+            <div className="min-w-0">
+              <h1 className="truncate font-serif text-lg font-semibold leading-tight text-fg sm:text-xl">
+                {info.sahayogHeading}
+              </h1>
+              <p className="truncate text-[11px] text-muted sm:text-xs">
+                सेवा-सहयोग, सुझाव व प्रबंधन केंद्र
+              </p>
+            </div>
           </div>
 
-          <h1 className="mt-3 font-serif text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
-            {info.sahayogHeading}
-          </h1>
-          <p className="mt-1 max-w-md text-xs leading-relaxed text-[#f3e1ce]">
-            {info.sahayogMessage}
-          </p>
+          <button
+            type="button"
+            onClick={() => void handleShareApp()}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-semibold text-accent-fg shadow-xs transition-transform active:scale-95"
+          >
+            <Share2 className="size-3.5" />
+            <span>{shareMsg ? "शेयर हुआ" : "शेयर"}</span>
+          </button>
         </div>
       </header>
 
-      <div className="space-y-4 px-3.5 pt-3.5 sm:px-4">
-        {/* 4 Compact Value Pills */}
-        <section aria-label="सेवा सिद्धांत" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { icon: Heart, title: "सदैव निःशुल्क", tone: "text-rose-500 bg-rose-500/12" },
-            { icon: Leaf, title: "विज्ञापन-मुक्त", tone: "text-good bg-good/12" },
-            { icon: Lock, title: "कोई बाध्यता नहीं", tone: "text-gold bg-gold/15" },
-            { icon: Users, title: "सेवा भाव से", tone: "text-accent bg-accent/12" },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="flex items-center justify-center gap-2 rounded-2xl border border-line/70 bg-surface/85 px-2.5 py-2.5 shadow-xs"
-              >
-                <span className={`grid size-7 shrink-0 place-items-center rounded-full ${item.tone}`}>
-                  <Icon className="size-3.5" />
-                </span>
-                <p className="truncate text-[11px] font-semibold text-fg">{item.title}</p>
-              </div>
-            );
-          })}
+      <div className="space-y-4 px-3 pt-3 sm:px-4 md:px-0">
+        {/* Clean Devotional Mission Banner */}
+        <section className="relative overflow-hidden rounded-[1.5rem] border border-gold/30 bg-gradient-to-br from-[#7c3012] via-[#541e09] to-[#2e1005] p-4 text-[#fff6ea] shadow-[0_14px_30px_-14px_rgba(76,25,8,0.52)] sm:p-5">
+          <img
+            src="/images/nivan-pranam-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 size-full object-cover object-top opacity-18 mix-blend-luminosity"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#4b1a07]/90 via-[#3f1606]/78 to-[#270d04]/92"
+          />
+          <div className="relative space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-0.5 text-[11px] font-medium text-[#ffd984] ring-1 ring-white/15">
+                <Sparkles className="size-3" />
+                ॥ सेवा · समर्पण ॥
+              </span>
+              <span className="text-[11px] text-[#f3e1ce]/85">100% निःशुल्क व विज्ञापन-मुक्त</span>
+            </div>
+            <p className="max-w-2xl text-xs leading-relaxed text-[#f7e7d7] sm:text-sm">
+              {info.sahayogMessage}
+            </p>
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {[
+                { icon: Heart, label: "सदैव निःशुल्क" },
+                { icon: Leaf, label: "विज्ञापन-मुक्त" },
+                { icon: Lock, label: "कोई बाध्यता नहीं" },
+                { icon: Users, label: "सेवा भाव से" },
+              ].map((pill) => {
+                const Icon = pill.icon;
+                return (
+                  <span
+                    key={pill.label}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[11px] font-medium text-[#fff2e2] ring-1 ring-white/15"
+                  >
+                    <Icon className="size-3 text-[#ffd984]" />
+                    {pill.label}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
         </section>
 
-        {/* Stacked Support Tier Cards */}
-        <section aria-label="सहयोग विकल्प" className="space-y-2.5">
-          {supportTiers.map((tier) => {
-            const Icon = tier.icon;
-            const selected = upiPickerAmt === tier.amount;
-            return (
-              <button
-                key={tier.id}
-                type="button"
-                onClick={() => handleSelectUpiAmount(tier.amount)}
-                className={`card-elevated group relative flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left transition-all active:scale-[0.985] ${
-                  tier.popular || selected
-                    ? "border border-accent/65 bg-surface shadow-[0_0_0_1px_rgba(236,118,54,0.28),0_12px_28px_-14px_rgba(236,118,54,0.34)]"
-                    : "border border-line/85 bg-surface/92 hover:border-gold/50 hover:bg-surface"
-                }`}
-              >
-                <div className="flex min-w-0 items-center gap-3.5">
-                  <span
-                    className={`grid size-11 shrink-0 place-items-center rounded-full bg-accent/12 ring-1 ring-gold/30 ${tier.iconTone}`}
-                  >
-                    <Icon className="size-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="font-serif text-base font-semibold leading-snug text-fg sm:text-lg">
-                      {tier.title}
-                    </h3>
-                    <p className="mt-0.5 text-xs leading-snug text-muted">{tier.subtitle}</p>
-                  </div>
+        {/* Balanced 2-Column Main Grid on Tablet/Desktop */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_0.85fr]">
+          {/* Left: Voluntary Financial / Server Support */}
+          <section aria-label="सहयोग विकल्प" className="card-elevated space-y-3 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="grid size-8 place-items-center rounded-xl bg-accent/15 text-accent">
+                  <Wallet className="size-4" />
+                </span>
+                <div>
+                  <h2 className="font-serif text-base font-semibold leading-tight text-fg sm:text-lg">
+                    स्वैच्छिक सेवा सहयोग
+                  </h2>
+                  <p className="text-[11px] text-muted">सर्वर व विकास संचालन में योगदान</p>
                 </div>
-
-                <div className="flex shrink-0 items-center gap-2">
-                  <div className="flex flex-col items-end gap-1">
-                    {tier.popular ? (
-                      <span className="rounded-full bg-gradient-to-r from-[#e57235] to-[#b83f16] px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-xs">
-                        सर्वाधिक प्रचलित
-                      </span>
-                    ) : null}
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-bold tabular-nums ring-1 sm:text-sm ${
-                        selected || tier.popular
-                          ? "bg-accent/12 text-accent ring-accent/35"
-                          : "bg-surface-2 text-fg ring-line/80"
-                      }`}
-                    >
-                      {tier.amountLabel}
-                    </span>
-                  </div>
-                  <ChevronRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
-                </div>
-              </button>
-            );
-          })}
-
-          {/* Custom / Copy UPI Strip */}
-          {info.upiId.trim() ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-gold/25 bg-surface/85 px-3.5 py-2.5 shadow-xs">
-              <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
-                  UPI ID ({info.upiName})
-                </p>
-                <p className="truncate font-mono text-xs font-bold text-fg sm:text-sm">
-                  {info.upiId}
-                </p>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5">
+              {info.upiId.trim() ? (
+                <button
+                  type="button"
+                  onClick={() => handleSelectUpiAmount()}
+                  className="rounded-full bg-accent/14 px-3 py-1 text-[11px] font-semibold text-accent ring-1 ring-accent/25 hover:bg-accent/22"
+                >
+                  स्वेच्छा राशि
+                </button>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              {supportTiers.map((tier) => {
+                const Icon = tier.icon;
+                const selected = upiPickerAmt === tier.amount;
+                return (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    onClick={() => handleSelectUpiAmount(tier.amount)}
+                    className={`group flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all active:scale-[0.985] ${
+                      tier.popular || selected
+                        ? "border-accent/60 bg-accent/6 shadow-[0_6px_18px_-12px_rgba(232,122,61,0.45)]"
+                        : "border-line/75 bg-surface-2/45 hover:border-gold/50 hover:bg-surface-2/80"
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className={`grid size-10 shrink-0 place-items-center rounded-xl bg-surface ring-1 ring-line/80 ${tier.iconTone}`}
+                      >
+                        <Icon className="size-4.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="font-serif text-sm font-semibold text-fg sm:text-base">
+                            {tier.title}
+                          </h3>
+                          {tier.popular ? (
+                            <span className="rounded-full bg-accent px-2 py-0.5 text-[9px] font-bold text-accent-fg">
+                              प्रचलित
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-0.5 truncate text-[11px] text-muted">{tier.subtitle}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold tabular-nums text-accent ring-1 ring-accent/30 sm:text-sm">
+                        {tier.amountLabel}
+                      </span>
+                      <ChevronRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Clean UPI ID Strip */}
+            {info.upiId.trim() ? (
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-surface-2/70 px-3 py-2.5 ring-1 ring-line/65">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium text-muted">UPI ID · {info.upiName}</p>
+                  <p className="truncate font-mono text-xs font-bold text-fg">{info.upiId}</p>
+                </div>
                 <button
                   type="button"
                   onClick={handleCopyUpi}
-                  className="inline-flex min-h-8 items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-[11px] font-semibold text-fg ring-1 ring-line transition-colors hover:bg-line active:scale-95"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-[11px] font-semibold text-fg ring-1 ring-line hover:bg-line active:scale-95"
                 >
                   {copiedUpi ? (
                     <Check className="size-3.5 text-good" />
@@ -1022,227 +1056,183 @@ function SahayogPage() {
                   )}
                   <span>{copiedUpi ? "कॉपी हुआ" : "कॉपी"}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectUpiAmount()}
-                  className="inline-flex min-h-8 items-center gap-1 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-accent-fg shadow-xs transition-transform active:scale-95"
-                >
-                  <Wallet className="size-3.5" />
-                  <span>स्वेच्छा</span>
-                </button>
               </div>
-            </div>
-          ) : null}
+            ) : null}
 
-          {/* UPI App Picker Drawer when a tier or custom amount is tapped */}
-          {upiPickerAmt !== undefined ? (
-            <div className="space-y-2.5 rounded-2xl border border-accent/55 bg-surface p-3.5 shadow-md">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-fg">
-                  {upiPickerAmt
-                    ? `₹${upiPickerAmt} सहयोग के लिए UPI ऐप चुनें:`
-                    : "सहयोग के लिए अपना UPI ऐप चुनें:"}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setUpiPickerAmt(undefined)}
-                  className="rounded-full bg-surface-2 px-2.5 py-0.5 text-[11px] text-muted hover:text-fg"
-                >
-                  बंद करें
-                </button>
-              </div>
-              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-                <button
-                  type="button"
-                  onClick={() => launchSpecificUpiApp("phonepe")}
-                  className="rounded-xl bg-surface-2 px-3 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-colors hover:text-accent active:scale-95"
-                >
-                  PhonePe
-                </button>
-                <button
-                  type="button"
-                  onClick={() => launchSpecificUpiApp("gpay")}
-                  className="rounded-xl bg-surface-2 px-3 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-colors hover:text-accent active:scale-95"
-                >
-                  Google Pay
-                </button>
-                <button
-                  type="button"
-                  onClick={() => launchSpecificUpiApp("paytm")}
-                  className="rounded-xl bg-surface-2 px-3 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-colors hover:text-accent active:scale-95"
-                >
-                  Paytm
-                </button>
-                <button
-                  type="button"
-                  onClick={() => launchSpecificUpiApp("bhim")}
-                  className="rounded-xl bg-surface-2 px-3 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-colors hover:text-accent active:scale-95"
-                >
-                  BHIM UPI
-                </button>
-                {typeof window !== "undefined" &&
-                typeof (
-                  window as unknown as {
-                    ShabadwaniNative?: { openUpiApp?: unknown };
-                  }
-                ).ShabadwaniNative?.openUpiApp === "function" ? (
+            {/* Inline UPI App Picker */}
+            {upiPickerAmt !== undefined ? (
+              <div className="space-y-2 rounded-2xl border border-accent/50 bg-surface-2/70 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-fg">
+                    {upiPickerAmt ? `₹${upiPickerAmt} के लिए UPI ऐप चुनें:` : "UPI ऐप चुनें:"}
+                  </p>
                   <button
                     type="button"
-                    onClick={() => launchSpecificUpiApp("any")}
-                    className="col-span-2 rounded-xl bg-accent/14 px-3 py-2 text-xs font-semibold text-accent ring-1 ring-accent/35 transition-colors hover:bg-accent/22 active:scale-95 sm:col-span-1"
+                    onClick={() => setUpiPickerAmt(undefined)}
+                    className="rounded-full bg-surface px-2.5 py-0.5 text-[10px] text-muted hover:text-fg"
                   >
-                    अन्य UPI ऐप
+                    बंद करें
                   </button>
-                ) : null}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                  <button
+                    type="button"
+                    onClick={() => launchSpecificUpiApp("phonepe")}
+                    className="rounded-xl bg-surface px-3 py-2 text-xs font-semibold text-fg ring-1 ring-line hover:text-accent active:scale-95"
+                  >
+                    PhonePe
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => launchSpecificUpiApp("gpay")}
+                    className="rounded-xl bg-surface px-3 py-2 text-xs font-semibold text-fg ring-1 ring-line hover:text-accent active:scale-95"
+                  >
+                    Google Pay
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => launchSpecificUpiApp("paytm")}
+                    className="rounded-xl bg-surface px-3 py-2 text-xs font-semibold text-fg ring-1 ring-line hover:text-accent active:scale-95"
+                  >
+                    Paytm
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => launchSpecificUpiApp("bhim")}
+                    className="rounded-xl bg-surface px-3 py-2 text-xs font-semibold text-fg ring-1 ring-line hover:text-accent active:scale-95"
+                  >
+                    BHIM UPI
+                  </button>
+                  {typeof window !== "undefined" &&
+                  typeof (
+                    window as unknown as {
+                      ShabadwaniNative?: { openUpiApp?: unknown };
+                    }
+                  ).ShabadwaniNative?.openUpiApp === "function" ? (
+                    <button
+                      type="button"
+                      onClick={() => launchSpecificUpiApp("any")}
+                      className="col-span-2 rounded-xl bg-accent/14 px-3 py-2 text-xs font-semibold text-accent ring-1 ring-accent/35 sm:col-span-1"
+                    >
+                      अन्य UPI ऐप
+                    </button>
+                  ) : null}
+                </div>
               </div>
-            </div>
-          ) : null}
+            ) : null}
 
-          {upiNotice ? (
-            <p className="rounded-xl bg-gold/12 px-3 py-2 text-xs font-medium text-gold ring-1 ring-gold/25">
-              {upiNotice}
-            </p>
-          ) : null}
-        </section>
+            {upiNotice ? (
+              <p className="rounded-xl bg-gold/12 px-3 py-2 text-xs font-medium text-gold ring-1 ring-gold/25">
+                {upiNotice}
+              </p>
+            ) : null}
+          </section>
 
-        {/* Unified Suggestions, Share & Privacy Policy Card */}
-        <section className="card-elevated divide-y divide-line/60 overflow-hidden rounded-2xl">
-          <div className="p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="min-w-0">
-                <h3 className="font-serif text-sm font-semibold text-fg sm:text-base">
-                  सुझाव व प्रचार सहयोग
-                </h3>
-                <p className="text-[11px] text-muted">शब्द-सुधार भेजें या ऐप परिवार में साझा करें</p>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
+          {/* Right: Community Suggestions & Privacy */}
+          <div className="flex flex-col gap-4">
+            <section className="card-elevated flex-1 space-y-3 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="grid size-8 place-items-center rounded-xl bg-gold/16 text-gold">
+                    <Mail className="size-4" />
+                  </span>
+                  <div>
+                    <h2 className="font-serif text-base font-semibold leading-tight text-fg sm:text-lg">
+                      सुझाव व शब्द सुधार
+                    </h2>
+                    <p className="text-[11px] text-muted">डेवलपर को सीधे संदेश भेजें</p>
+                  </div>
+                </div>
                 <button
                   type="button"
                   onClick={() => setShowMailComposer((v) => !v)}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                     showMailComposer
-                      ? "bg-accent/15 text-accent ring-1 ring-accent"
+                      ? "bg-accent text-accent-fg"
                       : "bg-surface-2 text-fg ring-1 ring-line hover:bg-line"
                   }`}
                 >
-                  <Mail className="size-3.5 text-accent" />
-                  <span>{showMailComposer ? "बंद करें" : "सुझाव भेजें"}</span>
+                  {showMailComposer ? "बंद करें" : "लिखें"}
                 </button>
+              </div>
+
+              <p className="text-xs leading-relaxed text-muted">{info.communityNote}</p>
+
+              {showMailComposer ? (
+                <div className="border-t border-line/60 pt-3">
+                  <DeveloperMailComposer
+                    developerEmail={info.developerEmail}
+                    appVersion={info.appVersion}
+                    defaultTopic="शब्द / मंत्र सुधार"
+                    compact
+                  />
+                </div>
+              ) : (
                 <button
                   type="button"
-                  onClick={() => void handleShareApp()}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-accent-fg shadow-xs transition-transform active:scale-95"
+                  onClick={() => setShowMailComposer(true)}
+                  className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-4 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-colors hover:bg-line active:scale-[0.98]"
                 >
-                  <Share2 className="size-3.5" />
-                  <span>शेयर करें</span>
+                  <Mail className="size-3.5 text-accent" />
+                  <span>सुधार या सुझाव फ़ॉर्म खोलें</span>
                 </button>
-              </div>
-            </div>
-
-            {showMailComposer ? (
-              <div className="mt-3 border-t border-line/60 pt-3">
-                <DeveloperMailComposer
-                  developerEmail={info.developerEmail}
-                  appVersion={info.appVersion}
-                  defaultTopic="शब्द / मंत्र सुधार"
-                  compact
-                />
-              </div>
-            ) : null}
-
-            {shareMsg ? (
-              <p className="mt-2 text-center text-xs font-medium text-good">{shareMsg}</p>
-            ) : null}
-          </div>
-
-          <Link
-            to="/privacy"
-            className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-surface-2/40"
-          >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-good/12 text-good">
-                <ShieldCheck className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-fg sm:text-sm">
-                  गोपनीयता नीति (Privacy Policy)
-                </p>
-                <p className="truncate text-[11px] text-muted">
-                  शून्य डेटा संग्रह · कोई थर्ड-पार्टी शेयरिंग नहीं
-                </p>
-              </div>
-            </div>
-            <ChevronRight className="size-4 shrink-0 text-muted" />
-          </Link>
-        </section>
-
-        {/* Unified Single-Input Access Panel (Detects Developer Edit PIN or Approval PIN Automatically) */}
-        <section>
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-surface/80 px-4 py-3 shadow-[0_0_0_1px_var(--color-line)]">
-            <span className="flex items-center gap-2 text-xs text-muted">
-              {adminPin || liveApprovalEnabled || savedApprovePin ? (
-                <>
-                  <ShieldCheck className="size-4 text-good" />
-                  <span className="font-medium text-fg">
-                    {adminPin && liveApprovalEnabled
-                      ? "एडिट व लाइव अप्रूवल दोनों सक्रिय"
-                      : adminPin
-                        ? "संपादन मोड सक्रिय"
-                        : liveApprovalEnabled
-                          ? "लाइव अप्रूवल हमेशा चालू है"
-                          : "अप्रूवल कतार अनलॉक"}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Lock className="size-3.5 text-muted" />
-                  <span>प्रबंधन व पासवर्ड लॉगिन</span>
-                </>
               )}
-            </span>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {adminPin ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setEditPanel((v) => (v === "sahayog" ? "none" : "sahayog"))}
-                    className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
-                      editPanel === "sahayog"
-                        ? "bg-accent text-accent-fg"
-                        : "bg-surface-2 text-fg ring-1 ring-line"
-                    }`}
-                  >
-                    <Pencil className="size-3" />
-                    <span>सहयोग एडिट</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditPanel((v) => (v === "profile" ? "none" : "profile"))}
-                    className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
-                      editPanel === "profile"
-                        ? "bg-accent text-accent-fg"
-                        : "bg-surface-2 text-fg ring-1 ring-line"
-                    }`}
-                  >
-                    <Code2 className="size-3" />
-                    <span>परिचय एडिट</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditPanel((v) => (v === "branding" ? "none" : "branding"))}
-                    className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
-                      editPanel === "branding"
-                        ? "bg-accent text-accent-fg"
-                        : "bg-surface-2 text-fg ring-1 ring-line"
-                    }`}
-                  >
-                    <Sparkles className="size-3 text-gold" />
-                    <span>स्प्लैश व अस्वीकरण</span>
-                  </button>
-                </>
-              ) : null}
+              {shareMsg ? <p className="text-center text-xs font-medium text-good">{shareMsg}</p> : null}
+            </section>
 
+            <Link
+              to="/privacy"
+              className="card-elevated card-interactive flex items-center justify-between gap-3 p-4"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-good/14 text-good">
+                  <ShieldCheck className="size-4.5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-serif text-sm font-semibold text-fg sm:text-base">
+                    गोपनीयता नीति व अस्वीकरण
+                  </p>
+                  <p className="truncate text-[11px] text-muted">
+                    शून्य डेटा संग्रह · कोई विज्ञापन या ट्रैकिंग नहीं
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="size-4 shrink-0 text-muted" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Completely Rewritten Developer & Approval Control Console */}
+        <section aria-label="डेवलपर व अप्रूवल प्रबंधन" className="card-elevated overflow-hidden border border-line/80">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 bg-surface-2/55 px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <span
+                className={`grid size-9 place-items-center rounded-xl ${
+                  adminPin || savedApprovePin ? "bg-good/16 text-good" : "bg-surface text-muted ring-1 ring-line"
+                }`}
+              >
+                {adminPin || savedApprovePin ? <ShieldCheck className="size-4.5" /> : <Lock className="size-4" />}
+              </span>
+              <div>
+                <h2 className="font-serif text-base font-semibold leading-tight text-fg">
+                  प्रबंधन व एडमिन पैनल
+                </h2>
+                <p className="text-[11px] text-muted">
+                  {adminPin && liveApprovalEnabled
+                    ? "एडिट व लाइव अप्रूवल दोनों चालू"
+                    : adminPin
+                      ? "संपादन मोड सक्रिय"
+                      : liveApprovalEnabled
+                        ? "लाइव अप्रूवल सक्रिय"
+                        : savedApprovePin
+                          ? "अप्रूवल कतार अनलॉक"
+                          : "एकल पिन से एडिट या अप्रूवल खोलें"}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
               {savedApprovePin ? (
                 <button
                   type="button"
@@ -1257,10 +1247,10 @@ function SahayogPage() {
                         : "लाइव अप्रूवल बंद (बदलाव अब समीक्षा कतार में रुकेंगे)",
                     );
                   }}
-                  className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
+                  className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-all active:scale-95 ${
                     liveApprovalEnabled
                       ? "bg-good/16 text-good ring-1 ring-good/40"
-                      : "bg-surface-2 text-muted ring-1 ring-line hover:text-fg"
+                      : "bg-surface text-muted ring-1 ring-line hover:text-fg"
                   }`}
                 >
                   <span
@@ -1275,21 +1265,21 @@ function SahayogPage() {
                       }`}
                     />
                   </span>
-                  <span>लाइव अप्रूवल: {liveApprovalEnabled ? "चालू" : "बंद"}</span>
+                  <span>लाइव: {liveApprovalEnabled ? "चालू" : "बंद"}</span>
                 </button>
               ) : null}
 
-              {(!adminPin || !savedApprovePin) ? (
+              {!adminPin || !savedApprovePin ? (
                 <button
                   type="button"
                   onClick={() => {
                     setAuthOpen((v) => !v);
                     setUnifiedPinError("");
                   }}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-fg shadow-xs"
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1 text-xs font-semibold text-accent-fg shadow-xs"
                 >
                   <KeyRound className="size-3.5" />
-                  <span>{adminPin || savedApprovePin ? "पिन दर्ज करें" : "अनलॉक करें"}</span>
+                  <span>{adminPin || savedApprovePin ? "पिन जोड़ें" : "अनलॉक करें"}</span>
                 </button>
               ) : null}
 
@@ -1304,7 +1294,7 @@ function SahayogPage() {
                     setSaveMsg("");
                     setSaveError("");
                   }}
-                  className="min-h-8 rounded-full bg-surface-2 px-3 py-1 text-xs text-muted hover:text-fg"
+                  className="min-h-8 rounded-full bg-surface px-3 py-1 text-[11px] font-medium text-muted ring-1 ring-line hover:text-fg"
                 >
                   लॉक करें
                 </button>
@@ -1312,86 +1302,432 @@ function SahayogPage() {
             </div>
           </div>
 
+          {/* Single Unified Password Drawer */}
           {authOpen && (!adminPin || !savedApprovePin) ? (
             <form
               onSubmit={(e) => void handleUnifiedUnlock(e)}
-              className="card-elevated mt-3 space-y-2.5 p-4"
+              className="border-t border-line/60 bg-surface p-4"
             >
-              <p className="text-xs font-medium text-fg">
-                पासवर्ड / पिन दर्ज करें
-              </p>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="password"
                   value={unifiedPin}
                   onChange={(e) => setUnifiedPin(e.target.value)}
-                  placeholder="पिन या पासवर्ड लिखें…"
+                  placeholder="डेवलपर या अप्रूवल पिन दर्ज करें…"
                   required
-                  className="min-w-0 flex-1 rounded-xl bg-surface-2 px-3.5 py-2.5 text-base text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
+                  className="min-w-0 flex-1 rounded-xl bg-surface-2 px-3.5 py-2.5 text-sm text-fg ring-1 ring-line outline-none focus:ring-2 focus:ring-accent"
                 />
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-xl bg-accent px-4 py-2 text-xs font-medium text-accent-fg"
+                  className="rounded-xl bg-accent px-5 py-2.5 text-xs font-semibold text-accent-fg shadow-xs disabled:opacity-60"
                 >
-                  {busy ? "जांच…" : "प्रवेश करें"}
+                  {busy ? "जांच रहे हैं…" : "प्रवेश करें"}
                 </button>
               </div>
-              {unifiedPinError ? <p className="text-xs text-bad">{unifiedPinError}</p> : null}
+              {unifiedPinError ? <p className="mt-2 text-xs text-bad">{unifiedPinError}</p> : null}
             </form>
           ) : null}
 
-          {(adminPin || savedApprovePin) ? (
-            <div className="card-elevated mt-3 space-y-3 p-4">
+          {/* Unlocked Workspace */}
+          {adminPin || savedApprovePin ? (
+            <div className="space-y-4 border-t border-line/60 p-4">
               {adminPin ? (
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs leading-relaxed text-muted">
-                      नीचे दिए किसी भी अनुभाग में बदलाव करें — {liveApprovalEnabled ? "सीधे लाइव प्रकाशित होंगे" : "केंद्रीकृत सर्वर कतार में जुड़ेंगे"}:
-                    </p>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                        liveApprovalEnabled ? "bg-good/15 text-good" : "bg-gold/15 text-gold"
-                      }`}
-                    >
-                      {liveApprovalEnabled ? "सीधा लाइव अप्रूवल चालू ✓" : "प्रतीक्षारत कतार मोड"}
-                    </span>
-                  </div>
+                <div className="space-y-3">
+                  {/* Direct App Form Tabs */}
                   <div className="flex flex-wrap gap-1.5">
                     {[
-                      { to: "/" as const, label: "होम व टाइल्स" },
-                      { to: "/shabad" as const, label: "शब्दवाणी व सार" },
-                      { to: "/jaap" as const, label: "जाप व ध्यान" },
-                      { to: "/mantra" as const, label: "मंत्र" },
-                      { to: "/aarti" as const, label: "आरती" },
-                      { to: "/bhajan" as const, label: "भजन व साखियाँ" },
-                      { to: "/kritiyan" as const, label: "व्याख्या व कृतियाँ" },
-                      { to: "/niyam" as const, label: "29 नियम" },
-                      { to: "/dham" as const, label: "दर्शनीय स्थल" },
-                      { to: "/jivani" as const, label: "जीवनी / इतिहास" },
-                    ].map((item) => (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        className="rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-fg shadow-[0_0_0_1px_var(--color-line)] hover:text-accent"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
+                      { id: "sahayog" as const, icon: Pencil, label: "सहयोग व UPI" },
+                      { id: "profile" as const, icon: Code2, label: "डेवलपर परिचय" },
+                      { id: "branding" as const, icon: Sparkles, label: "स्प्लैश व अस्वीकरण" },
+                    ].map((tabItem) => {
+                      const Icon = tabItem.icon;
+                      const on = editPanel === tabItem.id;
+                      return (
+                        <button
+                          key={tabItem.id}
+                          type="button"
+                          onClick={() => setEditPanel((v) => (v === tabItem.id ? "none" : tabItem.id))}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                            on
+                              ? "bg-accent text-accent-fg shadow-xs"
+                              : "bg-surface-2 text-fg ring-1 ring-line hover:bg-line"
+                          }`}
+                        >
+                          <Icon className="size-3.5" />
+                          <span>{tabItem.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Quick Jump to Every Section Editor */}
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-medium text-muted">
+                      किसी अनुभाग को खोलकर सीधे वहाँ संपादन करें:
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { to: "/" as const, label: "होम व टाइल्स" },
+                        { to: "/shabad" as const, label: "शब्दवाणी व सार" },
+                        { to: "/jaap" as const, label: "जाप व ध्यान" },
+                        { to: "/mantra" as const, label: "मंत्र" },
+                        { to: "/aarti" as const, label: "आरती" },
+                        { to: "/bhajan" as const, label: "भजन व साखियाँ" },
+                        { to: "/kritiyan" as const, label: "व्याख्या व कृतियाँ" },
+                        { to: "/niyam" as const, label: "29 नियम" },
+                        { to: "/dham" as const, label: "दर्शनीय स्थल" },
+                        { to: "/jivani" as const, label: "जीवनी व इतिहास" },
+                      ].map((item) => (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          className="rounded-lg bg-surface-2/80 px-2.5 py-1 text-[11px] font-medium text-fg ring-1 ring-line/70 transition-colors hover:border-accent/50 hover:text-accent"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </div>
               ) : null}
 
-              {saveMsg ? <p className="text-xs text-good">{saveMsg}</p> : null}
-              {saveError ? <p className="text-xs text-bad">{saveError}</p> : null}
+              {saveMsg ? <p className="text-xs font-medium text-good">{saveMsg}</p> : null}
+              {saveError ? <p className="text-xs font-medium text-bad">{saveError}</p> : null}
 
-              {/* Centralized Approve Changes Queue (Synced from Neon across all devices) */}
-              <div className="space-y-2.5 rounded-xl border border-gold/30 bg-surface-2/65 p-3.5">
+              {/* Inline Forms when a Tab is Selected */}
+              {adminPin && editPanel === "sahayog" ? (
+                <form
+                  onSubmit={(e) => void handleSaveInfo(e, "सहयोग व सेवा विवरण अपडेट")}
+                  className="space-y-3 rounded-2xl border border-line/75 bg-surface-2/40 p-4"
+                >
+                  <h3 className="font-serif text-base font-semibold text-fg">सहयोग व UPI विवरण</h3>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input
+                      value={info.sahayogHeading}
+                      onChange={(e) => setInfo({ ...info, sahayogHeading: e.target.value })}
+                      placeholder="मुख्य शीर्षक"
+                      required
+                      className="rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                    />
+                    <input
+                      value={info.upiName}
+                      onChange={(e) => setInfo({ ...info, upiName: e.target.value })}
+                      placeholder="UPI नाम"
+                      className="rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                    />
+                    <input
+                      value={info.upiId}
+                      onChange={(e) => setInfo({ ...info, upiId: e.target.value })}
+                      placeholder="UPI ID (नाम@okicici)"
+                      className="rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                    />
+                    <input
+                      value={info.developerEmail}
+                      onChange={(e) => setInfo({ ...info, developerEmail: e.target.value })}
+                      placeholder="संपर्क ईमेल"
+                      className="rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                    />
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={info.sahayogMessage}
+                    onChange={(e) => setInfo({ ...info, sahayogMessage: e.target.value })}
+                    placeholder="बैनर संदेश"
+                    required
+                    className="w-full rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                  />
+                  <textarea
+                    rows={2}
+                    value={info.communityNote}
+                    onChange={(e) => setInfo({ ...info, communityNote: e.target.value })}
+                    placeholder="सुझाव टिप्पणी"
+                    className="w-full rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                  />
+
+                  <div className="space-y-2 rounded-xl border border-gold/25 bg-surface p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-fg">सहयोग राशि विकल्प</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setInfo({
+                            ...info,
+                            supportTiers: [
+                              ...supportTiers.map(({ id, amount, title, subtitle, popular }) => ({
+                                id,
+                                amount,
+                                title,
+                                subtitle,
+                                popular,
+                              })),
+                              {
+                                id: `tier-${Date.now()}`,
+                                amount: 251,
+                                title: "विशेष सेवा सहयोग",
+                                subtitle: "गुरु वाणी सेवा कार्य में सहयोग।",
+                                popular: false,
+                              },
+                            ],
+                          })
+                        }
+                        className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold text-accent"
+                      >
+                        + विकल्प जोड़ें
+                      </button>
+                    </div>
+                    {supportTiers.map((tier, idx) => (
+                      <div key={tier.id} className="space-y-2 rounded-xl bg-surface-2/60 p-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-gold">#{idx + 1}</span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = supportTiers.map((t, j) => ({
+                                  id: t.id,
+                                  amount: t.amount,
+                                  title: t.title,
+                                  subtitle: t.subtitle,
+                                  popular: j === idx ? !t.popular : false,
+                                }));
+                                setInfo({ ...info, supportTiers: next });
+                              }}
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                tier.popular
+                                  ? "bg-accent text-accent-fg"
+                                  : "bg-surface text-muted ring-1 ring-line"
+                              }`}
+                            >
+                              {tier.popular ? "★ प्रचलित" : "प्रचलित"}
+                            </button>
+                            {supportTiers.length > 1 ? (
+                              <button
+                                type="button"
+                                aria-label="विकल्प हटाएँ"
+                                onClick={() => {
+                                  const next = supportTiers
+                                    .filter((_, j) => j !== idx)
+                                    .map(({ id, amount, title, subtitle, popular }) => ({
+                                      id,
+                                      amount,
+                                      title,
+                                      subtitle,
+                                      popular,
+                                    }));
+                                  setInfo({ ...info, supportTiers: next });
+                                }}
+                                className="rounded-full bg-bad/12 p-1 text-bad"
+                              >
+                                <Trash2 className="size-3" />
+                              </button>
+                            ) : null}
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <input
+                            type="number"
+                            min={1}
+                            required
+                            value={tier.amount}
+                            onChange={(e) => {
+                              const rawNum = Number(e.target.value);
+                              const next = supportTiers.map((t, j) => ({
+                                id: t.id,
+                                amount: j === idx ? (Number.isFinite(rawNum) ? rawNum : 0) : t.amount,
+                                title: t.title,
+                                subtitle: t.subtitle,
+                                popular: t.popular,
+                              }));
+                              setInfo({ ...info, supportTiers: next });
+                            }}
+                            className="rounded-lg bg-surface px-2.5 py-1.5 text-xs text-fg ring-1 ring-line outline-none"
+                          />
+                          <input
+                            value={tier.title}
+                            required
+                            onChange={(e) => {
+                              const next = supportTiers.map((t, j) => ({
+                                id: t.id,
+                                amount: t.amount,
+                                title: j === idx ? e.target.value : t.title,
+                                subtitle: t.subtitle,
+                                popular: t.popular,
+                              }));
+                              setInfo({ ...info, supportTiers: next });
+                            }}
+                            className="rounded-lg bg-surface px-2.5 py-1.5 text-xs text-fg ring-1 ring-line outline-none"
+                          />
+                          <input
+                            value={tier.subtitle}
+                            onChange={(e) => {
+                              const next = supportTiers.map((t, j) => ({
+                                id: t.id,
+                                amount: t.amount,
+                                title: t.title,
+                                subtitle: j === idx ? e.target.value : t.subtitle,
+                                popular: t.popular,
+                              }));
+                              setInfo({ ...info, supportTiers: next });
+                            }}
+                            className="rounded-lg bg-surface px-2.5 py-1.5 text-xs text-fg ring-1 ring-line outline-none"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    {hasSaved ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleResetInfo()}
+                        className="inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-xs text-muted ring-1 ring-line hover:text-fg"
+                      >
+                        <RotateCcw className="size-3.5" />
+                        <span>मूल पर लौटें</span>
+                      </button>
+                    ) : <span />}
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="rounded-full bg-accent px-5 py-1.5 text-xs font-semibold text-accent-fg"
+                    >
+                      {busy ? "सहेज रहे हैं…" : "सहेजें"}
+                    </button>
+                  </div>
+                </form>
+              ) : null}
+
+              {adminPin && editPanel === "profile" ? (
+                <form
+                  onSubmit={(e) => void handleSaveInfo(e, "डेवलपर परिचय व ऐप विवरण अपडेट")}
+                  className="space-y-3 rounded-2xl border border-line/75 bg-surface-2/40 p-4"
+                >
+                  <h3 className="font-serif text-base font-semibold text-fg">डेवलपर परिचय एडिट</h3>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input
+                      value={info.developerName}
+                      onChange={(e) => setInfo({ ...info, developerName: e.target.value })}
+                      placeholder="डेवलपर का नाम"
+                      required
+                      className="rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                    />
+                    <input
+                      value={info.developerRole}
+                      onChange={(e) => setInfo({ ...info, developerRole: e.target.value })}
+                      placeholder="भूमिका"
+                      required
+                      className="rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                    />
+                    <input
+                      value={info.developerPlace}
+                      onChange={(e) => setInfo({ ...info, developerPlace: e.target.value })}
+                      placeholder="स्थान"
+                      className="rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                    />
+                    <input
+                      value={info.developerWebsite}
+                      onChange={(e) => setInfo({ ...info, developerWebsite: e.target.value })}
+                      placeholder="वेबसाइट लिंक"
+                      className="rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                    />
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={info.developerBio}
+                    onChange={(e) => setInfo({ ...info, developerBio: e.target.value })}
+                    placeholder="डेवलपर संदेश / परिचय"
+                    required
+                    className="w-full rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                  />
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="rounded-full bg-accent px-5 py-1.5 text-xs font-semibold text-accent-fg"
+                    >
+                      {busy ? "सहेज रहे हैं…" : "सहेजें"}
+                    </button>
+                  </div>
+                </form>
+              ) : null}
+
+              {adminPin && editPanel === "branding" ? (
+                <form
+                  onSubmit={(e) => void handleSaveBranding(e)}
+                  className="space-y-3 rounded-2xl border border-line/75 bg-surface-2/40 p-4"
+                >
+                  <h3 className="font-serif text-base font-semibold text-fg">
+                    स्प्लैश स्क्रीन व अस्वीकरण
+                  </h3>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input
+                      value={brandingDraft.splashTitle}
+                      onChange={(e) =>
+                        setBrandingDraft({ ...brandingDraft, splashTitle: e.target.value })
+                      }
+                      placeholder="स्प्लैश शीर्षक"
+                      required
+                      className="rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                    />
+                    <input
+                      value={brandingDraft.splashMantra}
+                      onChange={(e) =>
+                        setBrandingDraft({ ...brandingDraft, splashMantra: e.target.value })
+                      }
+                      placeholder="स्प्लैश मंत्र"
+                      className="rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                    />
+                  </div>
+                  <input
+                    value={brandingDraft.disclaimerTitle}
+                    onChange={(e) =>
+                      setBrandingDraft({ ...brandingDraft, disclaimerTitle: e.target.value })
+                    }
+                    placeholder="अस्वीकरण शीर्षक"
+                    required
+                    className="w-full rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                  />
+                  <textarea
+                    rows={3}
+                    value={brandingDraft.disclaimerBody}
+                    onChange={(e) =>
+                      setBrandingDraft({ ...brandingDraft, disclaimerBody: e.target.value })
+                    }
+                    placeholder="अस्वीकरण विवरण"
+                    required
+                    className="w-full rounded-xl bg-surface px-3 py-2 text-xs text-fg ring-1 ring-line outline-none"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void handleResetBranding()}
+                      className="inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-xs text-muted ring-1 ring-line hover:text-fg"
+                    >
+                      <RotateCcw className="size-3.5" />
+                      <span>मूल पर लौटें</span>
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="rounded-full bg-accent px-5 py-1.5 text-xs font-semibold text-accent-fg"
+                    >
+                      {busy ? "सहेज रहे हैं…" : "सहेजें"}
+                    </button>
+                  </div>
+                </form>
+              ) : null}
+
+              {/* Centralized Approval Queue */}
+              <div className="space-y-2.5 rounded-2xl border border-gold/30 bg-surface-2/50 p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <KeyRound className="size-4 text-gold" />
                     <h3 className="text-xs font-semibold text-fg sm:text-sm">
-                      केंद्रीकृत अप्रूव चेंजेज ({pending.length} प्रतीक्षारत)
+                      अप्रूवल कतार ({pending.length})
                     </h3>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -1399,7 +1735,7 @@ function SahayogPage() {
                       type="button"
                       disabled={pendingLoading || busy}
                       onClick={() => void refreshPending()}
-                      className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium text-muted ring-1 ring-line hover:text-fg disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-0.5 text-[11px] text-muted ring-1 ring-line hover:text-fg"
                     >
                       <RefreshCw className={`size-3 ${pendingLoading ? "animate-spin" : ""}`} />
                       <span>रिफ़्रेश</span>
@@ -1411,9 +1747,9 @@ function SahayogPage() {
                           clearApprovePin();
                           setApproveMsg("अप्रूवल पासवर्ड इस डिवाइस से हटा दिया गया");
                         }}
-                        className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium text-muted ring-1 ring-line hover:text-bad"
+                        className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] text-muted ring-1 ring-line hover:text-bad"
                       >
-                        पासवर्ड हटाएँ
+                        पिन हटाएँ
                       </button>
                     ) : null}
                     <button
@@ -1422,9 +1758,9 @@ function SahayogPage() {
                         setChangingApprovePin((v) => !v);
                         setApproveError("");
                       }}
-                      className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium text-accent ring-1 ring-line hover:bg-line"
+                      className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] text-accent ring-1 ring-line"
                     >
-                      {changingApprovePin ? "बंद करें" : "पासवर्ड बदलें"}
+                      {changingApprovePin ? "बंद करें" : "पिन बदलें"}
                     </button>
                   </div>
                 </div>
@@ -1432,7 +1768,7 @@ function SahayogPage() {
                 {pendingLoadError ? <p className="text-xs text-bad">{pendingLoadError}</p> : null}
 
                 {pending.length > 0 ? (
-                  <ul className="space-y-2.5">
+                  <ul className="space-y-2">
                     {pending.map((item) => {
                       const infoDetail = describePendingItem(item);
                       const isExpanded = Boolean(expandedUids[item.uid]);
@@ -1444,9 +1780,7 @@ function SahayogPage() {
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1 space-y-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span
-                                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${infoDetail.actionTone}`}
-                                >
+                                <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${infoDetail.actionTone}`}>
                                   {infoDetail.actionTag}
                                 </span>
                                 <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-medium text-fg ring-1 ring-line/70">
@@ -1454,26 +1788,14 @@ function SahayogPage() {
                                 </span>
                               </div>
                               <p className="font-semibold leading-snug text-fg">{item.summary}</p>
-                              <p className="text-[10px] text-muted">
-                                भेजा गया:{" "}
-                                {new Date(item.createdAt).toLocaleString("hi-IN", {
-                                  day: "numeric",
-                                  month: "short",
-                                  year: "numeric",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
-                              </p>
                             </div>
-
                             <div className="flex shrink-0 items-center gap-1">
                               {savedApprovePin ? (
                                 <button
                                   type="button"
                                   disabled={busy}
                                   onClick={() => void handleApproveSingle(item)}
-                                  title="लाइव प्रकाशित करें"
-                                  className="inline-flex items-center gap-1 rounded-full bg-good/15 px-2.5 py-1 text-[10px] font-semibold text-good hover:bg-good/25"
+                                  className="inline-flex items-center gap-1 rounded-full bg-good/15 px-2.5 py-1 text-[10px] font-semibold text-good"
                                 >
                                   <Check className="size-3" />
                                   <span>अप्रूव</span>
@@ -1487,20 +1809,14 @@ function SahayogPage() {
                                     [item.uid]: !prev[item.uid],
                                   }))
                                 }
-                                title={isExpanded ? "विवरण संक्षिप्त करें" : "पूरा विवरण देखें"}
-                                className="grid size-7 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-fg"
+                                className="grid size-7 place-items-center rounded-full text-muted hover:bg-surface-2"
                               >
-                                {isExpanded ? (
-                                  <ChevronUp className="size-3.5" />
-                                ) : (
-                                  <ChevronDown className="size-3.5" />
-                                )}
+                                {isExpanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
                               </button>
                               <button
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void removePending(item.uid)}
-                                title="कतार से हटाएँ"
                                 className="grid size-7 place-items-center rounded-full text-muted hover:bg-bad/12 hover:text-bad"
                               >
                                 <Trash2 className="size-3.5" />
@@ -1524,45 +1840,20 @@ function SahayogPage() {
                                             : "border-l-4 border-l-gold ring-gold/35"
                                       }`}
                                     >
-                                      <div className="flex items-center justify-between gap-2">
-                                        <span className="font-semibold text-gold">{d.field}</span>
-                                        <span
-                                          className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
-                                            d.mode === "added"
-                                              ? "bg-good/18 text-good"
-                                              : d.mode === "removed"
-                                                ? "bg-bad/18 text-bad"
-                                                : "bg-gold/18 text-gold"
-                                          }`}
-                                        >
-                                          {d.mode === "replaced"
-                                            ? "शब्द सुधार / बदलाव"
-                                            : d.mode === "added"
-                                              ? "+ नया जोड़ा गया"
-                                              : "− हटाया गया"}
-                                        </span>
-                                      </div>
+                                      <span className="font-semibold text-gold">{d.field}</span>
                                       {d.before ? (
                                         <div className="rounded-md bg-surface-2/60 px-2.5 py-1.5 ring-1 ring-bad/25">
-                                          <span className="mb-0.5 block text-[9px] font-bold text-bad">
-                                            ❌ पहले (सिर्फ़ बदला/हटाया शब्द चिह्नित):
-                                          </span>
+                                          <span className="mb-0.5 block text-[9px] font-bold text-bad">❌ पहले:</span>
                                           <pre className="max-h-32 overflow-y-auto whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-fg/85">
-                                            {d.after
-                                              ? renderWordDiffSegments(d.before, d.after, "before")
-                                              : d.before}
+                                            {d.after ? renderWordDiffSegments(d.before, d.after, "before") : d.before}
                                           </pre>
                                         </div>
                                       ) : null}
                                       {d.after ? (
                                         <div className="rounded-md bg-surface-2/60 px-2.5 py-1.5 ring-1 ring-good/35">
-                                          <span className="mb-0.5 block text-[9px] font-bold text-good">
-                                            ✅ अब ({d.before ? "सिर्फ़ सुधारा व नया शब्द हाइलाइट" : "+ नई प्रविष्टि"}):
-                                          </span>
+                                          <span className="mb-0.5 block text-[9px] font-bold text-good">✅ अब:</span>
                                           <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-fg">
-                                            {d.before
-                                              ? renderWordDiffSegments(d.before, d.after, "after")
-                                              : d.after}
+                                            {d.before ? renderWordDiffSegments(d.before, d.after, "after") : d.after}
                                           </pre>
                                         </div>
                                       ) : null}
@@ -1580,35 +1871,33 @@ function SahayogPage() {
                   </ul>
                 ) : (
                   <p className="text-[11px] text-muted">
-                    {pendingLoading
-                      ? "केंद्रीकृत सर्वर से कतार जांच रहे हैं…"
-                      : "अभी केंद्रीकृत कतार में कोई प्रतीक्षारत बदलाव नहीं है।"}
+                    {pendingLoading ? "कतार जांच रहे हैं…" : "अभी कोई प्रतीक्षारत बदलाव नहीं है।"}
                   </p>
                 )}
 
-                {(!savedApprovePin || pending.length > 0) ? (
+                {!savedApprovePin || pending.length > 0 ? (
                   <form onSubmit={(e) => void handleApproveAll(e)} className="flex flex-wrap gap-2">
                     {!savedApprovePin ? (
                       <input
                         type="password"
                         value={approveInput}
                         onChange={(e) => setApproveInput(e.target.value)}
-                        placeholder="अप्रूवल पासवर्ड दर्ज करें"
+                        placeholder="अप्रूवल पिन दर्ज करें"
                         required
-                        className="min-w-44 flex-1 rounded-xl bg-surface px-3 py-1.5 text-xs text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
+                        className="min-w-44 flex-1 rounded-xl bg-surface px-3 py-1.5 text-xs text-fg ring-1 ring-line outline-none"
                       />
                     ) : null}
                     <button
                       type="submit"
                       disabled={busy}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-fg shadow-xs disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-1.5 text-xs font-semibold text-accent-fg disabled:opacity-60"
                     >
                       <CheckCircle2 className="size-3.5" />
                       <span>
                         {busy
                           ? "प्रक्रिया जारी…"
                           : pending.length > 0
-                            ? `सभी अप्रूव व लाइव करें (${pending.length})`
+                            ? `सभी अप्रूव करें (${pending.length})`
                             : "लाइव अप्रूवल चालू करें"}
                       </span>
                     </button>
@@ -1624,444 +1913,37 @@ function SahayogPage() {
                       type="password"
                       value={curApproveInput}
                       onChange={(e) => setCurApproveInput(e.target.value)}
-                      placeholder="वर्तमान अप्रूवल पासवर्ड"
+                      placeholder="वर्तमान पिन"
                       required
-                      className="rounded-lg bg-surface px-2.5 py-1.5 text-xs text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
+                      className="rounded-lg bg-surface px-2.5 py-1.5 text-xs text-fg ring-1 ring-line outline-none"
                     />
                     <input
                       type="password"
                       value={nextApproveInput}
                       onChange={(e) => setNextApproveInput(e.target.value)}
-                      placeholder="नया पासवर्ड (4+ अक्षर)"
+                      placeholder="नया पिन (4+ अक्षर)"
                       required
-                      className="rounded-lg bg-surface px-2.5 py-1.5 text-xs text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
+                      className="rounded-lg bg-surface px-2.5 py-1.5 text-xs text-fg ring-1 ring-line outline-none"
                     />
                     <button
                       type="submit"
                       disabled={busy}
-                      className="rounded-lg bg-gold/20 px-3 py-1.5 text-xs font-semibold text-gold hover:bg-gold/30"
+                      className="rounded-lg bg-gold/20 px-3 py-1.5 text-xs font-semibold text-gold"
                     >
-                      नया पासवर्ड सहेजें
+                      पिन बदलें
                     </button>
                   </form>
                 ) : null}
 
-                {approveMsg ? <p className="text-xs text-good">{approveMsg}</p> : null}
-                {approveError ? <p className="text-xs text-bad">{approveError}</p> : null}
+                {approveMsg ? <p className="text-xs font-medium text-good">{approveMsg}</p> : null}
+                {approveError ? <p className="text-xs font-medium text-bad">{approveError}</p> : null}
               </div>
             </div>
           ) : null}
-
-          {/* Sahayog Edit Form */}
-          {adminPin && editPanel === "sahayog" ? (
-            <form
-              onSubmit={(e) => void handleSaveInfo(e, "सहयोग व सेवा विवरण अपडेट")}
-              className="card-elevated mt-3 space-y-3 p-4 sm:p-5"
-            >
-              <h3 className="font-serif text-lg text-fg">सहयोग पेज एडिट करें</h3>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs text-muted">मुख्य शीर्षक</label>
-                  <input
-                    value={info.sahayogHeading}
-                    onChange={(e) => setInfo({ ...info, sahayogHeading: e.target.value })}
-                    required
-                    className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs text-muted">UPI नाम / खाता नाम</label>
-                  <input
-                    value={info.upiName}
-                    onChange={(e) => setInfo({ ...info, upiName: e.target.value })}
-                    className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs text-muted">
-                    UPI ID (जैसे: नाम@okicici — सीधे पे बटन हेतु)
-                  </label>
-                  <input
-                    value={info.upiId}
-                    onChange={(e) => setInfo({ ...info, upiId: e.target.value })}
-                    placeholder="example@upi"
-                    className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs text-muted">संपर्क ईमेल</label>
-                  <input
-                    value={info.developerEmail}
-                    onChange={(e) => setInfo({ ...info, developerEmail: e.target.value })}
-                    placeholder="name@example.com"
-                    className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs text-muted">बैनर संदेश</label>
-                <textarea
-                  rows={2}
-                  value={info.sahayogMessage}
-                  onChange={(e) => setInfo({ ...info, sahayogMessage: e.target.value })}
-                  required
-                  className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs text-muted">आर्थिक सहयोग टिप्पणी</label>
-                <textarea
-                  rows={2}
-                  value={info.supportNote}
-                  onChange={(e) => setInfo({ ...info, supportNote: e.target.value })}
-                  className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                />
-              </div>
-
-              {/* Editable Support Tier Amounts */}
-              <div className="space-y-2 rounded-2xl border border-gold/25 bg-surface-2/45 p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-fg">
-                    सहयोग राशि विकल्प (कार्ड व राशि संपादित करें)
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setInfo({
-                        ...info,
-                        supportTiers: [
-                          ...supportTiers.map(({ id, amount, title, subtitle, popular }) => ({
-                            id,
-                            amount,
-                            title,
-                            subtitle,
-                            popular,
-                          })),
-                          {
-                            id: `tier-${Date.now()}`,
-                            amount: 251,
-                            title: "विशेष सेवा सहयोग",
-                            subtitle: "गुरु वाणी सेवा कार्य में सहयोग।",
-                            popular: false,
-                          },
-                        ],
-                      })
-                    }
-                    className="rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent hover:bg-accent/25"
-                  >
-                    + विकल्प जोड़ें
-                  </button>
-                </div>
-
-                <div className="space-y-2.5">
-                  {supportTiers.map((tier, idx) => (
-                    <div
-                      key={tier.id}
-                      className="space-y-2 rounded-xl bg-surface p-2.5 ring-1 ring-line/80"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-gold">
-                          विकल्प #{idx + 1}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const next = supportTiers.map((t, j) => ({
-                                id: t.id,
-                                amount: t.amount,
-                                title: t.title,
-                                subtitle: t.subtitle,
-                                popular: j === idx ? !t.popular : false,
-                              }));
-                              setInfo({ ...info, supportTiers: next });
-                            }}
-                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ring-1 ${
-                              tier.popular
-                                ? "bg-accent text-accent-fg ring-accent"
-                                : "bg-surface-2 text-muted ring-line hover:text-fg"
-                            }`}
-                          >
-                            {tier.popular ? "★ सर्वाधिक प्रचलित" : "प्रचलित चिह्न लगाएँ"}
-                          </button>
-                          {supportTiers.length > 1 ? (
-                            <button
-                              type="button"
-                              aria-label="विकल्प हटाएँ"
-                              onClick={() => {
-                                const next = supportTiers
-                                  .filter((_, j) => j !== idx)
-                                  .map((t) => ({
-                                    id: t.id,
-                                    amount: t.amount,
-                                    title: t.title,
-                                    subtitle: t.subtitle,
-                                    popular: t.popular,
-                                  }));
-                                setInfo({ ...info, supportTiers: next });
-                              }}
-                              className="rounded-full bg-bad/12 p-1 text-bad hover:bg-bad/20"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </button>
-                          ) : null}
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                        <div>
-                          <label className="mb-0.5 block text-[10px] text-muted">राशि (₹)</label>
-                          <input
-                            type="number"
-                            min={1}
-                            required
-                            value={tier.amount}
-                            onChange={(e) => {
-                              const rawNum = Number(e.target.value);
-                              const amt = Number.isFinite(rawNum) && rawNum > 0 ? Math.round(rawNum) : 1;
-                              const next = supportTiers.map((t, j) => ({
-                                id: t.id,
-                                amount: j === idx ? amt : t.amount,
-                                title: t.title,
-                                subtitle: t.subtitle,
-                                popular: t.popular,
-                              }));
-                              setInfo({ ...info, supportTiers: next });
-                            }}
-                            className="w-full rounded-lg bg-surface-2 px-2.5 py-1.5 text-sm font-bold text-fg ring-1 ring-line outline-none"
-                          />
-                        </div>
-                        <div className="sm:col-span-2">
-                          <label className="mb-0.5 block text-[10px] text-muted">शीर्षक</label>
-                          <input
-                            value={tier.title}
-                            required
-                            onChange={(e) => {
-                              const next = supportTiers.map((t, j) => ({
-                                id: t.id,
-                                amount: t.amount,
-                                title: j === idx ? e.target.value : t.title,
-                                subtitle: t.subtitle,
-                                popular: t.popular,
-                              }));
-                              setInfo({ ...info, supportTiers: next });
-                            }}
-                            className="w-full rounded-lg bg-surface-2 px-2.5 py-1.5 text-sm text-fg ring-1 ring-line outline-none"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="mb-0.5 block text-[10px] text-muted">संक्षिप्त विवरण</label>
-                        <input
-                          value={tier.subtitle}
-                          onChange={(e) => {
-                            const next = supportTiers.map((t, j) => ({
-                              id: t.id,
-                              amount: t.amount,
-                              title: t.title,
-                              subtitle: j === idx ? e.target.value : t.subtitle,
-                              popular: t.popular,
-                            }));
-                            setInfo({ ...info, supportTiers: next });
-                          }}
-                          className="w-full rounded-lg bg-surface-2 px-2.5 py-1.5 text-xs text-fg ring-1 ring-line outline-none"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs text-muted">सत्संग / पाठ-सुधार टिप्पणी</label>
-                <textarea
-                  rows={2}
-                  value={info.communityNote}
-                  onChange={(e) => setInfo({ ...info, communityNote: e.target.value })}
-                  className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                {hasSaved ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void handleResetInfo()}
-                    className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-medium text-muted hover:text-fg"
-                  >
-                    <RotateCcw className="size-3.5" />
-                    <span>मूल पर लौटें</span>
-                  </button>
-                ) : (
-                  <span className="text-xs text-muted">सभी उपयोगकर्ताओं को अपडेट दिखेगा।</span>
-                )}
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="rounded-full bg-accent px-5 py-2 text-xs font-medium text-accent-fg shadow-sm"
-                >
-                  {busy ? "सहेज रहे हैं…" : "सहेजें"}
-                </button>
-              </div>
-            </form>
-          ) : null}
-
-          {/* Developer Profile Form */}
-          {adminPin && editPanel === "profile" ? (
-            <form
-              onSubmit={(e) => void handleSaveInfo(e, "डेवलपर परिचय व ऐप विवरण अपडेट")}
-              className="card-elevated mt-3 space-y-3 p-4 sm:p-5"
-            >
-              <h3 className="font-serif text-lg text-fg">डेवलपर परिचय एडिट करें</h3>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs text-muted">डेवलपर का नाम</label>
-                  <input
-                    value={info.developerName}
-                    onChange={(e) => setInfo({ ...info, developerName: e.target.value })}
-                    required
-                    className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs text-muted">भूमिका / परिचय</label>
-                  <input
-                    value={info.developerRole}
-                    onChange={(e) => setInfo({ ...info, developerRole: e.target.value })}
-                    required
-                    className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs text-muted">स्थान</label>
-                  <input
-                    value={info.developerPlace}
-                    onChange={(e) => setInfo({ ...info, developerPlace: e.target.value })}
-                    className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs text-muted">संस्करण (Version)</label>
-                  <input
-                    value={info.appVersion}
-                    onChange={(e) => setInfo({ ...info, appVersion: e.target.value })}
-                    className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs text-muted">डेवलपर संदेश / उद्देश्य</label>
-                <textarea
-                  rows={3}
-                  value={info.developerBio}
-                  onChange={(e) => setInfo({ ...info, developerBio: e.target.value })}
-                  required
-                  className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                {hasSaved ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void handleResetInfo()}
-                    className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-medium text-muted hover:text-fg"
-                  >
-                    <RotateCcw className="size-3.5" />
-                    <span>मूल विवरण पर लौटें</span>
-                  </button>
-                ) : (
-                  <span className="text-xs text-muted">ऐप परिचय व उद्देश्य बदलें।</span>
-                )}
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="rounded-full bg-accent px-5 py-2 text-xs font-medium text-accent-fg shadow-sm"
-                >
-                  {busy ? "सहेज रहे हैं…" : "सहेजें"}
-                </button>
-              </div>
-            </form>
-          ) : null}
-
-          {/* App Branding / Splash & Disclaimer Form */}
-          {adminPin && editPanel === "branding" ? (
-            <form
-              onSubmit={(e) => void handleSaveBranding(e)}
-              className="card-elevated mt-3 space-y-3 p-4 sm:p-5"
-            >
-              <h3 className="font-serif text-lg text-fg">
-                स्प्लैश स्क्रीन व अस्वीकरण (Branding) एडिट करें
-              </h3>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs text-muted">लोडिंग / स्प्लैश शीर्षक</label>
-                  <input
-                    value={brandingDraft.splashTitle}
-                    onChange={(e) =>
-                      setBrandingDraft({ ...brandingDraft, splashTitle: e.target.value })
-                    }
-                    required
-                    className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs text-muted">स्प्लैश मंत्र</label>
-                  <input
-                    value={brandingDraft.splashMantra}
-                    onChange={(e) =>
-                      setBrandingDraft({ ...brandingDraft, splashMantra: e.target.value })
-                    }
-                    className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs text-muted">अस्वीकरण शीर्षक</label>
-                <input
-                  value={brandingDraft.disclaimerTitle}
-                  onChange={(e) =>
-                    setBrandingDraft({ ...brandingDraft, disclaimerTitle: e.target.value })
-                  }
-                  required
-                  className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs text-muted">अस्वीकरण विवरण</label>
-                <textarea
-                  rows={3}
-                  value={brandingDraft.disclaimerBody}
-                  onChange={(e) =>
-                    setBrandingDraft({ ...brandingDraft, disclaimerBody: e.target.value })
-                  }
-                  required
-                  className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg shadow-[0_0_0_1px_var(--color-line)] outline-none"
-                />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void handleResetBranding()}
-                  className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-medium text-muted hover:text-fg"
-                >
-                  <RotateCcw className="size-3.5" />
-                  <span>मूल विवरण बहाल</span>
-                </button>
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="rounded-full bg-accent px-5 py-2 text-xs font-medium text-accent-fg shadow-sm"
-                >
-                  {busy ? "सहेज रहे हैं…" : "सहेजें"}
-                </button>
-              </div>
-            </form>
-          ) : null}
         </section>
 
-        {/* Single Clean Red-Heart Blessing Footer */}
-        <footer className="pt-3 text-center">
+        {/* Single Centered Red-Heart Footer */}
+        <footer className="pt-2 text-center">
           <Heart
             className="mx-auto size-5 fill-rose-500 text-rose-500 drop-shadow-[0_2px_8px_rgba(244,63,94,0.35)]"
             aria-hidden="true"
@@ -2073,9 +1955,7 @@ function SahayogPage() {
           </p>
           <div className="mt-4 flex items-center gap-3">
             <span className="h-px flex-1 bg-line/70" />
-            <span className="text-xs text-gold/80" aria-hidden="true">
-              ✦
-            </span>
+            <span className="text-xs text-gold/80" aria-hidden="true">✦</span>
             <span className="h-px flex-1 bg-line/70" />
           </div>
         </footer>

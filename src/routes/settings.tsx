@@ -135,7 +135,18 @@ function SettingsPage() {
       <PageHeader
         backTo="/"
         title="सेटिंग्स"
-        subtitle="रंग-रूप, पंचांग शहर, डेवलपर परिचय व ऐप अपडेट"
+        subtitle="रंग-रूप, पठन, ऐप अपडेट व परिचय"
+        right={
+          <button
+            type="button"
+            onClick={() => void handleShareApp()}
+            aria-label="ऐप साझा करें"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-semibold text-accent-fg shadow-xs transition-transform active:scale-95"
+          >
+            {shareMsg ? <Check className="size-3.5" /> : <Share2 className="size-3.5" />}
+            <span>{shareMsg ? "शेयर हुआ" : "शेयर करें"}</span>
+          </button>
+        }
       />
 
       <div className="space-y-4 px-3 pt-3 pb-8 sm:px-4 md:px-0">
@@ -299,10 +310,10 @@ function SettingsPage() {
               </div>
             ) : null}
 
-            <div className="grid grid-cols-1 gap-2 border-t border-line/60 pt-3 sm:grid-cols-[1fr_auto]">
+            <div className="border-t border-line/60 pt-3">
               <Link
                 to="/sahayog"
-                className="card-interactive relative flex items-center justify-between gap-2.5 overflow-hidden rounded-xl px-4 py-2.5 text-white shadow-[0_10px_22px_-12px_rgba(196,81,26,0.5)]"
+                className="card-interactive relative flex items-center justify-between gap-2.5 overflow-hidden rounded-xl px-4 py-3 text-white shadow-[0_10px_22px_-12px_rgba(196,81,26,0.5)]"
                 style={{
                   backgroundImage:
                     "radial-gradient(circle at 92% 14%, rgba(244, 185, 97, 0.36), transparent 48%), linear-gradient(135deg, #cf561d 0%, #832712 100%)",
@@ -321,15 +332,6 @@ function SettingsPage() {
                 </div>
                 <ChevronRight className="size-4 shrink-0 text-white/90" />
               </Link>
-
-              <button
-                type="button"
-                onClick={() => void handleShareApp()}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-4 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-all hover:bg-line active:scale-95"
-              >
-                {shareMsg ? <Check className="size-4 text-good" /> : <Share2 className="size-4 text-accent" />}
-                <span>{shareMsg ? "शेयर हुआ ✓" : "ऐप शेयर करें"}</span>
-              </button>
             </div>
           </div>
         </section>
@@ -448,65 +450,55 @@ function SettingsPage() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {/* Android APK Card */}
-            <div className="card-elevated flex flex-col justify-between gap-3 border border-accent/25 bg-gradient-to-br from-accent/10 via-surface to-surface p-4">
-              <div className="space-y-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/18 text-accent ring-1 ring-accent/25">
-                      <Smartphone className="size-5" />
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="truncate font-serif text-base font-semibold text-fg">
-                        Android ऐप (APK)
-                      </h3>
-                      <p className="text-[11px] text-muted">
-                        सीधे इन-ऐप डाउनलोड व इंस्टॉल
-                      </p>
-                    </div>
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      hasUpdate
-                        ? "bg-gold/18 text-gold ring-1 ring-gold/30"
-                        : "bg-good/14 text-good ring-1 ring-good/25"
-                    }`}
-                  >
-                    {hasUpdate ? "अपडेट उपलब्ध" : "नवीनतम"}
+            <div className="card-elevated relative flex flex-col justify-between gap-3.5 overflow-hidden border border-accent/25 bg-gradient-to-br from-accent/12 via-surface to-surface p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#e57235] to-[#b54218] text-white shadow-sm">
+                    <Smartphone className="size-5" />
                   </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-surface-2/65 p-2 text-center text-[11px] ring-1 ring-line/55">
-                  <div>
-                    <p className="text-[10px] text-muted">
-                      {installedApp.isNative ? "इंस्टॉल्ड" : "वर्ज़न"}
-                    </p>
-                    <p className="font-bold tabular-nums text-fg">v{installedApp.versionName}</p>
-                  </div>
-                  <div className="border-l border-line/70">
-                    <p className="text-[10px] text-muted">नवीनतम</p>
-                    <p className="font-bold tabular-nums text-accent">
-                      {apkRelease.tag}
+                  <div className="min-w-0">
+                    <h3 className="truncate font-serif text-base font-semibold text-fg">
+                      Android ऐप (APK)
+                    </h3>
+                    <p className="text-[11px] tabular-nums text-muted">
+                      {installedApp.isNative ? `इंस्टॉल्ड v${installedApp.versionName}` : `वेब v${installedApp.versionName}`}
                       {apkRelease.sizeMb ? ` · ${apkRelease.sizeMb}` : ""}
                     </p>
                   </div>
                 </div>
-
-                {apkProgress !== null ? (
-                  <div className="space-y-1">
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-accent to-gold transition-all duration-200"
-                        style={{ width: `${apkProgress}%` }}
-                      />
-                    </div>
-                    <p className="text-right text-[10px] font-semibold tabular-nums text-accent">
-                      {apkProgress}%
-                    </p>
-                  </div>
-                ) : null}
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                    hasUpdate
+                      ? "bg-gold/18 text-gold ring-1 ring-gold/30"
+                      : "bg-good/14 text-good ring-1 ring-good/25"
+                  }`}
+                >
+                  <span
+                    className={`size-1.5 rounded-full ${hasUpdate ? "bg-gold" : "bg-good"}`}
+                  />
+                  <span>{hasUpdate ? apkRelease.tag : "अप-टू-डेट"}</span>
+                </span>
               </div>
+
+              {apkProgress !== null ? (
+                <div className="space-y-1">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#d4521c] to-gold transition-all duration-200"
+                      style={{ width: `${apkProgress}%` }}
+                    />
+                  </div>
+                  <p className="text-right text-[10px] font-semibold tabular-nums text-accent">
+                    {apkProgress}% डाउनलोड पूर्ण
+                  </p>
+                </div>
+              ) : (
+                <p className="rounded-xl bg-surface-2/60 px-3 py-2 text-[11px] leading-relaxed text-muted ring-1 ring-line/55">
+                  बिना GitHub खोले सीधे ऐप के अंदर नया संस्करण डाउनलोड व इंस्टॉल करें।
+                </p>
+              )}
 
               <div className="space-y-1.5">
                 {hasUpdate || !installedApp.isNative ? (
@@ -516,21 +508,21 @@ function SettingsPage() {
                     onClick={() => void startApkDownload()}
                     className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-accent-fg shadow-xs transition-all active:scale-[0.98] disabled:opacity-60"
                   >
-                    <Download className="size-3.5" />
+                    <Download className="size-4" />
                     <span>
                       {apkDownloading
                         ? apkProgress !== null
                           ? `डाउनलोड… ${apkProgress}%`
                           : "डाउनलोड हो रहा है…"
                         : hasUpdate
-                          ? `ऐप अपडेट करें (${apkRelease.tag})`
+                          ? `नया अपडेट डाउनलोड करें (${apkRelease.tag})`
                           : `APK डाउनलोड करें (${apkRelease.tag})`}
                     </span>
                   </button>
                 ) : (
                   <div className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-good/12 px-3 py-2 text-xs font-semibold text-good ring-1 ring-good/25">
-                    <Check className="size-3.5" />
-                    <span>आप नवीनतम संस्करण पर हैं</span>
+                    <Check className="size-4" />
+                    <span>नवीनतम संस्करण ({apkRelease.tag}) इंस्टॉल है</span>
                   </div>
                 )}
                 {apkStatus ? <p className="text-[11px] font-medium text-good">{apkStatus}</p> : null}
@@ -539,36 +531,37 @@ function SettingsPage() {
             </div>
 
             {/* iOS Safari App Card */}
-            <div className="card-elevated flex flex-col justify-between gap-3 border border-gold/25 bg-gradient-to-br from-gold/10 via-surface to-surface p-4">
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2.5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold/18 text-gold ring-1 ring-gold/25">
-                    <Compass className="size-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="truncate font-serif text-base font-semibold text-fg">
-                      iPhone / iPad (iOS)
-                    </h3>
-                    <p className="text-[11px] text-muted">Safari से होम स्क्रीन पर जोड़ें</p>
-                  </div>
+            <div className="card-elevated flex flex-col justify-between gap-3.5 border border-gold/25 bg-gradient-to-br from-gold/12 via-surface to-surface p-4">
+              <div className="flex items-center gap-3">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#f4b961] to-[#c47d17] text-[#1c1208] shadow-sm">
+                  <Compass className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="truncate font-serif text-base font-semibold text-fg">
+                    iPhone / iPad (iOS)
+                  </h3>
+                  <p className="text-[11px] text-muted">Safari से बिना APK ऐप इंस्टॉल करें</p>
                 </div>
+              </div>
 
-                <div className="space-y-1.5 rounded-xl bg-surface-2/65 p-2.5 text-[11px] leading-snug text-fg/90 ring-1 ring-line/55">
-                  <p>
-                    <strong className="text-accent">1.</strong> Safari में{" "}
-                    <span className="font-mono text-[10px] text-gold">
-                      bishnoi-shabadwani.vercel.app
-                    </span>{" "}
-                    खोलें।
-                  </p>
-                  <p>
-                    <strong className="text-accent">2.</strong> नीचे <strong>Share</strong> बटन दबाएँ।
-                  </p>
-                  <p>
-                    <strong className="text-accent">3.</strong>{" "}
-                    <strong>&quot;Add to Home Screen&quot;</strong> चुनें।
-                  </p>
-                </div>
+              <div className="grid grid-cols-3 gap-1.5 text-center">
+                {[
+                  { n: "1", label: "Safari खोलें" },
+                  { n: "2", label: "Share दबाएँ" },
+                  { n: "3", label: "Add to Home" },
+                ].map((step) => (
+                  <div
+                    key={step.n}
+                    className="rounded-xl bg-surface-2/65 px-2 py-2 ring-1 ring-line/55"
+                  >
+                    <span className="mx-auto grid size-5 place-items-center rounded-full bg-gold/20 text-[10px] font-bold text-gold">
+                      {step.n}
+                    </span>
+                    <p className="mt-1 text-[10px] font-medium leading-tight text-fg">
+                      {step.label}
+                    </p>
+                  </div>
+                ))}
               </div>
 
               <button
@@ -585,11 +578,11 @@ function SettingsPage() {
                 className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-4 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-all hover:bg-line active:scale-[0.98]"
               >
                 {iosCopied ? (
-                  <Check className="size-3.5 text-good" />
+                  <Check className="size-4 text-good" />
                 ) : (
-                  <Copy className="size-3.5 text-accent" />
+                  <Copy className="size-4 text-accent" />
                 )}
-                <span>{iosCopied ? "लिंक कॉपी हुआ ✓" : "Safari लिंक कॉपी करें"}</span>
+                <span>{iosCopied ? "Safari लिंक कॉपी हुआ ✓" : "Safari लिंक कॉपी करें"}</span>
               </button>
             </div>
           </div>
