@@ -3,8 +3,11 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  BookOpenText,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   EyeOff,
   Music,
   Pencil,
@@ -23,6 +26,7 @@ import {
   VerseBlock,
 } from "@/components/reader";
 import { useSmoothSwipe } from "@/components/swipe-deck";
+import { mantraVyakhya } from "@/data/mantra-vyakhya";
 import { useDeveloperPin } from "@/lib/admin";
 import { commitOrStageChange } from "@/lib/pending-changes";
 import {
@@ -733,6 +737,7 @@ export function CollectionReaderView({
   const [editNote, setEditNote] = useState("");
   const [editText, setEditText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [vyakhyaOpen, setVyakhyaOpen] = useState(true);
 
   useEffect(() => {
     setEditing(false);
@@ -804,6 +809,7 @@ export function CollectionReaderView({
   }
 
   const builtinOverride = piece.source === "builtin" ? overrides[piece.id] : undefined;
+  const detailVyakhya = kind === "mantra" ? mantraVyakhya[piece.id] : undefined;
   const badgeText =
     meta.badgeMode === "category"
       ? piece.category
@@ -1060,7 +1066,92 @@ export function CollectionReaderView({
           />
         </article>
 
-        {piece.note ? (
+        {detailVyakhya ? (
+          <div className="px-3 pb-4 sm:px-4">
+            <section className="overflow-hidden rounded-2xl border border-line bg-surface">
+              <button
+                type="button"
+                onClick={() => setVyakhyaOpen((v) => !v)}
+                className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition-colors hover:bg-surface-2/50"
+              >
+                <div className="flex items-center gap-2">
+                  <BookOpenText className="size-4 text-accent" />
+                  <span className="font-serif text-base font-semibold text-fg">
+                    विस्तृत व्याख्या एवं शब्दार्थ
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted">
+                  <span>{vyakhyaOpen ? "संक्षिप्त" : "पढ़ें"}</span>
+                  {vyakhyaOpen ? (
+                    <ChevronUp className="size-4" />
+                  ) : (
+                    <ChevronDown className="size-4" />
+                  )}
+                </span>
+              </button>
+
+              {vyakhyaOpen ? (
+                <div className="space-y-4 border-t border-line px-4 py-4">
+                  <div className="space-y-1">
+                    <p className="text-[11px] font-semibold tracking-wide text-accent">
+                      मुख्य भाव (सार)
+                    </p>
+                    <p className="text-sm leading-relaxed text-fg">{detailVyakhya.saar}</p>
+                  </div>
+
+                  <div className="space-y-2 border-t border-line/70 pt-3.5">
+                    <p className="text-[11px] font-semibold tracking-wide text-gold">
+                      विस्तृत व्याख्या
+                    </p>
+                    <div className="space-y-2.5 text-sm leading-[1.85] text-fg/92">
+                      {detailVyakhya.vyakhya.map((para, pIdx) => (
+                        <p key={pIdx}>{para}</p>
+                      ))}
+                    </div>
+                  </div>
+
+                  {detailVyakhya.shabdarth.length > 0 ? (
+                    <div className="space-y-2 border-t border-line/70 pt-3.5">
+                      <p className="text-[11px] font-semibold tracking-wide text-gold">
+                        प्रमुख शब्दार्थ
+                      </p>
+                      <dl className="divide-y divide-line/60 rounded-xl bg-surface-2/65 px-3 py-1">
+                        {detailVyakhya.shabdarth.map((entry, sIdx) => (
+                          <div
+                            key={sIdx}
+                            className="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-baseline sm:gap-3"
+                          >
+                            <dt className="shrink-0 font-serif text-sm font-semibold text-accent sm:min-w-36">
+                              {entry.term}
+                            </dt>
+                            <dd className="text-xs leading-relaxed text-fg/90 sm:text-sm">
+                              {entry.meaning}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  ) : null}
+
+                  {detailVyakhya.vidhi ? (
+                    <div className="space-y-1 border-t border-line/70 pt-3.5">
+                      <p className="text-[11px] font-semibold tracking-wide text-good">
+                        कब और कैसे पाठ करें
+                      </p>
+                      <p className="text-xs leading-relaxed text-muted sm:text-sm">
+                        {detailVyakhya.vidhi}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <p className="border-t border-line/60 px-4 py-2.5 text-xs leading-relaxed text-muted">
+                  {detailVyakhya.saar}
+                </p>
+              )}
+            </section>
+          </div>
+        ) : piece.note ? (
           <div className="px-3 pb-3 sm:px-4">
             <div className="rounded-2xl border border-gold/25 bg-surface/85 px-4 py-3 shadow-xs">
               <p className="text-[11px] font-semibold tracking-wide text-accent">

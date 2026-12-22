@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import {
   Check,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Code2,
   Coffee,
   Copy,
@@ -15,7 +17,6 @@ import {
   MapPin,
   Share2,
   ShieldCheck,
-  Sparkles,
   Users,
   Wallet,
   X,
@@ -61,8 +62,6 @@ import {
 import { invalidateShabadOverridesCache } from "@/lib/shabad-cache";
 import { shareAppContent } from "@/lib/share-app";
 
-const CUSTOM_QUICK_AMOUNTS = [51, 251, 501, 1001, 2100] as const;
-
 export const Route = createFileRoute("/sahayog")({
   head: () => ({ meta: [{ title: "सहयोग, सेवा व डेवलपर · बिश्नोई शब्दवाणी" }] }),
   component: SahayogPage,
@@ -94,18 +93,17 @@ function SahayogPage() {
   const [hasSaved, setHasSaved] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [shareMsg, setShareMsg] = useState("");
-  const [showMailComposer, setShowMailComposer] = useState(false);
   const [brandingDraft, setBrandingDraft] = useState<AppBrandingConfig>(branding);
 
-  // Sahayog & Custom Contribution state
-  const [customMode, setCustomMode] = useState(false);
-  const [customAmountInput, setCustomAmountInput] = useState("251");
-  const [selectedTierAmt, setSelectedTierAmt] = useState<number>(501);
+  // Clean inline drawers (serene initial view)
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customInput, setCustomInput] = useState("");
   const [sevaNote, setSevaNote] = useState("");
-  const [upiPickerOpen, setUpiPickerOpen] = useState(false);
+  const [pickedAmt, setPickedAmt] = useState<number | null>(null);
   const [upiNotice, setUpiNotice] = useState("");
+  const [activeInfoDrawer, setActiveInfoDrawer] = useState<"none" | "mail" | "dev">("none");
+  const [adminDrawerOpen, setAdminDrawerOpen] = useState(false);
 
-  // Admin / Approval state
   const [saveMsg, setSaveMsg] = useState("");
   const [saveError, setSaveError] = useState("");
   const [approveMsg, setApproveMsg] = useState("");
@@ -146,25 +144,22 @@ function SahayogPage() {
     setBrandingDraft(branding);
   }, [branding]);
 
+  useEffect(() => {
+    if (adminPin || savedApprovePin) {
+      setAdminDrawerOpen(true);
+    }
+  }, [adminPin, savedApprovePin]);
+
   const tiersSource =
     info.supportTiers && info.supportTiers.length > 0
       ? info.supportTiers
       : DEFAULT_SUPPORT_TIERS;
-
   const tierIcons = [Coffee, Leaf, Flower2] as const;
   const supportTiers = tiersSource.map((tier, idx) => ({
     ...tier,
     amountLabel: formatInrAmount(tier.amount),
     icon: tierIcons[idx % tierIcons.length] ?? Leaf,
-    iconTone: idx === 2 ? "text-gold" : "text-accent",
   }));
-
-  const parsedCustomAmt = Math.floor(Number(customAmountInput.replace(/[^\d]/g, "")));
-  const activeAmount = customMode
-    ? Number.isFinite(parsedCustomAmt) && parsedCustomAmt > 0
-      ? parsedCustomAmt
-      : 0
-    : selectedTierAmt;
 
   const refreshLiveCaches = () => {
     invalidateShabadOverridesCache();
@@ -184,51 +179,45 @@ function SahayogPage() {
       .catch(() => undefined);
   };
 
-  const handleProceedToUpi = (overrideAmount?: number) => {
+  const handleSelectAmount = (amount: number) => {
     const cleanUpi = info.upiId.trim();
-    const targetAmt = overrideAmount ?? activeAmount;
     setUpiNotice("");
-    if (customMode && (!targetAmt || targetAmt < 1)) {
-      setUpiNotice("कृपया कम से कम ₹1 या उससे अधिक की सही सहयोग राशि दर्ज करें।");
+    if (!Number.isFinite(amount) || amount < 1) {
+      setUpiNotice("कृपया कम से कम ₹1 की सही सहयोग राशि लिखें।");
       return;
     }
     if (!cleanUpi) {
+      setPickedAmt(null);
       setUpiNotice(
-        "सीधे UPI भुगतान के लिए नीचे 'डेवलपर व प्रबंधन पैनल' → 'सहयोग व UPI' में अपनी UPI ID जोड़ें।",
+        "सीधे UPI भुगतान के लिए नीचे 'डेवलपर व अप्रूवल' से अपनी UPI ID जोड़ें।",
       );
       return;
     }
     if (!cleanUpi.includes("@")) {
       handleCopyUpi();
       setUpiNotice(
-        "सीधे UPI ऐप खोलने हेतु मान्य @upi आईडी (जैसे नाम@okicici) सहेजें — अभी आईडी कॉपी की गई है।",
+        "सीधे UPI ऐप खोलने हेतु मान्य @upi आईडी जोड़ें — अभी आईडी कॉपी की गई है।",
       );
       return;
     }
-    if (overrideAmount) {
-      setCustomMode(false);
-      setSelectedTierAmt(overrideAmount);
-    }
-    setUpiPickerOpen(true);
+    setPickedAmt(amount);
   };
 
   const launchSpecificUpiApp = (
     appId: "phonepe" | "gpay" | "paytm" | "bhim" | "any",
   ) => {
     const cleanUpi = info.upiId.trim();
-    if (!cleanUpi || !cleanUpi.includes("@")) return;
+    if (!cleanUpi || !cleanUpi.includes("@") || !pickedAmt) return;
     const noteText = sevaNote.trim()
-      ? `बिश्नोई शब्दवाणी सेवा · ${sevaNote.trim().slice(0, 40)}`
+      ? `बिश्नोई शब्दवाणी · ${sevaNote.trim().slice(0, 36)}`
       : "बिश्नोई शब्दवाणी सेवा सहयोग";
     const params = new URLSearchParams({
       pa: cleanUpi,
       pn: info.upiName.trim() || "बिश्नोई शब्दवाणी सेवा",
       tn: noteText,
       cu: "INR",
+      am: String(pickedAmt),
     });
-    if (activeAmount > 0) {
-      params.set("am", String(activeAmount));
-    }
     const query = params.toString();
     const standardUpiUrl = `upi://pay?${query}`;
     const pkgMap: Record<typeof appId, string> = {
@@ -247,11 +236,11 @@ function SahayogPage() {
       }
     ).ShabadwaniNative;
     if (bridge?.openUpiApp?.(standardUpiUrl, pkgMap[appId])) {
-      setUpiPickerOpen(false);
+      setPickedAmt(null);
       return;
     }
     if (appId === "any" && bridge?.openExternalUri?.(standardUpiUrl)) {
-      setUpiPickerOpen(false);
+      setPickedAmt(null);
       return;
     }
     const deepLinkMap: Record<typeof appId, string> = {
@@ -261,7 +250,7 @@ function SahayogPage() {
       bhim: `bhim://upi/pay?${query}`,
       any: standardUpiUrl,
     };
-    setUpiPickerOpen(false);
+    setPickedAmt(null);
     window.location.href = deepLinkMap[appId];
   };
 
@@ -286,9 +275,7 @@ function SahayogPage() {
         verifyDeveloperPinRemote(pin).catch(() => false),
         verifyApprovePinRemote(pin).catch(() => false),
       ]);
-      if (!isDev && !isApprove) {
-        return "गलत पासवर्ड / पिन। कृपया पुनः जांचें।";
-      }
+      if (!isDev && !isApprove) return "गलत पासवर्ड / पिन। कृपया पुनः जांचें।";
       if (isDev) setAdminPin(pin);
       if (isApprove) {
         setApprovePin(pin);
@@ -318,7 +305,6 @@ function SahayogPage() {
         activeApprove = clean;
         setApprovePin(clean);
       }
-
       if (pending.length > 0) {
         const count = await approvePendingChangesRemote(activeApprove);
         refreshLiveCaches();
@@ -327,9 +313,7 @@ function SahayogPage() {
         setApproveMsg("अप्रूवल मोड चालू है — अब नए बदलाव सीधे लाइव प्रकाशित होंगे ✓");
       }
     } catch (err) {
-      setApproveError(
-        err instanceof Error ? err.message : "अप्रूवल या लाइव प्रकाशन पूरा नहीं हो सका।",
-      );
+      setApproveError(err instanceof Error ? err.message : "अप्रूवल पूरा नहीं हो सका।");
     } finally {
       setBusy(false);
     }
@@ -363,10 +347,10 @@ function SahayogPage() {
     try {
       await changeApprovePinRemote(currentPin, nextPin);
       setApprovePin(nextPin.trim());
-      setApproveMsg("नया अप्रूवल पासवर्ड सुरक्षित रूप से बदल दिया गया ✓");
+      setApproveMsg("नया अप्रूवल पासवर्ड बदल दिया गया ✓");
       return true;
     } catch (err) {
-      setApproveError(err instanceof Error ? err.message : "अप्रूवल पासवर्ड बदला नहीं जा सका।");
+      setApproveError(err instanceof Error ? err.message : "पासवर्ड बदला नहीं जा सका।");
       return false;
     } finally {
       setBusy(false);
@@ -508,421 +492,356 @@ function SahayogPage() {
       }
     ).ShabadwaniNative?.openUpiApp === "function";
 
+  const parsedCustom = Math.floor(Number(customInput.replace(/[^\d]/g, "")));
+
   return (
-    <main className="fade-up w-full pb-28">
-      {/* Compact Sticky Header */}
-      <header className="glass-header sticky top-0 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-4 md:rounded-b-2xl">
-        <div className="flex items-center justify-between gap-2.5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Link
-              to="/settings"
-              aria-label="सेटिंग्स पर वापस जाएँ"
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-fg ring-1 ring-line transition-all hover:bg-surface-2 active:scale-95"
-            >
-              <X className="size-4.5" />
-            </Link>
-            <div className="min-w-0">
-              <h1 className="truncate font-serif text-lg font-semibold leading-tight text-fg sm:text-xl">
-                सहयोग व डेवलपर
-              </h1>
-              <p className="truncate text-[11px] text-muted sm:text-xs">
-                स्वैच्छिक सेवा, कस्टम सहयोग, संपर्क व प्रबंधन
-              </p>
-            </div>
-          </div>
+    <main className="fade-up mx-auto w-full max-w-lg pb-28">
+      {/* Serene Minimal Header */}
+      <div className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            to="/settings"
+            aria-label="सेटिंग्स पर वापस जाएँ"
+            className="grid size-10 place-items-center rounded-full bg-surface text-fg ring-1 ring-line transition-all hover:bg-surface-2 active:scale-95"
+          >
+            <X className="size-4.5" />
+          </Link>
 
           <button
             type="button"
             onClick={() => void handleShareApp()}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 text-xs font-semibold text-accent-fg shadow-xs transition-transform active:scale-95"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-xs font-medium text-fg ring-1 ring-line transition-colors hover:bg-surface-2 active:scale-95"
           >
-            {shareMsg ? <Check className="size-3.5" /> : <Share2 className="size-3.5" />}
-            <span>{shareMsg ? "शेयर हुआ" : "शेयर"}</span>
+            {shareMsg ? <Check className="size-3.5 text-good" /> : <Share2 className="size-3.5 text-accent" />}
+            <span>{shareMsg ? "शेयर हुआ" : "शेयर करें"}</span>
           </button>
         </div>
-      </header>
 
-      <div className="space-y-4 px-3 pt-3 sm:px-4 md:px-0">
-        {/* Luminous Devotional Mission Hero */}
-        <section
-          className="relative overflow-hidden rounded-[1.5rem] border border-gold/35 p-4 text-[#fff8ef] shadow-[0_14px_30px_-14px_rgba(120,48,14,0.42)] sm:p-5"
-          style={{
-            backgroundImage:
-              "radial-gradient(90% 90% at 95% 5%, rgba(251, 196, 98, 0.34), transparent 55%), linear-gradient(135deg, #c2511c 0%, #8e3413 55%, #5c210b 100%)",
-          }}
-        >
-          <img
-            src="/images/nivan-pranam-bg.jpg"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 size-full object-cover object-top opacity-14 mix-blend-soft-light"
-          />
-          <div className="relative space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/16 px-2.5 py-0.5 text-[11px] font-medium text-[#ffe3a3] ring-1 ring-white/20">
-                <Sparkles className="size-3" />
-                ॥ निवण प्रणाम · सेवा समर्पण ॥
-              </span>
-              <span className="text-[11px] font-medium text-[#fff0dc]/90">
-                v{APP_BUILD_VERSION}
-              </span>
-            </div>
-            <h2 className="font-serif text-lg font-semibold leading-snug text-white sm:text-xl">
-              {info.sahayogHeading}
+        <h1 className="mt-5 font-serif text-3xl font-semibold tracking-tight text-fg sm:text-[2rem]">
+          बिश्नोई शब्दवाणी को सहयोग दें
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          यह आध्यात्मिक सेवा सदैव निःशुल्क, विज्ञापन-मुक्त और सभी के लिए सहज रूप से उपलब्ध रहे — इसमें आपका स्वैच्छिक योगदान मूल्यवान है।
+        </p>
+      </div>
+
+      <div className="space-y-6 px-4 pt-5">
+        {/* 4 Calm Circular Trust Values Row */}
+        <section className="grid grid-cols-4 gap-2 text-center">
+          {[
+            { icon: Heart, label: "सदैव निःशुल्क", sub: "सबके लिए खुला" },
+            { icon: Leaf, label: "विज्ञापन-मुक्त", sub: "शांत अनुभव" },
+            { icon: Lock, label: "कोई बाध्यता नहीं", sub: "पूर्णतः स्वैच्छिक" },
+            { icon: Users, label: "सेवा भाव से", sub: "गैर-व्यावसायिक" },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.label} className="flex flex-col items-center">
+                <span className="grid size-12 place-items-center rounded-full bg-surface text-accent ring-1 ring-line">
+                  <Icon className="size-5" strokeWidth={1.75} />
+                </span>
+                <p className="mt-2 text-[11px] font-semibold leading-tight text-fg">
+                  {item.label}
+                </p>
+                <p className="mt-0.5 text-[10px] leading-tight text-muted">{item.sub}</p>
+              </div>
+            );
+          })}
+        </section>
+
+        {/* Quiet Warm Mission Card */}
+        <section className="flex items-start gap-3.5 rounded-2xl border border-line bg-surface p-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-gold ring-1 ring-line/80">
+            <HandHeart className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="font-serif text-base font-semibold text-fg">
+              आपका सहयोग इस सेवा को जीवित रखता है
             </h2>
-            <p className="max-w-2xl text-xs leading-relaxed text-[#fff2e3]/95 sm:text-sm">
-              {info.sahayogMessage}
-            </p>
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
-              {[
-                { icon: Heart, label: "सदैव निःशुल्क" },
-                { icon: Leaf, label: "विज्ञापन-मुक्त" },
-                { icon: Lock, label: "स्वैच्छिक सहयोग" },
-                { icon: Users, label: "समाज सेवा" },
-              ].map((pill) => {
-                const Icon = pill.icon;
-                return (
-                  <span
-                    key={pill.label}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/14 px-2.5 py-1 text-[11px] font-medium text-white ring-1 ring-white/18"
-                  >
-                    <Icon className="size-3 text-[#ffe099]" />
-                    {pill.label}
-                  </span>
-                );
-              })}
-            </div>
+            <p className="mt-1 text-xs leading-relaxed text-muted">{info.sahayogMessage}</p>
           </div>
         </section>
 
-        {/* Main 2-Column Responsive Layout */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.18fr_0.82fr]">
-          {/* LEFT: Voluntary Sahayog + Custom Amount */}
-          <section
-            aria-label="स्वैच्छिक एवं कस्टम सहयोग"
-            className="card-elevated space-y-4 border border-line p-4 sm:p-5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span className="grid size-9 place-items-center rounded-xl bg-accent/18 text-accent ring-1 ring-accent/25">
-                  <HandHeart className="size-4.5" />
-                </span>
-                <div>
-                  <h2 className="font-serif text-base font-semibold leading-tight text-fg sm:text-lg">
-                    स्वैच्छिक सेवा सहयोग
-                  </h2>
-                  <p className="text-[11px] text-muted">
-                    तय राशि चुनें या अपनी इच्छा से कस्टम सहयोग दें
-                  </p>
-                </div>
-              </div>
+        {/* Sleek Stacked Support Tiers + Custom Amount Row */}
+        <section className="space-y-3">
+          <p className="flex items-center justify-center gap-2 text-center font-serif text-sm font-medium text-fg">
+            <Leaf className="size-3.5 text-good" aria-hidden="true" />
+            <span>आप कैसे सहयोग करना चाहेंगे?</span>
+            <Leaf className="size-3.5 -scale-x-100 text-good" aria-hidden="true" />
+          </p>
 
-              <div className="inline-flex rounded-full bg-surface-2 p-0.5 ring-1 ring-line">
+          <div className="space-y-2.5">
+            {supportTiers.map((tier) => {
+              const Icon = tier.icon;
+              const active = pickedAmt === tier.amount && !customOpen;
+              return (
                 <button
+                  key={tier.id}
                   type="button"
                   onClick={() => {
-                    setCustomMode(false);
-                    setUpiNotice("");
+                    setCustomOpen(false);
+                    handleSelectAmount(tier.amount);
                   }}
-                  className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
-                    !customMode
-                      ? "bg-accent text-accent-fg shadow-xs"
-                      : "text-muted hover:text-fg"
+                  className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all active:scale-[0.985] ${
+                    tier.popular || active
+                      ? "border-gold/70 bg-surface shadow-[0_0_0_1px_rgba(246,196,109,0.2)]"
+                      : "border-line bg-surface/80 hover:bg-surface"
                   }`}
                 >
-                  तय राशि
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCustomMode(true);
-                    setUpiNotice("");
-                  }}
-                  className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
-                    customMode
-                      ? "bg-accent text-accent-fg shadow-xs"
-                      : "text-muted hover:text-fg"
-                  }`}
-                >
-                  कस्टम राशि
-                </button>
-              </div>
-            </div>
-
-            {!customMode ? (
-              <div className="space-y-2">
-                {supportTiers.map((tier) => {
-                  const Icon = tier.icon;
-                  const isSelected = selectedTierAmt === tier.amount;
-                  return (
-                    <button
-                      key={tier.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedTierAmt(tier.amount);
-                        setUpiNotice("");
-                      }}
-                      className={`group flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all active:scale-[0.985] ${
-                        isSelected
-                          ? "border-accent bg-accent/12 shadow-[0_8px_20px_-14px_rgba(232,122,61,0.5)]"
-                          : "border-line bg-surface-2/60 hover:border-gold/55 hover:bg-surface-2"
-                      }`}
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className={`grid size-10 shrink-0 place-items-center rounded-xl bg-surface ring-1 ring-line ${tier.iconTone}`}
-                        >
-                          <Icon className="size-4.5" />
-                        </span>
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <h3 className="font-serif text-sm font-semibold text-fg sm:text-base">
-                              {tier.title}
-                            </h3>
-                            {tier.popular ? (
-                              <span className="rounded-full bg-gold/22 px-2 py-0.5 text-[9px] font-bold text-gold ring-1 ring-gold/30">
-                                प्रचलित
-                              </span>
-                            ) : null}
-                          </div>
-                          {tier.subtitle ? (
-                            <p className="mt-0.5 text-[11px] leading-snug text-muted">
-                              {tier.subtitle}
-                            </p>
-                          ) : null}
-                        </div>
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-accent">
+                      <Icon className="size-4.5" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-serif text-base font-semibold leading-snug text-fg">
+                          {tier.title}
+                        </h3>
+                        {tier.popular ? (
+                          <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-semibold text-gold">
+                            प्रचलित
+                          </span>
+                        ) : null}
                       </div>
-
-                      <div className="flex shrink-0 items-center gap-2">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold tabular-nums ring-1 sm:text-sm ${
-                            isSelected
-                              ? "bg-accent text-accent-fg ring-accent"
-                              : "bg-surface text-accent ring-accent/35"
-                          }`}
-                        >
-                          {tier.amountLabel}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCustomMode(true);
-                    setUpiNotice("");
-                  }}
-                  className="flex w-full items-center justify-between rounded-2xl border border-dashed border-gold/50 bg-surface-2/40 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-2"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Wallet className="size-4 text-gold" />
-                    <div>
-                      <p className="text-xs font-semibold text-fg">अपनी इच्छा से अन्य राशि दें</p>
-                      <p className="text-[10px] text-muted">कोई भी कस्टम ₹ राशि दर्ज करें</p>
+                      {tier.subtitle ? (
+                        <p className="mt-0.5 text-xs leading-snug text-muted">{tier.subtitle}</p>
+                      ) : null}
                     </div>
                   </div>
-                  <ChevronRight className="size-4 text-gold" />
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-bold tabular-nums text-fg ring-1 ring-line">
+                      {tier.amountLabel}
+                    </span>
+                    <ChevronRight className="size-4 text-muted" />
+                  </div>
                 </button>
-              </div>
-            ) : (
-              <div className="space-y-3 rounded-2xl border border-gold/35 bg-surface-2/60 p-3.5 sm:p-4">
-                <label className="block">
-                  <span className="mb-1.5 block text-xs font-semibold text-fg">
-                    अपनी सहयोग राशि लिखें (₹)
+              );
+            })}
+
+            {/* Matching Custom Sahayog Row */}
+            <div
+              className={`overflow-hidden rounded-2xl border transition-colors ${
+                customOpen ? "border-accent/65 bg-surface" : "border-line bg-surface/80"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomOpen((v) => !v);
+                  setPickedAmt(null);
+                  setUpiNotice("");
+                }}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+              >
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-gold">
+                    <Wallet className="size-4.5" />
                   </span>
-                  <div className="flex items-center gap-2 rounded-2xl bg-surface px-3.5 py-2.5 ring-1 ring-line focus-within:ring-2 focus-within:ring-accent">
-                    <span className="font-serif text-xl font-bold text-accent">₹</span>
+                  <div className="min-w-0">
+                    <h3 className="font-serif text-base font-semibold leading-snug text-fg">
+                      कस्टम सहयोग राशि
+                    </h3>
+                    <p className="mt-0.5 text-xs text-muted">अपनी इच्छा से कोई भी ₹ राशि लिखें</p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-semibold text-accent ring-1 ring-line">
+                    ₹ लिखें
+                  </span>
+                  {customOpen ? (
+                    <ChevronUp className="size-4 text-muted" />
+                  ) : (
+                    <ChevronRight className="size-4 text-muted" />
+                  )}
+                </div>
+              </button>
+
+              {customOpen ? (
+                <div className="space-y-3 border-t border-line px-4 py-3.5">
+                  <div className="flex items-center gap-2 rounded-xl bg-surface-2 px-3.5 py-2 ring-1 ring-line focus-within:ring-2 focus-within:ring-accent">
+                    <span className="font-serif text-lg font-bold text-accent">₹</span>
                     <input
                       type="text"
                       inputMode="numeric"
                       pattern="[0-9]*"
-                      value={customAmountInput}
+                      value={customInput}
                       onChange={(e) => {
-                        setCustomAmountInput(e.target.value.replace(/[^\d]/g, "").slice(0, 7));
+                        setCustomInput(e.target.value.replace(/[^\d]/g, "").slice(0, 7));
                         setUpiNotice("");
                       }}
-                      placeholder="जैसे 251"
-                      className="w-full bg-transparent text-xl font-bold tabular-nums text-fg outline-none placeholder:text-muted/60"
+                      placeholder="राशि दर्ज करें (जैसे 251)"
+                      className="w-full bg-transparent text-base font-semibold tabular-nums text-fg outline-none placeholder:text-muted/70"
                     />
                   </div>
-                </label>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {CUSTOM_QUICK_AMOUNTS.map((amt) => {
-                    const active = parsedCustomAmt === amt;
-                    return (
-                      <button
-                        key={amt}
-                        type="button"
-                        onClick={() => {
-                          setCustomAmountInput(String(amt));
-                          setUpiNotice("");
-                        }}
-                        className={`rounded-full px-3 py-1 text-xs font-semibold tabular-nums transition-all active:scale-95 ${
-                          active
-                            ? "bg-accent text-accent-fg shadow-xs"
-                            : "bg-surface text-fg ring-1 ring-line hover:text-accent"
-                        }`}
-                      >
-                        ₹{amt}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Optional Seva Note / Name */}
-            <label className="block">
-              <span className="mb-1 block text-[11px] font-medium text-muted">
-                आपका नाम या सेवा संदेश (ऐच्छिक)
-              </span>
-              <input
-                type="text"
-                maxLength={40}
-                value={sevaNote}
-                onChange={(e) => setSevaNote(e.target.value)}
-                placeholder="जैसे: श्री गुरु जम्भेश्वर सेवा / नाम…"
-                className="w-full rounded-xl bg-surface-2 px-3.5 py-2 text-xs text-fg ring-1 ring-line outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-accent sm:text-sm"
-              />
-            </label>
-
-            {/* Primary Sahayog CTA */}
-            <button
-              type="button"
-              onClick={() => handleProceedToUpi()}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#e57235] to-[#bf4619] px-4 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-10px_rgba(229,114,53,0.6)] ring-1 ring-gold/35 transition-transform active:scale-[0.985]"
-            >
-              <Wallet className="size-4.5" />
-              <span>
-                {activeAmount > 0
-                  ? `${formatInrAmount(activeAmount)} का सेवा सहयोग करें`
-                  : "UPI से सेवा सहयोग करें"}
-              </span>
-            </button>
-
-            {/* Inline UPI App Picker */}
-            {upiPickerOpen ? (
-              <div className="space-y-2.5 rounded-2xl border border-accent/55 bg-surface-2 p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-fg">
-                    {activeAmount > 0
-                      ? `${formatInrAmount(activeAmount)} हेतु UPI ऐप चुनें:`
-                      : "UPI ऐप चुनें:"}
-                  </p>
+                  <input
+                    type="text"
+                    maxLength={36}
+                    value={sevaNote}
+                    onChange={(e) => setSevaNote(e.target.value)}
+                    placeholder="आपका नाम / सेवा संदेश (ऐच्छिक)"
+                    className="w-full rounded-xl bg-surface-2 px-3.5 py-2 text-xs text-fg ring-1 ring-line outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-accent"
+                  />
                   <button
                     type="button"
-                    onClick={() => setUpiPickerOpen(false)}
-                    className="rounded-full bg-surface px-2.5 py-0.5 text-[10px] font-medium text-muted ring-1 ring-line hover:text-fg"
+                    onClick={() => handleSelectAmount(parsedCustom)}
+                    className="w-full rounded-xl bg-accent py-2.5 text-xs font-bold text-accent-fg shadow-xs active:scale-[0.985]"
                   >
-                    बंद करें
+                    {parsedCustom > 0
+                      ? `${formatInrAmount(parsedCustom)} से सहयोग करें`
+                      : "आगे बढ़ें"}
                   </button>
                 </div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {[
-                    { id: "phonepe" as const, label: "PhonePe" },
-                    { id: "gpay" as const, label: "Google Pay" },
-                    { id: "paytm" as const, label: "Paytm" },
-                    { id: "bhim" as const, label: "BHIM UPI" },
-                  ].map((app) => (
-                    <button
-                      key={app.id}
-                      type="button"
-                      onClick={() => launchSpecificUpiApp(app.id)}
-                      className="rounded-xl bg-surface px-3 py-2.5 text-xs font-semibold text-fg ring-1 ring-line transition-colors hover:border-accent hover:text-accent active:scale-95"
-                    >
-                      {app.label}
-                    </button>
-                  ))}
-                  {hasNativeUpi ? (
-                    <button
-                      type="button"
-                      onClick={() => launchSpecificUpiApp("any")}
-                      className="col-span-2 rounded-xl bg-accent/18 px-3 py-2 text-xs font-semibold text-accent ring-1 ring-accent/40 sm:col-span-4"
-                    >
-                      अन्य UPI ऐप से खोलें
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
+              ) : null}
+            </div>
+          </div>
 
-            {/* Clean UPI ID Copy Row */}
-            {info.upiId.trim() ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-surface-2/75 px-3 py-2.5 ring-1 ring-line">
-                <div className="min-w-0">
-                  <p className="text-[10px] font-medium text-muted">
-                    UPI ID · {info.upiName}
-                  </p>
-                  <p className="truncate font-mono text-xs font-bold text-fg">
-                    {info.upiId}
-                  </p>
-                </div>
+          {/* Inline Minimal UPI App Selector */}
+          {pickedAmt ? (
+            <div className="space-y-2.5 rounded-2xl border border-gold/45 bg-surface p-3.5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold text-fg">
+                  {formatInrAmount(pickedAmt)} हेतु UPI ऐप चुनें
+                </p>
                 <button
                   type="button"
-                  onClick={handleCopyUpi}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-[11px] font-semibold text-fg ring-1 ring-line hover:bg-line active:scale-95"
+                  onClick={() => setPickedAmt(null)}
+                  className="text-[11px] text-muted hover:text-fg"
                 >
-                  {copiedUpi ? (
-                    <Check className="size-3.5 text-good" />
-                  ) : (
-                    <Copy className="size-3.5 text-accent" />
-                  )}
-                  <span>{copiedUpi ? "कॉपी हुआ" : "कॉपी"}</span>
+                  बंद करें
                 </button>
               </div>
-            ) : (
-              <p className="text-center text-[11px] leading-relaxed text-muted">
-                {info.supportNote}
-              </p>
-            )}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[
+                  { id: "phonepe" as const, label: "PhonePe" },
+                  { id: "gpay" as const, label: "Google Pay" },
+                  { id: "paytm" as const, label: "Paytm" },
+                  { id: "bhim" as const, label: "BHIM UPI" },
+                ].map((app) => (
+                  <button
+                    key={app.id}
+                    type="button"
+                    onClick={() => launchSpecificUpiApp(app.id)}
+                    className="rounded-xl bg-surface-2 px-3 py-2 text-xs font-semibold text-fg ring-1 ring-line hover:text-accent active:scale-95"
+                  >
+                    {app.label}
+                  </button>
+                ))}
+                {hasNativeUpi ? (
+                  <button
+                    type="button"
+                    onClick={() => launchSpecificUpiApp("any")}
+                    className="col-span-2 rounded-xl bg-accent/18 px-3 py-2 text-xs font-semibold text-accent ring-1 ring-accent/35 sm:col-span-4"
+                  >
+                    अन्य UPI ऐप से खोलें
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
 
-            {upiNotice ? (
-              <p className="rounded-xl bg-gold/14 px-3 py-2 text-xs font-medium text-gold ring-1 ring-gold/30">
-                {upiNotice}
-              </p>
-            ) : null}
-          </section>
+          {upiNotice ? (
+            <p className="rounded-xl bg-surface px-3.5 py-2.5 text-center text-xs text-gold ring-1 ring-gold/30">
+              {upiNotice}
+            </p>
+          ) : null}
 
-          {/* RIGHT: Developer Profile + Suggestions + Privacy */}
-          <div className="flex flex-col gap-4">
-            {/* Developer Identity Card */}
-            <section className="card-elevated space-y-3 border border-gold/28 p-4">
-              <div className="flex items-start gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-accent/25 to-gold/20 text-accent ring-1 ring-gold/35">
-                  <Code2 className="size-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <span className="text-[10px] font-bold tracking-wide text-gold uppercase">
-                    डेवलपर परिचय
-                  </span>
-                  <h2 className="truncate font-serif text-lg font-semibold leading-tight text-fg">
+          {/* Subtle UPI ID Strip (only when configured) */}
+          {info.upiId.trim() ? (
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-surface px-3.5 py-2.5 ring-1 ring-line">
+              <div className="min-w-0">
+                <p className="text-[10px] text-muted">UPI ID · {info.upiName}</p>
+                <p className="truncate font-mono text-xs font-semibold text-fg">{info.upiId}</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyUpi}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-[11px] font-medium text-fg ring-1 ring-line"
+              >
+                {copiedUpi ? (
+                  <Check className="size-3.5 text-good" />
+                ) : (
+                  <Copy className="size-3.5 text-accent" />
+                )}
+                <span>{copiedUpi ? "कॉपी हुआ" : "कॉपी"}</span>
+              </button>
+            </div>
+          ) : null}
+        </section>
+
+        {/* Quiet Quick Links Row */}
+        <section className="space-y-3 border-t border-line/70 pt-5">
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveInfoDrawer((d) => (d === "mail" ? "none" : "mail"))}
+              className={`flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center text-[11px] font-medium transition-colors ${
+                activeInfoDrawer === "mail"
+                  ? "border-accent bg-surface text-accent"
+                  : "border-line bg-surface/75 text-fg hover:bg-surface"
+              }`}
+            >
+              <Mail className="size-4 text-accent" />
+              <span>सुझाव भेजें</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveInfoDrawer((d) => (d === "dev" ? "none" : "dev"))}
+              className={`flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center text-[11px] font-medium transition-colors ${
+                activeInfoDrawer === "dev"
+                  ? "border-accent bg-surface text-accent"
+                  : "border-line bg-surface/75 text-fg hover:bg-surface"
+              }`}
+            >
+              <Code2 className="size-4 text-gold" />
+              <span>डेवलपर परिचय</span>
+            </button>
+
+            <Link
+              to="/privacy"
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-surface/75 p-3 text-center text-[11px] font-medium text-fg transition-colors hover:bg-surface"
+            >
+              <ShieldCheck className="size-4 text-good" />
+              <span>गोपनीयता</span>
+            </Link>
+          </div>
+
+          {activeInfoDrawer === "mail" ? (
+            <DeveloperMailComposer
+              developerEmail={info.developerEmail}
+              appVersion={APP_BUILD_VERSION}
+              defaultTopic="शब्द / मंत्र सुधार"
+              compact
+            />
+          ) : null}
+
+          {activeInfoDrawer === "dev" ? (
+            <div className="space-y-2.5 rounded-2xl border border-line bg-surface p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-serif text-base font-semibold text-fg">
                     {info.developerName}
-                  </h2>
+                  </h3>
                   <p className="text-[11px] text-muted">{info.developerRole}</p>
                 </div>
+                {info.developerPlace ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-0.5 text-[10px] text-muted">
+                    <MapPin className="size-3 text-accent" />
+                    {info.developerPlace}
+                  </span>
+                ) : null}
               </div>
-
-              {info.developerPlace ? (
-                <div className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-fg ring-1 ring-line">
-                  <MapPin className="size-3 text-accent" />
-                  <span>{info.developerPlace}</span>
-                </div>
-              ) : null}
-
-              <p className="text-xs leading-relaxed text-fg/90">{info.developerBio}</p>
-
+              <p className="text-xs leading-relaxed text-muted">{info.developerBio}</p>
               {isValidEmailAddress(info.developerEmail) || info.developerWebsite.trim() ? (
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                <div className="flex flex-wrap gap-1.5">
                   {isValidEmailAddress(info.developerEmail) ? (
                     <a
                       href={`mailto:${info.developerEmail.trim()}`}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-[11px] font-medium text-fg ring-1 ring-line hover:bg-line"
+                      className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] text-fg ring-1 ring-line"
                     >
                       <Mail className="size-3 text-accent" />
-                      <span>{info.developerEmail.trim()}</span>
+                      {info.developerEmail.trim()}
                     </a>
                   ) : null}
                   {info.developerWebsite.trim() ? (
@@ -930,156 +849,92 @@ function SahayogPage() {
                       href={info.developerWebsite.trim()}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-[11px] font-medium text-fg ring-1 ring-line hover:bg-line"
+                      className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] text-fg ring-1 ring-line"
                     >
                       <Globe className="size-3 text-accent" />
-                      <span>वेबसाइट</span>
+                      वेबसाइट
                     </a>
                   ) : null}
                 </div>
               ) : null}
-            </section>
+            </div>
+          ) : null}
+        </section>
 
-            {/* Suggestions & Corrections Card */}
-            <section className="card-elevated flex-1 space-y-3 border border-line p-4">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="grid size-8 place-items-center rounded-xl bg-gold/18 text-gold">
-                    <Mail className="size-4" />
-                  </span>
-                  <div>
-                    <h2 className="font-serif text-base font-semibold leading-tight text-fg">
-                      सुझाव व शब्द सुधार
-                    </h2>
-                    <p className="text-[11px] text-muted">सीधे ईमेल या प्रचार सहयोग</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowMailComposer((v) => !v)}
-                  className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
-                    showMailComposer
-                      ? "bg-accent text-accent-fg"
-                      : "bg-surface-2 text-fg ring-1 ring-line hover:bg-line"
-                  }`}
-                >
-                  {showMailComposer ? "बंद करें" : "लिखें"}
-                </button>
-              </div>
+        {/* Discreet Collapsible Developer & Approval Panel */}
+        <section className="space-y-2.5">
+          <button
+            type="button"
+            onClick={() => setAdminDrawerOpen((v) => !v)}
+            className="flex w-full items-center justify-between rounded-2xl border border-line/80 bg-surface/65 px-4 py-3 text-left text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-fg"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Lock className="size-3.5 text-gold" />
+              <span>डेवलपर व अप्रूवल पैनल</span>
+            </span>
+            {adminDrawerOpen ? (
+              <ChevronUp className="size-4" />
+            ) : (
+              <ChevronDown className="size-4" />
+            )}
+          </button>
 
-              <p className="text-xs leading-relaxed text-muted">{info.communityNote}</p>
+          {adminDrawerOpen ? (
+            <SahayogAdminPanel
+              adminPin={adminPin}
+              savedApprovePin={savedApprovePin}
+              liveApprovalEnabled={liveApprovalEnabled}
+              hasSaved={hasSaved}
+              info={info}
+              setInfo={setInfo}
+              supportTiers={supportTiers}
+              brandingDraft={brandingDraft}
+              setBrandingDraft={setBrandingDraft}
+              pending={pending}
+              pendingLoading={pendingLoading}
+              pendingLoadError={pendingLoadError}
+              busy={busy}
+              saveMsg={saveMsg}
+              saveError={saveError}
+              approveMsg={approveMsg}
+              approveError={approveError}
+              onUnlock={handleUnlock}
+              onLockAdmin={() => {
+                clearAdminPin();
+                setSaveMsg("");
+                setSaveError("");
+              }}
+              onToggleLiveApproval={() => {
+                const next = !liveApprovalEnabled;
+                setLiveApproval(next);
+                setApproveMsg(
+                  next
+                    ? "लाइव अप्रूवल चालू — अब यह हमेशा सक्रिय रहेगा ✓"
+                    : "लाइव अप्रूवल बंद (बदलाव अब समीक्षा कतार में रुकेंगे)",
+                );
+              }}
+              onClearApprovePin={() => {
+                clearApprovePin();
+                setApproveMsg("अप्रूवल पासवर्ड इस डिवाइस से हटा दिया गया");
+              }}
+              onRefreshPending={async () => {
+                await refreshPending();
+              }}
+              onRemovePending={async (uid) => {
+                await removePending(uid);
+              }}
+              onApproveSingle={handleApproveSingle}
+              onApproveAll={handleApproveAll}
+              onChangeApprovePin={handleChangeApprovePin}
+              onSaveInfo={handleSaveInfo}
+              onResetInfo={handleResetInfo}
+              onSaveBranding={handleSaveBranding}
+              onResetBranding={handleResetBranding}
+            />
+          ) : null}
+        </section>
 
-              {showMailComposer ? (
-                <div className="border-t border-line pt-3">
-                  <DeveloperMailComposer
-                    developerEmail={info.developerEmail}
-                    appVersion={APP_BUILD_VERSION}
-                    defaultTopic="शब्द / मंत्र सुधार"
-                    compact
-                  />
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowMailComposer(true)}
-                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-3 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-colors hover:bg-line active:scale-[0.98]"
-                  >
-                    <Mail className="size-3.5 text-accent" />
-                    <span>सुझाव लिखें</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleShareApp()}
-                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-3 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-colors hover:bg-line active:scale-[0.98]"
-                  >
-                    <Share2 className="size-3.5 text-gold" />
-                    <span>ऐप शेयर करें</span>
-                  </button>
-                </div>
-              )}
-
-              {shareMsg ? (
-                <p className="text-center text-xs font-medium text-good">{shareMsg}</p>
-              ) : null}
-            </section>
-
-            <Link
-              to="/privacy"
-              className="card-elevated card-interactive flex items-center justify-between gap-3 border border-line p-4"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-good/16 text-good">
-                  <ShieldCheck className="size-4.5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-serif text-sm font-semibold text-fg sm:text-base">
-                    गोपनीयता व सामग्री सूचना
-                  </p>
-                  <p className="truncate text-[11px] text-muted">
-                    निःशुल्क · कोई डेटा संग्रह या विज्ञापन नहीं
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="size-4 shrink-0 text-muted" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Modular Developer & Approval Control Console */}
-        <SahayogAdminPanel
-          adminPin={adminPin}
-          savedApprovePin={savedApprovePin}
-          liveApprovalEnabled={liveApprovalEnabled}
-          hasSaved={hasSaved}
-          info={info}
-          setInfo={setInfo}
-          supportTiers={supportTiers}
-          brandingDraft={brandingDraft}
-          setBrandingDraft={setBrandingDraft}
-          pending={pending}
-          pendingLoading={pendingLoading}
-          pendingLoadError={pendingLoadError}
-          busy={busy}
-          saveMsg={saveMsg}
-          saveError={saveError}
-          approveMsg={approveMsg}
-          approveError={approveError}
-          onUnlock={handleUnlock}
-          onLockAdmin={() => {
-            clearAdminPin();
-            setSaveMsg("");
-            setSaveError("");
-          }}
-          onToggleLiveApproval={() => {
-            const next = !liveApprovalEnabled;
-            setLiveApproval(next);
-            setApproveMsg(
-              next
-                ? "लाइव अप्रूवल चालू — अब यह हमेशा सक्रिय रहेगा ✓"
-                : "लाइव अप्रूवल बंद (बदलाव अब समीक्षा कतार में रुकेंगे)",
-            );
-          }}
-          onClearApprovePin={() => {
-            clearApprovePin();
-            setApproveMsg("अप्रूवल पासवर्ड इस डिवाइस से हटा दिया गया");
-          }}
-          onRefreshPending={async () => {
-            await refreshPending();
-          }}
-          onRemovePending={async (uid) => {
-            await removePending(uid);
-          }}
-          onApproveSingle={handleApproveSingle}
-          onApproveAll={handleApproveAll}
-          onChangeApprovePin={handleChangeApprovePin}
-          onSaveInfo={handleSaveInfo}
-          onResetInfo={handleResetInfo}
-          onSaveBranding={handleSaveBranding}
-          onResetBranding={handleResetBranding}
-        />
-
-        {/* Centered Red-Heart Footer */}
+        {/* Centered Red Heart Blessing Footer */}
         <footer className="pt-2 text-center">
           <Heart
             className="mx-auto size-5 fill-rose-500 text-rose-500 drop-shadow-[0_2px_8px_rgba(244,63,94,0.35)]"
@@ -1097,6 +952,9 @@ function SahayogPage() {
             </span>
             <span className="h-px flex-1 bg-line" />
           </div>
+          <p className="mt-3 text-[10px] text-muted/80">
+            बिश्नोई शब्दवाणी · v{APP_BUILD_VERSION}
+          </p>
         </footer>
       </div>
     </main>

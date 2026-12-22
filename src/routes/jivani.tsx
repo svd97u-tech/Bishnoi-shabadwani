@@ -3,12 +3,10 @@ import {
   ArrowDown,
   ArrowUp,
   BookOpen,
-  Flame,
-  Landmark,
+  ChevronDown,
+  ChevronUp,
   MapPin,
   Pencil,
-  ScrollText,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -30,102 +28,47 @@ export const Route = createFileRoute("/jivani")({
   component: JivaniPage,
 });
 
-function renderRichBody(body: string) {
+function renderEditorialBody(body: string) {
   const lines = body
     .split("\n")
     .map((l) => l.trim())
     .filter(Boolean);
 
-  const bulletLines = lines.filter((l) => l.startsWith("•"));
-  const isFactGrid = bulletLines.length >= 5 && bulletLines.length === lines.length;
-
-  if (isFactGrid) {
-    return (
-      <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {bulletLines.map((line, i) => {
-          const clean = line.replace(/^•\s*/, "");
-          const colonIdx = clean.indexOf(":");
-          if (colonIdx > 0 && colonIdx < 32) {
-            const label = clean.slice(0, colonIdx).trim();
-            const val = clean.slice(colonIdx + 1).trim();
-            return (
-              <div
-                key={i}
-                className="rounded-xl bg-surface-2/80 px-3 py-2 ring-1 ring-line/80"
-              >
-                <dt className="text-[11px] font-semibold text-gold">{label}</dt>
-                <dd className="mt-0.5 text-xs leading-relaxed text-fg sm:text-[13px]">{val}</dd>
-              </div>
-            );
-          }
-          return (
-            <div
-              key={i}
-              className="rounded-xl bg-surface-2/80 px-3 py-2 text-xs leading-relaxed text-fg ring-1 ring-line/80"
-            >
-              {clean}
-            </div>
-          );
-        })}
-      </dl>
-    );
-  }
-
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3 text-[15px] leading-[1.9] text-fg/92">
       {lines.map((line, i) => {
         if (line.startsWith("मूल मंत्र:")) {
           return (
-            <div
+            <p
               key={i}
-              className="rounded-2xl border border-gold/35 bg-gradient-to-r from-accent/14 via-gold/10 to-transparent px-3.5 py-2.5 text-sm font-semibold text-fg"
+              className="border-l-2 border-accent pl-3 font-serif text-base font-semibold text-fg"
             >
               {line}
-            </div>
+            </p>
           );
         }
         if (line.startsWith("•")) {
           const clean = line.replace(/^•\s*/, "");
           const colonIdx = clean.indexOf(":");
           return (
-            <div
-              key={i}
-              className="flex items-start gap-2.5 rounded-xl bg-surface-2/65 px-3 py-2 text-xs leading-relaxed text-fg/95 ring-1 ring-line/65 sm:text-sm"
-            >
-              <span
-                aria-hidden="true"
-                className="mt-2 size-1.5 shrink-0 rounded-full bg-accent"
-              />
+            <p key={i} className="flex items-start gap-2.5 text-sm leading-[1.8]">
+              <span className="mt-2.5 size-1 shrink-0 rounded-full bg-gold" aria-hidden="true" />
               <span>
                 {colonIdx > 0 && colonIdx < 28 ? (
                   <>
-                    <strong className="font-semibold text-gold">
+                    <strong className="font-semibold text-fg">
                       {clean.slice(0, colonIdx).trim()}:{" "}
                     </strong>
-                    {clean.slice(colonIdx + 1).trim()}
+                    <span className="text-muted">{clean.slice(colonIdx + 1).trim()}</span>
                   </>
                 ) : (
-                  clean
+                  <span className="text-fg/90">{clean}</span>
                 )}
               </span>
-            </div>
+            </p>
           );
         }
-        if (line.includes("“सिर साटे")) {
-          return (
-            <blockquote
-              key={i}
-              className="border-l-4 border-accent bg-surface-2/70 py-2.5 pr-3 pl-3.5 text-xs leading-relaxed text-fg sm:text-sm"
-            >
-              {line}
-            </blockquote>
-          );
-        }
-        return (
-          <p key={i} className="text-sm leading-[1.78] text-fg/90">
-            {line}
-          </p>
-        );
+        return <p key={i}>{line}</p>;
       })}
     </div>
   );
@@ -139,6 +82,7 @@ function JivaniPage() {
   const [savedJivani, setSavedJivani] = useState(false);
   const [savedHistory, setSavedHistory] = useState(false);
 
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>({ j1: true, h1: true });
   const [editMode, setEditMode] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -175,10 +119,27 @@ function JivaniPage() {
   const list = tab === "jivani" ? jivaniItems : historyItems;
   const configKey = tab === "jivani" ? "jivani_items" : "history_items";
   const hasSaved = tab === "jivani" ? savedJivani : savedHistory;
+  const allOpen = list.every((item) => Boolean(openIds[item.id]));
 
   const setList = (next: StorySection[]) => {
     if (tab === "jivani") setJivaniItems(next);
     else setHistoryItems(next);
+  };
+
+  const toggleAll = () => {
+    if (allOpen) {
+      setOpenIds((prev) => {
+        const next = { ...prev };
+        for (const item of list) next[item.id] = false;
+        return next;
+      });
+    } else {
+      setOpenIds((prev) => {
+        const next = { ...prev };
+        for (const item of list) next[item.id] = true;
+        return next;
+      });
+    }
   };
 
   const persist = async (next: StorySection[]) => {
@@ -247,290 +208,251 @@ function JivaniPage() {
   };
 
   const handleAdd = () => {
+    const newId = `sec-${Date.now()}`;
     const next: StorySection[] = [
       ...list,
       {
-        id: `sec-${Date.now()}`,
+        id: newId,
         badge: tab === "jivani" ? "प्रसंग" : "इतिहास",
         title: "नया शीर्षक",
         body: "विवरण यहाँ लिखें।",
       },
     ];
+    setOpenIds((prev) => ({ ...prev, [newId]: true }));
     setEditMode(true);
     setEditingIndex(next.length - 1);
     void persist(next);
   };
 
-  const jumpToSection = (id: string) => {
-    const el = document.getElementById(`story-${id}`);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
   return (
-    <main className="fade-up pb-24">
+    <main className="fade-up mx-auto w-full max-w-2xl pb-24">
       <PageHeader
         backTo="/"
         title="जीवनी व इतिहास"
-        subtitle="श्री गुरु जम्भेश्वर भगवान एवं बिश्नोई समाज"
+        subtitle={
+          tab === "jivani"
+            ? "श्री गुरु जम्भेश्वर भगवान · 1451–1536 ई."
+            : "बिश्नोई समाज · 1485 ई. से आज तक"
+        }
       />
 
-      <div className="space-y-4 px-3 pt-3 sm:px-4 md:px-0">
-        {/* Adaptive Heritage Hero */}
-        <section
-          className="relative overflow-hidden rounded-[1.5rem] border border-gold/35 p-4 text-[#fff8ef] shadow-[0_14px_30px_-14px_rgba(110,44,14,0.42)] sm:p-5"
-          style={{
-            backgroundImage:
-              tab === "jivani"
-                ? "radial-gradient(85% 95% at 92% 10%, rgba(251, 196, 98, 0.34), transparent 56%), linear-gradient(135deg, #be501c 0%, #863112 58%, #58200c 100%)"
-                : "radial-gradient(85% 95% at 92% 10%, rgba(116, 198, 157, 0.25), transparent 56%), linear-gradient(135deg, #3f5d3f 0%, #2a422b 58%, #1e2f1f 100%)",
-          }}
-        >
-          <div className="relative flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3.5">
-              {tab === "jivani" ? (
-                <div className="relative shrink-0">
-                  <div className="size-16 overflow-hidden rounded-full border-2 border-[#ffd984]/80 bg-black/20 p-0.5 shadow-md sm:size-18">
-                    <img
-                      src="/images/guru-logo.jpg"
-                      alt="श्री गुरु जम्भेश्वर भगवान"
-                      className="size-full rounded-full object-cover"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/14 text-[#ffe3a3] ring-1 ring-white/22 sm:size-16">
-                  <Landmark className="size-7" />
-                </span>
-              )}
-
-              <div className="min-w-0">
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/16 px-2.5 py-0.5 text-[10px] font-semibold text-[#ffe3a3] ring-1 ring-white/20">
-                  <Sparkles className="size-2.5" />
-                  {tab === "jivani" ? "1451 – 1536 ई." : "1485 ई. से आज तक"}
-                </span>
-                <h2 className="mt-1 font-serif text-xl font-semibold leading-tight text-white sm:text-2xl">
-                  {tab === "jivani"
-                    ? "श्री गुरु जम्भेश्वर भगवान"
-                    : "बिश्नोई समाज का गौरवमयी इतिहास"}
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#fff2e3]/90 sm:text-sm">
-                  {tab === "jivani"
-                    ? "॥ ओ३म् विष्णु विष्णु तू भण रे प्राणी ॥"
-                    : "“सिर साटे रूंख रहे तो भी सस्तो जाण” — प्रकृति व जीव-रक्षा की अमर परंपरा"}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {(tab === "jivani"
-              ? [
-                  { k: "1451 ई.", v: "पीपासर में जन्म" },
-                  { k: "120", v: "पावन शब्दवाणी" },
-                  { k: "29", v: "धर्म नियम" },
-                  { k: "51 वर्ष", v: "धर्म-उपदेश काल" },
-                ]
-              : [
-                  { k: "1485 ई.", v: "समराथल स्थापना" },
-                  { k: "1730 ई.", v: "खेजड़ली बलिदान" },
-                  { k: "363", v: "अमर शहीद" },
-                  { k: "84 गाँव", v: "पर्यावरण संकल्प" },
-                ]
-            ).map((stat) => (
-              <div
-                key={stat.k}
-                className="rounded-xl bg-white/12 px-3 py-2 text-center ring-1 ring-white/16"
-              >
-                <p className="font-serif text-sm font-bold text-[#ffe3a3] sm:text-base">{stat.k}</p>
-                <p className="text-[10px] text-white/85 sm:text-[11px]">{stat.v}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Full-width Modern Segmented Switcher */}
-        <div className="grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1 ring-1 ring-line">
-          <button
-            type="button"
-            onClick={() => {
-              setTab("jivani");
-              setEditingIndex(null);
-            }}
-            className={`min-h-10 rounded-xl px-3 py-2 text-xs font-semibold transition-all sm:text-sm ${
-              tab === "jivani"
-                ? "bg-accent text-accent-fg shadow-xs"
-                : "text-muted hover:text-fg"
-            }`}
-          >
-            गुरु जीवनी ({jivaniItems.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab("history");
-              setEditingIndex(null);
-            }}
-            className={`min-h-10 rounded-xl px-3 py-2 text-xs font-semibold transition-all sm:text-sm ${
-              tab === "history"
-                ? "bg-accent text-accent-fg shadow-xs"
-                : "text-muted hover:text-fg"
-            }`}
-          >
-            बिश्नोई इतिहास ({historyItems.length})
-          </button>
-        </div>
-
-        {/* Horizontal Quick-Jump Chapter Chips */}
-        <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:px-4 md:mx-0 md:px-0">
-          {list.map((sec, idx) => (
+      <div className="space-y-4 px-3 pt-4 sm:px-4">
+        {/* Clean Minimal Tab Row + Expand All */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex rounded-full bg-surface p-1 ring-1 ring-line">
             <button
-              key={`chip-${sec.id}`}
               type="button"
-              onClick={() => jumpToSection(sec.id)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[11px] font-medium text-fg ring-1 ring-line transition-colors hover:border-accent hover:text-accent active:scale-95"
+              onClick={() => {
+                setTab("jivani");
+                setEditingIndex(null);
+              }}
+              className={`min-h-9 rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                tab === "jivani"
+                  ? "bg-accent text-accent-fg shadow-xs"
+                  : "text-muted hover:text-fg"
+              }`}
             >
-              <span className="font-bold text-gold">{idx + 1}.</span>
-              <span>{sec.badge}</span>
+              गुरु जीवनी
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={() => {
+                setTab("history");
+                setEditingIndex(null);
+              }}
+              className={`min-h-9 rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                tab === "history"
+                  ? "bg-accent text-accent-fg shadow-xs"
+                  : "text-muted hover:text-fg"
+              }`}
+            >
+              बिश्नोई इतिहास
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleAll}
+            className="rounded-full px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-fg"
+          >
+            {allOpen ? "संक्षिप्त करें" : "सभी अध्याय खोलें"}
+          </button>
         </div>
 
-        {/* Structured Vertical Timeline */}
-        <div className="relative space-y-3 pl-4 before:absolute before:top-3 before:bottom-3 before:left-[7px] before:w-0.5 before:bg-gradient-to-b before:from-accent before:via-gold/60 before:to-line sm:pl-6 sm:before:left-[9px]">
+        {/* Quiet Editorial Accordion Chapters */}
+        <section className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
           {list.map((sec, idx) => {
+            const isOpen = Boolean(openIds[sec.id]) || (editMode && editingIndex === idx);
             const isEditing = editMode && Boolean(adminPin) && editingIndex === idx;
+            const preview = sec.body.split("\n")[0]?.replace(/^•\s*/, "") ?? "";
+            const nextItem = list[idx + 1];
+
             return (
-              <article
-                id={`story-${sec.id}`}
-                key={sec.id}
-                className="card-elevated relative scroll-mt-20 border border-line p-4 sm:p-5"
-              >
-                {/* Timeline Node */}
-                <span
-                  aria-hidden="true"
-                  className="absolute top-5 -left-[18px] grid size-3.5 place-items-center rounded-full bg-accent ring-4 ring-bg sm:-left-[23px] sm:size-4"
-                />
-
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex rounded-full bg-gold/20 px-2.5 py-0.5 text-[11px] font-bold text-gold ring-1 ring-gold/30">
-                      {sec.badge}
-                    </span>
-                    <span className="text-[11px] font-medium text-muted">
-                      प्रसंग {idx + 1} / {list.length}
-                    </span>
-                  </div>
-                </div>
-
-                <h3 className="mt-2 font-serif text-lg font-semibold leading-snug text-fg sm:text-xl">
-                  {sec.title}
-                </h3>
-
-                <div className="mt-3">{renderRichBody(sec.body)}</div>
-
-                {editMode && adminPin ? (
-                  <div className="mt-3.5 border-t border-line pt-3">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          disabled={busy || idx === 0}
-                          onClick={() => void persist(moveArrayItem(list, idx, -1))}
-                          className="grid size-8 place-items-center rounded-lg bg-surface-2 text-fg disabled:opacity-30"
-                          aria-label="ऊपर ले जाएँ"
-                        >
-                          <ArrowUp className="size-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busy || idx === list.length - 1}
-                          onClick={() => void persist(moveArrayItem(list, idx, 1))}
-                          className="grid size-8 place-items-center rounded-lg bg-surface-2 text-fg disabled:opacity-30"
-                          aria-label="नीचे ले जाएँ"
-                        >
-                          <ArrowDown className="size-3.5" />
-                        </button>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setEditingIndex(isEditing ? null : idx)}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-accent/18 px-2.5 text-xs font-medium text-accent"
-                        >
-                          <Pencil className="size-3.5" />
-                          <span>{isEditing ? "बंद" : "एडिट"}</span>
-                        </button>
-                        {list.length > 1 ? (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => {
-                              setEditingIndex(null);
-                              void persist(list.filter((_, sIdx) => sIdx !== idx));
-                            }}
-                            className="grid size-8 place-items-center rounded-lg bg-bad/15 text-bad"
-                            aria-label="हटाएँ"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
-                        ) : null}
-                      </div>
+              <article key={sec.id} id={`chapter-${sec.id}`} className="scroll-mt-20">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenIds((prev) => ({
+                      ...prev,
+                      [sec.id]: !isOpen,
+                    }))
+                  }
+                  className="flex w-full items-start justify-between gap-3 px-4 py-4 text-left transition-colors hover:bg-surface-2/40 sm:px-5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 text-xs text-muted">
+                      <span className="font-semibold tabular-nums text-accent">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{sec.badge}</span>
                     </div>
+                    <h2 className="mt-1 font-serif text-lg font-semibold leading-snug text-fg sm:text-xl">
+                      {sec.title}
+                    </h2>
+                    {!isOpen && preview ? (
+                      <p className="mt-1 line-clamp-1 text-xs text-muted sm:text-sm">{preview}</p>
+                    ) : null}
+                  </div>
+                  <span className="mt-2 grid size-8 shrink-0 place-items-center rounded-full text-muted">
+                    {isOpen ? (
+                      <ChevronUp className="size-4.5" />
+                    ) : (
+                      <ChevronDown className="size-4.5" />
+                    )}
+                  </span>
+                </button>
 
-                    {isEditing ? (
-                      <div className="mt-3 space-y-2">
-                        <input
-                          value={sec.badge}
-                          onChange={(e) =>
-                            setList(
-                              list.map((it, sIdx) =>
-                                sIdx === idx ? { ...it, badge: e.target.value } : it,
-                              ),
-                            )
-                          }
-                          placeholder="बैज"
-                          className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg ring-1 ring-line outline-none"
-                        />
-                        <input
-                          value={sec.title}
-                          onChange={(e) =>
-                            setList(
-                              list.map((it, sIdx) =>
-                                sIdx === idx ? { ...it, title: e.target.value } : it,
-                              ),
-                            )
-                          }
-                          placeholder="शीर्षक"
-                          className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg ring-1 ring-line outline-none"
-                        />
-                        <textarea
-                          rows={4}
-                          value={sec.body}
-                          onChange={(e) =>
-                            setList(
-                              list.map((it, sIdx) =>
-                                sIdx === idx ? { ...it, body: e.target.value } : it,
-                              ),
-                            )
-                          }
-                          placeholder="विवरण"
-                          className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg ring-1 ring-line outline-none"
-                        />
-                        <div className="flex justify-end">
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => {
-                              setEditingIndex(null);
-                              void persist(list);
-                            }}
-                            className="rounded-full bg-accent px-4 py-1.5 text-xs font-medium text-accent-fg"
-                          >
-                            {busy ? "सहेज रहे हैं…" : "सहेजें"}
-                          </button>
+                {isOpen ? (
+                  <div className="border-t border-line/60 px-4 pt-3.5 pb-5 sm:px-5">
+                    {renderEditorialBody(sec.body)}
+
+                    {nextItem && !editMode ? (
+                      <div className="mt-4 flex justify-end border-t border-line/50 pt-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenIds((prev) => ({
+                              ...prev,
+                              [sec.id]: false,
+                              [nextItem.id]: true,
+                            }));
+                            window.setTimeout(() => {
+                              document
+                                .getElementById(`chapter-${nextItem.id}`)
+                                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }, 60);
+                          }}
+                          className="text-xs font-medium text-accent hover:underline"
+                        >
+                          अगला: {nextItem.title} →
+                        </button>
+                      </div>
+                    ) : null}
+
+                    {editMode && adminPin ? (
+                      <div className="mt-4 border-t border-line pt-3">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={busy || idx === 0}
+                              onClick={() => void persist(moveArrayItem(list, idx, -1))}
+                              className="grid size-8 place-items-center rounded-lg bg-surface-2 text-fg disabled:opacity-30"
+                              aria-label="ऊपर ले जाएँ"
+                            >
+                              <ArrowUp className="size-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy || idx === list.length - 1}
+                              onClick={() => void persist(moveArrayItem(list, idx, 1))}
+                              className="grid size-8 place-items-center rounded-lg bg-surface-2 text-fg disabled:opacity-30"
+                              aria-label="नीचे ले जाएँ"
+                            >
+                              <ArrowDown className="size-3.5" />
+                            </button>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setEditingIndex(isEditing ? null : idx)}
+                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-accent/15 px-2.5 text-xs font-medium text-accent"
+                            >
+                              <Pencil className="size-3.5" />
+                              <span>{isEditing ? "बंद" : "एडिट"}</span>
+                            </button>
+                            {list.length > 1 ? (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => {
+                                  setEditingIndex(null);
+                                  void persist(list.filter((_, sIdx) => sIdx !== idx));
+                                }}
+                                className="grid size-8 place-items-center rounded-lg bg-bad/15 text-bad"
+                                aria-label="हटाएँ"
+                              >
+                                <Trash2 className="size-3.5" />
+                              </button>
+                            ) : null}
+                          </div>
                         </div>
+
+                        {isEditing ? (
+                          <div className="mt-3 space-y-2">
+                            <input
+                              value={sec.badge}
+                              onChange={(e) =>
+                                setList(
+                                  list.map((it, sIdx) =>
+                                    sIdx === idx ? { ...it, badge: e.target.value } : it,
+                                  ),
+                                )
+                              }
+                              placeholder="बैज"
+                              className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg ring-1 ring-line outline-none"
+                            />
+                            <input
+                              value={sec.title}
+                              onChange={(e) =>
+                                setList(
+                                  list.map((it, sIdx) =>
+                                    sIdx === idx ? { ...it, title: e.target.value } : it,
+                                  ),
+                                )
+                              }
+                              placeholder="शीर्षक"
+                              className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg ring-1 ring-line outline-none"
+                            />
+                            <textarea
+                              rows={5}
+                              value={sec.body}
+                              onChange={(e) =>
+                                setList(
+                                  list.map((it, sIdx) =>
+                                    sIdx === idx ? { ...it, body: e.target.value } : it,
+                                  ),
+                                )
+                              }
+                              placeholder="विवरण"
+                              className="w-full rounded-xl bg-surface-2 px-3 py-2 text-sm text-fg ring-1 ring-line outline-none"
+                            />
+                            <div className="flex justify-end">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => {
+                                  setEditingIndex(null);
+                                  void persist(list);
+                                }}
+                                className="rounded-full bg-accent px-4 py-1.5 text-xs font-medium text-accent-fg"
+                              >
+                                {busy ? "सहेज रहे हैं…" : "सहेजें"}
+                              </button>
+                            </div>
+                          </div>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>
@@ -538,7 +460,7 @@ function JivaniPage() {
               </article>
             );
           })}
-        </div>
+        </section>
 
         <DeveloperToolbar
           label={tab === "jivani" ? "गुरु जीवनी" : "बिश्नोई इतिहास"}
@@ -554,26 +476,21 @@ function JivaniPage() {
           errorMsg={saveError}
         />
 
-        {/* Quick Related Navigation */}
-        <div className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-4">
-          {[
-            { to: "/shabad" as const, icon: BookOpen, label: "शब्दवाणी" },
-            { to: "/niyam" as const, icon: ScrollText, label: "29 धर्म नियम" },
-            { to: "/dham" as const, icon: MapPin, label: "प्रमुख धाम" },
-            { to: "/aarti" as const, icon: Flame, label: "आरती व भजन" },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="card-elevated card-interactive flex flex-col items-center justify-center gap-1.5 border border-line p-3 text-center text-xs font-semibold text-fg"
-              >
-                <Icon className="size-4.5 text-accent" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          <Link
+            to="/shabad"
+            className="card-elevated card-interactive flex items-center justify-center gap-2 p-3.5 text-sm font-medium text-accent"
+          >
+            <BookOpen className="size-4" />
+            <span>शब्दवाणी पढ़ें</span>
+          </Link>
+          <Link
+            to="/dham"
+            className="card-elevated card-interactive flex items-center justify-center gap-2 p-3.5 text-sm font-medium text-fg"
+          >
+            <MapPin className="size-4 text-accent" />
+            <span>प्रमुख धाम</span>
+          </Link>
         </div>
       </div>
     </main>
