@@ -64,6 +64,32 @@ let syncInflight: Promise<boolean> | null = null;
 let lastSyncedAt = 0;
 const SYNC_COOLDOWN_MS = 30_000;
 
+function normalizeOmText(s: string): string {
+  return s
+    .replace(/ओउम्|ओउम/g, "ओ३म्")
+    .replace(/ॐ/g, "ओ३म्")
+    .replace(/(^|[\s।॥,("'\u2014\u2013-])ओं(?=$|[\s।॥,)"'\u2014\u2013-])/gm, "$1ओ३म्");
+}
+
+function normalizeCollectionBundle(bundle: SyncedCollectionBundle): SyncedCollectionBundle {
+  const nextOverrides: Record<string, PieceOverride> = {};
+  for (const [k, v] of Object.entries(bundle.overrides || {})) {
+    nextOverrides[k] = {
+      ...v,
+      title: typeof v.title === "string" ? normalizeOmText(v.title) : v.title,
+      text: typeof v.text === "string" ? normalizeOmText(v.text) : v.text,
+    };
+  }
+  const nextCustom = Array.isArray(bundle.customRows)
+    ? bundle.customRows.map((r) => ({
+        ...r,
+        title: typeof r.title === "string" ? normalizeOmText(r.title) : r.title,
+        text: typeof r.text === "string" ? normalizeOmText(r.text) : r.text,
+      }))
+    : [];
+  return { ...bundle, overrides: nextOverrides, customRows: nextCustom };
+}
+
 export function syncFromRemoteServer(force = false): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(false);
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
@@ -89,12 +115,19 @@ export function syncFromRemoteServer(force = false): Promise<boolean> {
       if (!payload || payload.ok === false) return false;
 
       if (Array.isArray(payload.shabadOverrides)) {
-        writeLocalJson(SHABAD_LS_KEY, payload.shabadOverrides);
+        writeLocalJson(
+          SHABAD_LS_KEY,
+          payload.shabadOverrides.map((s) => ({
+            ...s,
+            opening: typeof s.opening === "string" ? normalizeOmText(s.opening) : s.opening,
+            text: typeof s.text === "string" ? normalizeOmText(s.text) : s.text,
+          })),
+        );
       }
       if (payload.collections && typeof payload.collections === "object") {
         for (const [kind, bundle] of Object.entries(payload.collections)) {
           if (bundle) {
-            writeLocalJson(`${COLLECTION_LS_PREFIX}${kind}`, bundle);
+            writeLocalJson(`${COLLECTION_LS_PREFIX}${kind}`, normalizeCollectionBundle(bundle));
           }
         }
       }

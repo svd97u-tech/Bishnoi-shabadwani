@@ -40,12 +40,12 @@ export function applyThemeDom(theme: ThemeMode, brightness?: number): void {
   root.dataset.theme = theme;
 
   if (theme === "light") {
-    const bg = lerpRgb([236, 227, 213], [251, 248, 241], t);
-    const surface = lerpRgb([248, 243, 235], [255, 255, 253], t);
-    const surface2 = lerpRgb([224, 214, 198], [241, 235, 224], t);
-    const line = lerpRgb([200, 186, 166], [222, 210, 192], t);
-    const fg = lerpRgb([31, 22, 16], [28, 20, 14], t);
-    const muted = lerpRgb([100, 82, 68], [112, 93, 78], t);
+    const bg = lerpRgb([238, 233, 224], [251, 249, 246], t);
+    const surface = lerpRgb([252, 250, 247], [255, 255, 255], t);
+    const surface2 = lerpRgb([228, 222, 211], [243, 239, 232], t);
+    const line = lerpRgb([212, 204, 190], [231, 225, 214], t);
+    const fg = lerpRgb([26, 21, 17], [24, 19, 15], t);
+    const muted = lerpRgb([100, 88, 76], [112, 100, 89], t);
 
     root.style.setProperty("--color-bg", rgbCss(bg));
     root.style.setProperty("--color-surface", rgbCss(surface));
@@ -53,16 +53,16 @@ export function applyThemeDom(theme: ThemeMode, brightness?: number): void {
     root.style.setProperty("--color-line", rgbCss(line));
     root.style.setProperty("--color-fg", rgbCss(fg));
     root.style.setProperty("--color-muted", rgbCss(muted));
-    root.style.setProperty("--glass-bg", rgbaCss(bg, 0.90));
+    root.style.setProperty("--glass-bg", rgbaCss(bg, 0.88));
     root.style.setProperty("--surface-glass", rgbaCss(surface, 0.94));
-    root.style.setProperty("--dock-bg", "rgba(58, 34, 20, 0.88)");
+    root.style.setProperty("--dock-bg", "rgba(38, 26, 18, 0.90)");
   } else {
-    const bg = lerpRgb([14, 11, 10], [36, 29, 25], t);
-    const surface = lerpRgb([24, 19, 17], [50, 41, 35], t);
-    const surface2 = lerpRgb([35, 28, 24], [66, 53, 45], t);
-    const line = lerpRgb([54, 44, 39], [90, 74, 63], t);
-    const fg = lerpRgb([247, 241, 231], [255, 251, 244], t);
-    const muted = lerpRgb([172, 158, 146], [204, 190, 176], t);
+    const bg = lerpRgb([12, 11, 10], [32, 28, 25], t);
+    const surface = lerpRgb([21, 19, 17], [44, 39, 35], t);
+    const surface2 = lerpRgb([30, 27, 24], [58, 51, 45], t);
+    const line = lerpRgb([46, 41, 36], [78, 69, 61], t);
+    const fg = lerpRgb([246, 241, 234], [255, 252, 247], t);
+    const muted = lerpRgb([166, 156, 145], [198, 188, 176], t);
 
     root.style.setProperty("--color-bg", rgbCss(bg));
     root.style.setProperty("--color-surface", rgbCss(surface));
@@ -70,14 +70,14 @@ export function applyThemeDom(theme: ThemeMode, brightness?: number): void {
     root.style.setProperty("--color-line", rgbCss(line));
     root.style.setProperty("--color-fg", rgbCss(fg));
     root.style.setProperty("--color-muted", rgbCss(muted));
-    root.style.setProperty("--glass-bg", rgbaCss(bg, 0.86));
+    root.style.setProperty("--glass-bg", rgbaCss(bg, 0.84));
     root.style.setProperty("--surface-glass", rgbaCss(surface, 0.90));
-    root.style.setProperty("--dock-bg", "rgba(32, 23, 18, 0.86)");
+    root.style.setProperty("--dock-bg", "rgba(24, 21, 18, 0.88)");
   }
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", theme === "light" ? "#f4ece0" : "#171311");
+    meta.setAttribute("content", theme === "light" ? "#f7f4ee" : "#141210");
   }
 }
 

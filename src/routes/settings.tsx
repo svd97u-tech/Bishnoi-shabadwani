@@ -1,14 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Bookmark,
   Check,
   ChevronRight,
-  Clock,
   Code2,
   Compass,
   Copy,
   Download,
-  Flame,
   Globe,
   HandHeart,
   Heart,
@@ -20,7 +17,6 @@ import {
   Share2,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Sun,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -60,13 +56,6 @@ function SettingsPage() {
   const setTheme = useVault((s) => s.setTheme);
   const brightness = useVault((s) => s.brightness);
   const setBrightness = useVault((s) => s.setBrightness);
-  const favorites = useVault((s) => s.favorites);
-  const savedPieces = useVault((s) => s.savedPieces);
-  const havanAt = useVault((s) => s.havanAt);
-  const rounds = useVault((s) => s.rounds);
-  const jaap = useVault((s) => s.jaap);
-  const dhyanSessions = useVault((s) => s.dhyanSessions);
-  const dhyanMinutes = useVault((s) => s.dhyanMinutes);
   const hydrated = useHydrated();
 
   const [info, setInfo] = useState<SettingsInfo>(() =>
@@ -114,11 +103,6 @@ function SettingsPage() {
 
   const isLight = hydrated && theme === "light";
   const defaultThemeBrightness = isLight ? DEFAULT_LIGHT_BRIGHTNESS : DEFAULT_DARK_BRIGHTNESS;
-  const totalSaved = hydrated ? favorites.length + savedPieces.length : 0;
-  const havanCount = hydrated ? havanAt : 1;
-  const havanPct = Math.min(100, Math.round((havanCount / 120) * 100));
-  const currentBead = hydrated ? jaap % 108 : 0;
-  const beadPct = Math.min(100, Math.round((currentBead / 108) * 100));
 
   const handleShareApp = async () => {
     setShareMsg("");
@@ -150,102 +134,7 @@ function SettingsPage() {
       />
 
       <div className="space-y-4 px-3 pt-3 pb-8 sm:px-4 md:px-0">
-        {/* 1. Modern Sleek Spiritual Progress Overview */}
-        <section className="card-elevated relative overflow-hidden border border-gold/25 bg-gradient-to-br from-surface via-surface to-gold/6 p-3.5 sm:p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="grid size-7 place-items-center rounded-lg bg-accent/16 text-accent">
-                <Sparkles className="size-3.5" />
-              </span>
-              <h2 className="font-serif text-base font-semibold leading-tight text-fg sm:text-lg">
-                आपकी आध्यात्मिक प्रगति
-              </h2>
-            </div>
-            <span className="rounded-full bg-gold/14 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-gold ring-1 ring-gold/25">
-              {havanPct}% हवन · {hydrated ? rounds : 0} माला
-            </span>
-          </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
-            <Link
-              to="/path"
-              className="flex items-center gap-2.5 rounded-2xl border border-line/65 bg-surface-2/60 px-3 py-2.5 transition-all duration-150 hover:border-accent/45 hover:bg-surface-2 active:scale-[0.98]"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent/16 text-accent">
-                <Flame className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-1">
-                  <span className="truncate text-[11px] font-semibold text-fg">हवन पाठ</span>
-                  <span className="text-[10px] font-bold tabular-nums text-accent">
-                    {havanCount}/120
-                  </span>
-                </div>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#d4521c] via-[#ef8a3a] to-gold transition-[width] duration-300"
-                    style={{ width: `${Math.max(4, havanPct)}%` }}
-                  />
-                </div>
-              </div>
-            </Link>
-
-            <Link
-              to="/jaap"
-              className="flex items-center gap-2.5 rounded-2xl border border-line/65 bg-surface-2/60 px-3 py-2.5 transition-all duration-150 hover:border-gold/55 hover:bg-surface-2 active:scale-[0.98]"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-gold/16 text-gold">
-                <Sparkles className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-1">
-                  <span className="truncate text-[11px] font-semibold text-fg">जाप माला</span>
-                  <span className="text-[10px] font-bold tabular-nums text-gold">
-                    {hydrated ? rounds : 0} ({currentBead}/108)
-                  </span>
-                </div>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-gold to-accent transition-[width] duration-300"
-                    style={{ width: `${Math.max(5, beadPct)}%` }}
-                  />
-                </div>
-              </div>
-            </Link>
-
-            <Link
-              to="/jaap"
-              className="flex items-center gap-2.5 rounded-2xl border border-line/65 bg-surface-2/60 px-3 py-2.5 transition-all duration-150 hover:border-accent/45 hover:bg-surface-2 active:scale-[0.98]"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent/14 text-accent">
-                <Clock className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[11px] font-semibold text-fg">ध्यान साधना</p>
-                <p className="mt-0.5 text-[10px] font-medium tabular-nums text-muted">
-                  {hydrated ? dhyanSessions : 0} सत्र · {hydrated ? dhyanMinutes : 0} मि
-                </p>
-              </div>
-            </Link>
-
-            <Link
-              to="/saved"
-              className="flex items-center gap-2.5 rounded-2xl border border-line/65 bg-surface-2/60 px-3 py-2.5 transition-all duration-150 hover:border-accent/45 hover:bg-surface-2 active:scale-[0.98]"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold">
-                <Bookmark className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[11px] font-semibold text-fg">सहेजे पाठ</p>
-                <p className="mt-0.5 text-[10px] font-medium tabular-nums text-muted">
-                  {totalSaved} संग्रह
-                </p>
-              </div>
-            </Link>
-          </div>
-        </section>
-
-        {/* 2. Combined Developer Profile + Sahayog Hub + Share */}
+        {/* 1. Combined Developer Profile & Sahayog Hub */}
         <section className="card-elevated relative overflow-hidden border border-gold/25 bg-surface">
           <div
             aria-hidden="true"

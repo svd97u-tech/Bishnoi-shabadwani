@@ -1,4 +1,4 @@
-const CACHE_NAME = "bishnoi-shabadwani-v21";
+const CACHE_NAME = "bishnoi-shabadwani-v22";
 
 const PRECACHE_URLS = [
   "/",
