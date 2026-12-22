@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #141210;
-  --color-surface: #1e1b18;
-  --color-surface-2: #282420;
-  --color-fg: #f6f1ea;
-  --color-muted: #b0a69b;
-  --color-accent: #e87338;
-  --color-accent-fg: #180d07;
-  --color-line: #36302a;
-  --color-gold: #f0b35e;
-  --color-good: #4ade80;
-  --color-warn: #fbbf24;
-  --color-bad: #f87171;
+  --color-bg: #26221e;
+  --color-surface: #332e29;
+  --color-surface-2: #413b34;
+  --color-fg: #fbf7f0;
+  --color-muted: #d2c6b8;
+  --color-accent: #f28444;
+  --color-accent-fg: #1b0f08;
+  --color-line: #574e44;
+  --color-gold: #f6c46d;
+  --color-good: #5ee692;
+  --color-warn: #fcd34d;
+  --color-bad: #fca5a5;
   --font-sans: "Kohinoor Devanagari", "Mukta", "Noto Sans Devanagari", sans-serif;
   --font-serif: "Tiro Devanagari Hindi", "Kohinoor Devanagari", "Noto Serif Devanagari", serif;
   --radius-card: 1.35rem;
@@ -22,26 +22,26 @@
 
 :root {
   color-scheme: dark;
-  --glass-bg: rgba(20, 18, 16, 0.84);
-  --surface-glass: rgba(30, 27, 24, 0.90);
-  --dock-bg: rgba(24, 21, 18, 0.88);
-  --switcher-glass-bg: rgba(26, 22, 19, 0.54);
-  --switcher-glass-border: rgba(240, 179, 94, 0.22);
-  --switcher-glass-highlight: rgba(255, 248, 236, 0.12);
+  --glass-bg: rgba(38, 34, 30, 0.88);
+  --surface-glass: rgba(51, 46, 41, 0.94);
+  --dock-bg: rgba(42, 36, 31, 0.92);
+  --switcher-glass-bg: rgba(46, 40, 34, 0.62);
+  --switcher-glass-border: rgba(246, 196, 109, 0.28);
+  --switcher-glass-highlight: rgba(255, 248, 236, 0.16);
   --shadow-card:
-    inset 0 1px 0 rgba(255, 248, 236, 0.06),
-    0 0 0 1px rgba(255, 240, 214, 0.08),
-    0 12px 28px -16px rgba(0, 0, 0, 0.72);
-  --shadow-card-hover:
     inset 0 1px 0 rgba(255, 248, 236, 0.12),
-    0 0 0 1px rgba(232, 115, 56, 0.42),
-    0 16px 32px -14px rgba(0, 0, 0, 0.78);
+    0 0 0 1px rgba(255, 238, 208, 0.14),
+    0 12px 26px -14px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover:
+    inset 0 1px 0 rgba(255, 248, 236, 0.18),
+    0 0 0 1px rgba(242, 132, 68, 0.5),
+    0 16px 30px -14px rgba(0, 0, 0, 0.5);
   --shadow-dock:
-    inset 0 1px 0 rgba(255, 248, 232, 0.16),
-    0 0 0 1px rgba(240, 179, 94, 0.22),
-    0 16px 36px -10px rgba(0, 0, 0, 0.78);
+    inset 0 1px 0 rgba(255, 248, 232, 0.2),
+    0 0 0 1px rgba(246, 196, 109, 0.28),
+    0 16px 32px -10px rgba(0, 0, 0, 0.55);
   --ambient-top:
-    radial-gradient(80% 38% at 50% 0%, rgba(232, 115, 56, 0.1) 0%, rgba(240, 179, 94, 0.04) 50%, transparent 100%);
+    radial-gradient(85% 42% at 50% 0%, rgba(242, 132, 68, 0.14) 0%, rgba(246, 196, 109, 0.06) 50%, transparent 100%);
   --lattice-opacity: 0;
 }
 

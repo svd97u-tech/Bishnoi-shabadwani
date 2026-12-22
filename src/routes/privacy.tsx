@@ -77,22 +77,31 @@ function PrivacyPage() {
           })}
         </section>
 
-        {/* Unified Professional Disclaimer & Copyright Notice */}
-        <section className="card-elevated space-y-2 border border-gold/25 p-4 text-xs leading-relaxed text-muted sm:text-sm">
+        {/* Simple Clear Content & Copyright Notice */}
+        <section className="card-elevated space-y-3 border border-gold/30 p-4 text-xs leading-relaxed text-fg/90 sm:text-sm">
           <h3 className="font-serif text-base font-semibold text-fg">
-            अस्वीकरण एवं कॉपीराइट सूचना
+            सामग्री व कॉपीराइट सूचना
           </h3>
-          <p>
-            इस एप्लिकेशन में प्रस्तुत शब्दवाणी, मंत्र, आरती, भजन, साखियाँ एवं ऐतिहासिक सामग्री सार्वजनिक
-            डोमेन, पारंपरिक ग्रंथों तथा स्वैच्छिक सामुदायिक योगदान के माध्यम से संकलित की गई है। सामग्री की
-            शुद्धता बनाए रखने हेतु निरंतर प्रयास किया जाता है; यदि किसी पाठ में टंकण त्रुटि अथवा भिन्नता
-            प्रतीत हो, तो आपके सुझाव सादर आमंत्रित हैं।
-          </p>
-          <p>
-            यह मंच पूर्णतः निःशुल्क, विज्ञापन-मुक्त एवं गैर-व्यावसायिक है। किसी भी लेखक, प्रकाशक या संस्था
-            को किसी सामग्री पर आपत्ति होने पर कृपया सहयोग एवं संपर्क अनुभाग से संपर्क करें — उचित सत्यापन
-            के उपरांत तत्काल संशोधन या निष्कासन किया जाएगा।
-          </p>
+          <ul className="space-y-2.5">
+            <li className="flex items-start gap-2.5">
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold text-fg">सार्वजनिक व पारंपरिक स्रोत:</strong> इस ऐप की शब्दवाणी, मंत्र, आरती, भजन, साखियाँ और इतिहास पारंपरिक ग्रंथों, सार्वजनिक स्रोतों व समाज के सहयोग से जुटाए गए हैं।
+              </span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold text-fg">पूरी तरह निःशुल्क सेवा:</strong> यह मंच केवल धर्म-साहित्य की सेवा के लिए बनाया गया है — इसमें कोई विज्ञापन या व्यावसायिक कमाई का उद्देश्य नहीं है।
+              </span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold text-fg">सुधार या आपत्ति पर तुरंत कार्रवाई:</strong> शुद्धता का पूरा ध्यान रखा गया है; फिर भी कहीं कोई त्रुटि दिखे या किसी लेखक/संस्था को कोई आपत्ति हो, तो कृपया हमें बताएँ — उसे तुरंत सुधारा या हटाया जाएगा।
+              </span>
+            </li>
+          </ul>
         </section>
 
         {/* Additional Transparency Note */}

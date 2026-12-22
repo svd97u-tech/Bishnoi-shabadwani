@@ -17,7 +17,7 @@ export const Route = createRootRoute({
         content:
           "बिश्नोई शब्दवाणी — श्री गुरु जम्भेश्वर भगवान की 120 शब्दवाणी, आरती, भजन, 29 नियम, अमावस्या और जाप।",
       },
-      { name: "theme-color", content: "#f2ece0" },
+      { name: "theme-color", content: "#f7f4ee" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "बिश्नोई शब्दवाणी" },

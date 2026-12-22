@@ -29,7 +29,7 @@ function rgbaCss(c: [number, number, number], alpha: number): string {
 }
 
 export const DEFAULT_LIGHT_BRIGHTNESS = 65;
-export const DEFAULT_DARK_BRIGHTNESS = 55;
+export const DEFAULT_DARK_BRIGHTNESS = 65;
 
 export function applyThemeDom(theme: ThemeMode, brightness?: number): void {
   if (typeof document === "undefined") return;
@@ -57,12 +57,12 @@ export function applyThemeDom(theme: ThemeMode, brightness?: number): void {
     root.style.setProperty("--surface-glass", rgbaCss(surface, 0.94));
     root.style.setProperty("--dock-bg", "rgba(38, 26, 18, 0.90)");
   } else {
-    const bg = lerpRgb([12, 11, 10], [32, 28, 25], t);
-    const surface = lerpRgb([21, 19, 17], [44, 39, 35], t);
-    const surface2 = lerpRgb([30, 27, 24], [58, 51, 45], t);
-    const line = lerpRgb([46, 41, 36], [78, 69, 61], t);
-    const fg = lerpRgb([246, 241, 234], [255, 252, 247], t);
-    const muted = lerpRgb([166, 156, 145], [198, 188, 176], t);
+    const bg = lerpRgb([28, 25, 22], [58, 52, 46], t);
+    const surface = lerpRgb([40, 36, 31], [74, 66, 58], t);
+    const surface2 = lerpRgb([54, 48, 42], [90, 81, 71], t);
+    const line = lerpRgb([74, 67, 58], [116, 105, 93], t);
+    const fg = lerpRgb([249, 245, 239], [255, 253, 250], t);
+    const muted = lerpRgb([198, 187, 173], [224, 214, 202], t);
 
     root.style.setProperty("--color-bg", rgbCss(bg));
     root.style.setProperty("--color-surface", rgbCss(surface));
@@ -70,14 +70,14 @@ export function applyThemeDom(theme: ThemeMode, brightness?: number): void {
     root.style.setProperty("--color-line", rgbCss(line));
     root.style.setProperty("--color-fg", rgbCss(fg));
     root.style.setProperty("--color-muted", rgbCss(muted));
-    root.style.setProperty("--glass-bg", rgbaCss(bg, 0.84));
-    root.style.setProperty("--surface-glass", rgbaCss(surface, 0.90));
-    root.style.setProperty("--dock-bg", "rgba(24, 21, 18, 0.88)");
+    root.style.setProperty("--glass-bg", rgbaCss(bg, 0.88));
+    root.style.setProperty("--surface-glass", rgbaCss(surface, 0.94));
+    root.style.setProperty("--dock-bg", "rgba(42, 36, 31, 0.92)");
   }
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", theme === "light" ? "#f7f4ee" : "#141210");
+    meta.setAttribute("content", theme === "light" ? "#f7f4ee" : "#26221e");
   }
 }
 
@@ -293,12 +293,12 @@ export const useVault = create<Vault>()(
     {
       name: "bishnoi-shabadwani",
       skipHydration: true,
-      version: 5,
+      version: 6,
       migrate: (persisted, version) => {
         if (!persisted || typeof persisted !== "object") return persisted as Vault;
         const p = persisted as Partial<Vault>;
         const lightB = DEFAULT_LIGHT_BRIGHTNESS;
-        const darkB = DEFAULT_DARK_BRIGHTNESS;
+        const darkB = version < 6 ? DEFAULT_DARK_BRIGHTNESS : (p.darkBrightness ?? DEFAULT_DARK_BRIGHTNESS);
         const activeTheme: ThemeMode =
           version < 3 ? "light" : p.theme === "dark" ? "dark" : "light";
         return {

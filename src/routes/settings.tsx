@@ -235,7 +235,7 @@ function SettingsPage() {
               <div>
                 <p className="text-sm font-medium text-fg">रंग-रूप (थीम)</p>
                 <p className="text-[11px] text-muted">
-                  {isLight ? "सवेरा (सिल्क आइवरी) थीम सक्रिय" : "रात्रि (वॉर्म एस्प्रेसो डार्क) थीम सक्रिय"}
+                  {isLight ? "सवेरा (सिल्क आइवरी) थीम सक्रिय" : "रात्रि (सॉफ्ट चारकोल डार्क) थीम सक्रिय"}
                 </p>
               </div>
               <div className="inline-flex rounded-full bg-surface p-0.5 shadow-[0_0_0_1px_var(--color-line)]">
@@ -294,9 +294,9 @@ function SettingsPage() {
 
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {[
-                  { label: "गहरा (20%)", value: 20 },
-                  { label: "संतुलित (45%)", value: 45 },
-                  { label: "हल्का (65%)", value: 65 },
+                  { label: "गहरा (25%)", value: 25 },
+                  { label: "संतुलित (50%)", value: 50 },
+                  { label: "साफ़ (65%)", value: 65 },
                   { label: "उजला (90%)", value: 90 },
                 ].map((preset) => {
                   const active = (hydrated ? brightness : defaultThemeBrightness) === preset.value;
