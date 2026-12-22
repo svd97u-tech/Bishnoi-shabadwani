@@ -1,0 +1,14 @@
+.vercel
+.env*
+node_modules
+.tanstack
+.output
+.nitro
+dist
+dist-apk
+.local-db
+.node_modules.lock
+*.jks
+*.keystore
+capacitor-www/
+android/app/src/main/assets/public/

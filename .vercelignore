@@ -1,0 +1,8 @@
+node_modules
+.vercel
+.tanstack
+.local-db
+artifacts
+docs/screenshots
+.env
+.env.local
