@@ -4,7 +4,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useApkUpdater } from "@/lib/apk-updater";
 import { useAppBranding } from "@/lib/app-overrides";
 import { applyActiveFonts } from "@/lib/fonts";
-import { GlobalLiveTapEditor, GlobalTextOverrideApplier } from "@/lib/global-editor";
 import { isOfflineBundleOrigin } from "@/lib/remote-sync";
 import { applyThemeDom, useHydrated, useVault } from "@/lib/store";
 
@@ -291,9 +290,6 @@ export function Shell({ children }: { children: ReactNode }) {
       >
         {children}
       </div>
-
-      <GlobalTextOverrideApplier routeKey={path} />
-      <GlobalLiveTapEditor />
 
       {/* Balanced medium-height floating bottom navigation dock */}
       <nav

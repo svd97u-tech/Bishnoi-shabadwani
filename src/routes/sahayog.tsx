@@ -27,7 +27,6 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { invalidateCollectionCache } from "@/components/collection-views";
-import { DeveloperGlobalEditor } from "@/components/developer-global-editor";
 import { DeveloperMailComposer } from "@/components/developer-contact";
 import { useDeveloperPin } from "@/lib/admin";
 import {
@@ -83,7 +82,6 @@ const SITE_CONFIG_LABELS: Record<string, string> = {
   jivani_items: "गुरु जम्भेश्वर जीवनी",
   history_items: "बिश्नोई समाज इतिहास",
   shabad_saar_overrides: "शब्दवाणी सार / अर्थ",
-  global_text_overrides: "A–Z यूनिवर्सल टेक्स्ट बदलाव",
 };
 
 type FieldDiff = {
@@ -924,41 +922,31 @@ function SahayogPage() {
       </header>
 
       <div className="space-y-4 px-3.5 pt-3.5 sm:px-4">
-        {/* 4 Separate Compact Pillar Cards (cleanly spaced, non-overlapping) */}
-        <section aria-label="सेवा सिद्धांत" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {/* 4 Compact Value Pills */}
+        <section aria-label="सेवा सिद्धांत" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            { icon: Heart, title: "सदैव निःशुल्क", subtitle: "संपूर्ण वाणी निःशुल्क रहेगी।", tone: "text-accent bg-accent/12" },
-            { icon: Leaf, title: "विज्ञापन-मुक्त", subtitle: "शांतिपूर्ण, ध्यान-केंद्रित अनुभव।", tone: "text-good bg-good/12" },
-            { icon: Lock, title: "कोई बाध्यता नहीं", subtitle: "कोई सदस्यता या छिपा शुल्क नहीं।", tone: "text-gold bg-gold/15" },
-            { icon: Users, title: "साधकों हेतु", subtitle: "लाभ नहीं, सेवा भाव से निर्मित।", tone: "text-accent bg-accent/12" },
+            { icon: Heart, title: "सदैव निःशुल्क", tone: "text-rose-500 bg-rose-500/12" },
+            { icon: Leaf, title: "विज्ञापन-मुक्त", tone: "text-good bg-good/12" },
+            { icon: Lock, title: "कोई बाध्यता नहीं", tone: "text-gold bg-gold/15" },
+            { icon: Users, title: "सेवा भाव से", tone: "text-accent bg-accent/12" },
           ].map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="flex flex-col items-center rounded-2xl border border-line/75 bg-surface/85 px-2.5 py-3 text-center shadow-xs"
+                className="flex items-center justify-center gap-2 rounded-2xl border border-line/70 bg-surface/85 px-2.5 py-2.5 shadow-xs"
               >
-                <span className={`grid size-9 place-items-center rounded-full ${item.tone}`}>
-                  <Icon className="size-4" />
+                <span className={`grid size-7 shrink-0 place-items-center rounded-full ${item.tone}`}>
+                  <Icon className="size-3.5" />
                 </span>
-                <p className="mt-2 text-xs font-semibold text-fg">{item.title}</p>
-                <p className="mt-0.5 text-[10px] leading-snug text-muted">{item.subtitle}</p>
+                <p className="truncate text-[11px] font-semibold text-fg">{item.title}</p>
               </div>
             );
           })}
         </section>
 
-        {/* Clean Section Heading without repeating the intro copy */}
-        <div className="pt-0.5 text-center">
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg sm:text-sm">
-            <Leaf className="size-3.5 -scale-x-100 text-accent" aria-hidden="true" />
-            <span>चुनें कि आप कैसे सहयोग करना चाहते हैं</span>
-            <Leaf className="size-3.5 text-accent" aria-hidden="true" />
-          </p>
-        </div>
-
         {/* Stacked Support Tier Cards */}
-        <section aria-label="सहयोग विकल्प" className="space-y-3">
+        <section aria-label="सहयोग विकल्प" className="space-y-2.5">
           {supportTiers.map((tier) => {
             const Icon = tier.icon;
             const selected = upiPickerAmt === tier.amount;
@@ -1116,25 +1104,6 @@ function SahayogPage() {
             </p>
           ) : null}
         </section>
-
-        {/* Gentle Blessing Footer + Ornament Divider */}
-        <footer className="pt-2 text-center">
-          <div className="inline-flex items-center justify-center gap-2 text-xs leading-relaxed text-muted">
-            <Heart className="size-3.5 shrink-0 text-muted" aria-hidden="true" />
-            <p>
-              इस आध्यात्मिक यात्रा का हिस्सा बनने के लिए धन्यवाद।
-              <br />
-              आप सदैव शांत और आनंदित रहें।
-            </p>
-          </div>
-          <div className="mt-4 flex items-center gap-3">
-            <span className="h-px flex-1 bg-line/70" />
-            <span className="text-xs text-muted" aria-hidden="true">
-              ✦
-            </span>
-            <span className="h-px flex-1 bg-line/70" />
-          </div>
-        </footer>
 
         {/* Unified Suggestions, Share & Privacy Policy Card */}
         <section className="card-elevated divide-y divide-line/60 overflow-hidden rounded-2xl">
@@ -1415,8 +1384,6 @@ function SahayogPage() {
 
               {saveMsg ? <p className="text-xs text-good">{saveMsg}</p> : null}
               {saveError ? <p className="text-xs text-bad">{saveError}</p> : null}
-
-              {adminPin ? <DeveloperGlobalEditor /> : null}
 
               {/* Centralized Approve Changes Queue (Synced from Neon across all devices) */}
               <div className="space-y-2.5 rounded-xl border border-gold/30 bg-surface-2/65 p-3.5">
@@ -2092,6 +2059,26 @@ function SahayogPage() {
             </form>
           ) : null}
         </section>
+
+        {/* Single Clean Red-Heart Blessing Footer */}
+        <footer className="pt-3 text-center">
+          <Heart
+            className="mx-auto size-5 fill-rose-500 text-rose-500 drop-shadow-[0_2px_8px_rgba(244,63,94,0.35)]"
+            aria-hidden="true"
+          />
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            इस आध्यात्मिक यात्रा का हिस्सा बनने के लिए धन्यवाद।
+            <br />
+            आप सदैव शांत और आनंदित रहें।
+          </p>
+          <div className="mt-4 flex items-center gap-3">
+            <span className="h-px flex-1 bg-line/70" />
+            <span className="text-xs text-gold/80" aria-hidden="true">
+              ✦
+            </span>
+            <span className="h-px flex-1 bg-line/70" />
+          </div>
+        </footer>
       </div>
     </main>
   );

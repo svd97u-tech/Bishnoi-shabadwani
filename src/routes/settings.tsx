@@ -139,40 +139,40 @@ function SettingsPage() {
       />
 
       <div className="space-y-4 px-3 pt-3 pb-8 sm:px-4 md:px-0">
-        {/* 1. Compact Spiritual Progress Overview */}
-        <section className="card-elevated relative overflow-hidden border border-gold/25 bg-gradient-to-br from-surface via-surface to-gold/5 p-3.5">
+        {/* 1. Modern Sleek Spiritual Progress Overview */}
+        <section className="card-elevated relative overflow-hidden border border-gold/25 bg-gradient-to-br from-surface via-surface to-gold/6 p-3.5 sm:p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="grid size-7 place-items-center rounded-lg bg-accent/15 text-accent">
+              <span className="grid size-7 place-items-center rounded-lg bg-accent/16 text-accent">
                 <Sparkles className="size-3.5" />
               </span>
-              <h2 className="font-serif text-base font-medium leading-tight text-fg sm:text-lg">
+              <h2 className="font-serif text-base font-semibold leading-tight text-fg sm:text-lg">
                 आपकी आध्यात्मिक प्रगति
               </h2>
             </div>
-            <span className="text-[11px] font-medium tabular-nums text-muted">
+            <span className="rounded-full bg-gold/14 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-gold ring-1 ring-gold/25">
               {havanPct}% हवन · {hydrated ? rounds : 0} माला
             </span>
           </div>
 
-          <div className="mt-2.5 grid grid-cols-2 gap-2 md:grid-cols-4">
+          <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
             <Link
               to="/path"
-              className="flex items-center gap-2.5 rounded-xl border border-line/70 bg-surface-2/65 px-2.5 py-2 transition-colors hover:border-accent/45 active:scale-[0.98]"
+              className="flex items-center gap-2.5 rounded-2xl border border-line/65 bg-surface-2/60 px-3 py-2.5 transition-all duration-150 hover:border-accent/45 hover:bg-surface-2 active:scale-[0.98]"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent">
+              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent/16 text-accent">
                 <Flame className="size-4" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-1">
                   <span className="truncate text-[11px] font-semibold text-fg">हवन पाठ</span>
-                  <span className="text-[10px] font-semibold tabular-nums text-accent">
+                  <span className="text-[10px] font-bold tabular-nums text-accent">
                     {havanCount}/120
                   </span>
                 </div>
-                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface">
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#e57235] to-gold"
+                    className="h-full rounded-full bg-gradient-to-r from-[#d4521c] via-[#ef8a3a] to-gold transition-[width] duration-300"
                     style={{ width: `${Math.max(4, havanPct)}%` }}
                   />
                 </div>
@@ -181,21 +181,21 @@ function SettingsPage() {
 
             <Link
               to="/jaap"
-              className="flex items-center gap-2.5 rounded-xl border border-line/70 bg-surface-2/65 px-2.5 py-2 transition-colors hover:border-gold/55 active:scale-[0.98]"
+              className="flex items-center gap-2.5 rounded-2xl border border-line/65 bg-surface-2/60 px-3 py-2.5 transition-all duration-150 hover:border-gold/55 hover:bg-surface-2 active:scale-[0.98]"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-gold/16 text-gold">
+              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-gold/16 text-gold">
                 <Sparkles className="size-4" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-1">
                   <span className="truncate text-[11px] font-semibold text-fg">जाप माला</span>
-                  <span className="text-[10px] font-semibold tabular-nums text-gold">
+                  <span className="text-[10px] font-bold tabular-nums text-gold">
                     {hydrated ? rounds : 0} ({currentBead}/108)
                   </span>
                 </div>
-                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface">
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-gold to-accent"
+                    className="h-full rounded-full bg-gradient-to-r from-gold to-accent transition-[width] duration-300"
                     style={{ width: `${Math.max(5, beadPct)}%` }}
                   />
                 </div>
@@ -204,14 +204,14 @@ function SettingsPage() {
 
             <Link
               to="/jaap"
-              className="flex items-center gap-2.5 rounded-xl border border-line/70 bg-surface-2/65 px-2.5 py-2 transition-colors hover:border-accent/45 active:scale-[0.98]"
+              className="flex items-center gap-2.5 rounded-2xl border border-line/65 bg-surface-2/60 px-3 py-2.5 transition-all duration-150 hover:border-accent/45 hover:bg-surface-2 active:scale-[0.98]"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent/14 text-accent">
+              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent/14 text-accent">
                 <Clock className="size-4" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[11px] font-semibold text-fg">ध्यान साधना</p>
-                <p className="text-[10px] tabular-nums text-muted">
+                <p className="mt-0.5 text-[10px] font-medium tabular-nums text-muted">
                   {hydrated ? dhyanSessions : 0} सत्र · {hydrated ? dhyanMinutes : 0} मि
                 </p>
               </div>
@@ -219,82 +219,120 @@ function SettingsPage() {
 
             <Link
               to="/saved"
-              className="flex items-center gap-2.5 rounded-xl border border-line/70 bg-surface-2/65 px-2.5 py-2 transition-colors hover:border-accent/45 active:scale-[0.98]"
+              className="flex items-center gap-2.5 rounded-2xl border border-line/65 bg-surface-2/60 px-3 py-2.5 transition-all duration-150 hover:border-accent/45 hover:bg-surface-2 active:scale-[0.98]"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-gold/15 text-gold">
+              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold">
                 <Bookmark className="size-4" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[11px] font-semibold text-fg">सहेजे पाठ</p>
-                <p className="text-[10px] tabular-nums text-muted">{totalSaved} संग्रह</p>
+                <p className="mt-0.5 text-[10px] font-medium tabular-nums text-muted">
+                  {totalSaved} संग्रह
+                </p>
               </div>
             </Link>
           </div>
         </section>
 
-        {/* 2. Quick Actions: Sahayog & Developer Mode + Share App */}
-        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-[1.55fr_1fr]">
-          <Link
-            to="/sahayog"
-            className="card-interactive relative flex items-center overflow-hidden rounded-2xl px-4 py-3.5 text-white shadow-[0_14px_28px_-14px_rgba(196,81,26,0.48)]"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle at 92% 14%, rgba(242, 193, 78, 0.36), transparent 46%), linear-gradient(135deg, #cf561d 0%, #832712 100%)",
-            }}
-          >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-2 -bottom-3 select-none font-serif text-5xl leading-none text-white/12"
-            >
-              ओ३म्
-            </span>
-            <div className="relative flex w-full items-center justify-between gap-2.5">
+        {/* 2. Combined Developer Profile + Sahayog Hub + Share */}
+        <section className="card-elevated relative overflow-hidden border border-gold/25 bg-surface">
+          <div
+            aria-hidden="true"
+            className="h-1.5 w-full bg-gradient-to-r from-[#d4521c] via-[#f4b961] to-[#a93811]"
+          />
+          <div className="space-y-3 p-3.5 sm:p-4">
+            <div className="flex items-start justify-between gap-2.5">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/16 text-[#ffd670] ring-1 ring-white/25 backdrop-blur-md">
-                  <HandHeart className="size-5" />
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#e57235]/20 via-accent/15 to-gold/20 text-accent ring-1 ring-gold/30">
+                  <Code2 className="size-5" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="font-serif text-lg leading-tight text-white">
-                    सहयोग व डेवलपर पेज
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold tracking-wide text-accent uppercase">
+                      डेवलपर परिचय एवं सहयोग
+                    </span>
+                    <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-gold">
+                      v{APP_BUILD_VERSION}
+                    </span>
+                  </div>
+                  <h2 className="mt-0.5 truncate font-serif text-lg font-semibold leading-tight text-fg sm:text-xl">
+                    {info.developerName}
                   </h2>
-                  <p className="mt-0.5 truncate text-[11px] text-white/90">
-                    सेवा-सहयोग, सुझाव, A–Z एडिट व अप्रूवल
-                  </p>
+                  <p className="truncate text-[11px] text-muted">{info.developerRole}</p>
                 </div>
               </div>
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/18 text-white ring-1 ring-white/25">
-                <ChevronRight className="size-4" />
-              </span>
-            </div>
-          </Link>
 
-          <section className="card-elevated flex flex-col justify-center p-3.5">
-            <div className="flex items-center justify-between gap-2.5">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">
-                  <Share2 className="size-4" />
+              {info.developerPlace ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-[10px] font-medium text-fg ring-1 ring-line/70">
+                  <MapPin className="size-3 text-accent" />
+                  <span>{info.developerPlace}</span>
                 </span>
-                <div className="min-w-0">
-                  <h2 className="truncate font-serif text-base font-medium text-fg">
-                    ऐप साझा करें
-                  </h2>
-                  <p className="truncate text-[11px] text-muted">
-                    परिवार व सत्संग समूह में भेजें
-                  </p>
-                </div>
+              ) : null}
+            </div>
+
+            <p className="rounded-xl bg-surface-2/60 px-3 py-2.5 text-xs leading-relaxed text-fg/90 ring-1 ring-line/55 sm:text-sm">
+              {info.developerBio}
+            </p>
+
+            {(isValidEmailAddress(info.developerEmail) || info.developerWebsite.trim()) ? (
+              <div className="flex flex-wrap gap-1.5">
+                {isValidEmailAddress(info.developerEmail) ? (
+                  <a
+                    href={`mailto:${info.developerEmail.trim()}`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-[11px] font-medium text-fg ring-1 ring-line hover:bg-line"
+                  >
+                    <Mail className="size-3 text-accent" />
+                    <span>{info.developerEmail.trim()}</span>
+                  </a>
+                ) : null}
+                {info.developerWebsite.trim() ? (
+                  <a
+                    href={info.developerWebsite.trim()}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-[11px] font-medium text-fg ring-1 ring-line hover:bg-line"
+                  >
+                    <Globe className="size-3 text-accent" />
+                    <span>वेबसाइट</span>
+                  </a>
+                ) : null}
               </div>
+            ) : null}
+
+            <div className="grid grid-cols-1 gap-2 border-t border-line/60 pt-3 sm:grid-cols-[1fr_auto]">
+              <Link
+                to="/sahayog"
+                className="card-interactive relative flex items-center justify-between gap-2.5 overflow-hidden rounded-xl px-4 py-2.5 text-white shadow-[0_10px_22px_-12px_rgba(196,81,26,0.5)]"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(circle at 92% 14%, rgba(244, 185, 97, 0.36), transparent 48%), linear-gradient(135deg, #cf561d 0%, #832712 100%)",
+                }}
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <HandHeart className="size-4.5 shrink-0 text-[#ffd984]" />
+                  <div className="min-w-0">
+                    <p className="truncate font-serif text-sm font-semibold leading-tight text-white sm:text-base">
+                      सहयोग व डेवलपर पेज
+                    </p>
+                    <p className="truncate text-[10px] text-white/85">
+                      सेवा-सहयोग, सुझाव, संपादन व अप्रूवल
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="size-4 shrink-0 text-white/90" />
+              </Link>
+
               <button
                 type="button"
                 onClick={() => void handleShareApp()}
-                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-accent-fg shadow-xs transition-transform active:scale-95"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-4 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-all hover:bg-line active:scale-95"
               >
-                {shareMsg ? <Check className="size-3.5" /> : <Share2 className="size-3.5" />}
-                <span>{shareMsg ? "शेयर हुआ" : "शेयर"}</span>
+                {shareMsg ? <Check className="size-4 text-good" /> : <Share2 className="size-4 text-accent" />}
+                <span>{shareMsg ? "शेयर हुआ ✓" : "ऐप शेयर करें"}</span>
               </button>
             </div>
-            {shareMsg ? <p className="mt-1.5 text-[11px] font-medium text-good">{shareMsg}</p> : null}
-          </section>
-        </div>
+          </div>
+        </section>
 
         {/* 3. Appearance & Reading Preferences */}
         <section className="space-y-2">
@@ -302,12 +340,11 @@ function SettingsPage() {
             रंग-रूप व पठन
           </h2>
           <div className="card-elevated space-y-2.5 p-3.5 sm:p-4">
-            {/* Theme Selector: Explicit Dark vs Light */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-2/70 px-3 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-2/65 px-3 py-2.5">
               <div>
                 <p className="text-sm font-medium text-fg">रंग-रूप (थीम)</p>
                 <p className="text-[11px] text-muted">
-                  {isLight ? "सवेरा (सिल्क आइवरी) थीम सक्रिय" : "रात्रि (ऑब्सिडियन डार्क) थीम सक्रिय"}
+                  {isLight ? "सवेरा (सिल्क आइवरी) थीम सक्रिय" : "रात्रि (वॉर्म एस्प्रेसो डार्क) थीम सक्रिय"}
                 </p>
               </div>
               <div className="inline-flex rounded-full bg-surface p-0.5 shadow-[0_0_0_1px_var(--color-line)]">
@@ -316,9 +353,7 @@ function SettingsPage() {
                   onClick={() => setTheme("dark")}
                   aria-pressed={!isLight}
                   className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-all ${
-                    !isLight
-                      ? "bg-accent text-accent-fg shadow-xs"
-                      : "text-muted hover:text-fg"
+                    !isLight ? "bg-accent text-accent-fg shadow-xs" : "text-muted hover:text-fg"
                   }`}
                 >
                   <Moon className="size-3.5" />
@@ -329,9 +364,7 @@ function SettingsPage() {
                   onClick={() => setTheme("light")}
                   aria-pressed={isLight}
                   className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-all ${
-                    isLight
-                      ? "bg-accent text-accent-fg shadow-xs"
-                      : "text-muted hover:text-fg"
+                    isLight ? "bg-accent text-accent-fg shadow-xs" : "text-muted hover:text-fg"
                   }`}
                 >
                   <Sun className="size-3.5" />
@@ -340,16 +373,15 @@ function SettingsPage() {
               </div>
             </div>
 
-            {/* Brightness / Darkness Fine Control */}
-            <div className="rounded-xl bg-surface-2/70 px-3 py-2.5">
+            <div className="rounded-xl bg-surface-2/65 px-3 py-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-medium text-fg">रंग की ब्राइटनेस व डार्कनेस</p>
+                  <p className="text-sm font-medium text-fg">ब्राइटनेस व डार्कनेस</p>
                   <p className="text-[11px] text-muted">
-                    अपनी आँखों के आराम के अनुसार रंग गहरा या हल्का करें
+                    आँखों के आराम के अनुसार रंग गहरा या हल्का करें
                   </p>
                 </div>
-                <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-semibold tabular-nums text-accent shadow-[0_0_0_1px_var(--color-line)]">
+                <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold tabular-nums text-accent ring-1 ring-line">
                   {hydrated ? brightness : defaultThemeBrightness}%
                 </span>
               </div>
@@ -366,7 +398,7 @@ function SettingsPage() {
                   aria-label="रंग की ब्राइटनेस और डार्कनेस"
                   className="h-1.5 flex-1 cursor-pointer accent-[var(--color-accent)]"
                 />
-                <span className="text-[11px] font-medium text-muted">हल्का / उजला</span>
+                <span className="text-[11px] font-medium text-muted">उजला</span>
               </div>
 
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -382,10 +414,10 @@ function SettingsPage() {
                       key={preset.value}
                       type="button"
                       onClick={() => setBrightness(preset.value)}
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all ${
                         active
                           ? "bg-accent text-accent-fg shadow-xs"
-                          : "bg-surface text-muted shadow-[0_0_0_1px_var(--color-line)] hover:text-fg"
+                          : "bg-surface text-muted ring-1 ring-line hover:text-fg"
                       }`}
                     >
                       {preset.label}
@@ -399,54 +431,66 @@ function SettingsPage() {
           </div>
         </section>
 
-        {/* 4. App Download & Updates */}
+        {/* 4. Refined App Download & Update Section */}
         <section className="space-y-2">
-          <h2 className="px-1 text-[11px] font-semibold tracking-wide text-muted uppercase">
-            ऐप डाउनलोड व अपडेट
-          </h2>
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-[11px] font-semibold tracking-wide text-muted uppercase">
+              ऐप डाउनलोड व अपडेट
+            </h2>
+            <button
+              type="button"
+              disabled={apkChecking || apkDownloading}
+              onClick={() => void checkApkNow()}
+              className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-0.5 text-[10px] font-medium text-muted ring-1 ring-line transition-colors hover:text-fg disabled:opacity-50"
+            >
+              <RefreshCw className={`size-3 ${apkChecking ? "animate-spin" : ""}`} />
+              <span>{apkChecking ? "जांच…" : "अपडेट जांचें"}</span>
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-            {/* Android App Card */}
-            <div className="card-elevated flex flex-col justify-between gap-2.5 border border-accent/25 bg-gradient-to-br from-accent/8 via-surface to-surface p-3.5 sm:p-4">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
+            {/* Android APK Card */}
+            <div className="card-elevated flex flex-col justify-between gap-3 border border-accent/25 bg-gradient-to-br from-accent/10 via-surface to-surface p-4">
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/18 text-accent">
-                      <Smartphone className="size-4.5" />
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent/18 text-accent ring-1 ring-accent/25">
+                      <Smartphone className="size-5" />
                     </span>
                     <div className="min-w-0">
                       <h3 className="truncate font-serif text-base font-semibold text-fg">
                         Android ऐप (APK)
                       </h3>
-                      <p className="text-[11px] text-muted">सीधे इन-ऐप अपडेट सुविधा</p>
+                      <p className="text-[11px] text-muted">
+                        सीधे इन-ऐप डाउनलोड व इंस्टॉल
+                      </p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    disabled={apkChecking || apkDownloading}
-                    onClick={() => void checkApkNow()}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-[10px] font-medium text-muted ring-1 ring-line hover:text-fg disabled:opacity-50"
-                  >
-                    <RefreshCw className={`size-3 ${apkChecking ? "animate-spin" : ""}`} />
-                    <span>{apkChecking ? "जांच…" : "जांचें"}</span>
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                  <span className="rounded-full bg-surface-2 px-2 py-0.5 font-medium tabular-nums text-fg ring-1 ring-line">
-                    {installedApp.isNative ? "इंस्टॉल्ड:" : "वर्ज़न:"}{" "}
-                    <strong className="text-accent">v{installedApp.versionName}</strong>
-                  </span>
-                  <span className="rounded-full bg-accent/15 px-2 py-0.5 font-medium tabular-nums text-accent">
-                    नवीनतम: {apkRelease.tag}
-                    {apkRelease.sizeMb ? ` · ${apkRelease.sizeMb}` : ""}
-                  </span>
                   <span
-                    className={`rounded-full px-2 py-0.5 font-medium ${
-                      hasUpdate ? "bg-gold/18 text-gold" : "bg-good/15 text-good"
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      hasUpdate
+                        ? "bg-gold/18 text-gold ring-1 ring-gold/30"
+                        : "bg-good/14 text-good ring-1 ring-good/25"
                     }`}
                   >
-                    {hasUpdate ? "नया अपडेट उपलब्ध" : "अप-टू-डेट ✓"}
+                    {hasUpdate ? "अपडेट उपलब्ध" : "नवीनतम"}
                   </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-surface-2/65 p-2 text-center text-[11px] ring-1 ring-line/55">
+                  <div>
+                    <p className="text-[10px] text-muted">
+                      {installedApp.isNative ? "इंस्टॉल्ड" : "वर्ज़न"}
+                    </p>
+                    <p className="font-bold tabular-nums text-fg">v{installedApp.versionName}</p>
+                  </div>
+                  <div className="border-l border-line/70">
+                    <p className="text-[10px] text-muted">नवीनतम</p>
+                    <p className="font-bold tabular-nums text-accent">
+                      {apkRelease.tag}
+                      {apkRelease.sizeMb ? ` · ${apkRelease.sizeMb}` : ""}
+                    </p>
+                  </div>
                 </div>
 
                 {apkProgress !== null ? (
@@ -457,7 +501,7 @@ function SettingsPage() {
                         style={{ width: `${apkProgress}%` }}
                       />
                     </div>
-                    <p className="text-right text-[10px] font-medium tabular-nums text-muted">
+                    <p className="text-right text-[10px] font-semibold tabular-nums text-accent">
                       {apkProgress}%
                     </p>
                   </div>
@@ -470,7 +514,7 @@ function SettingsPage() {
                     type="button"
                     disabled={apkDownloading}
                     onClick={() => void startApkDownload()}
-                    className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-accent-fg shadow-xs transition-transform active:scale-[0.98] disabled:opacity-60"
+                    className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-accent-fg shadow-xs transition-all active:scale-[0.98] disabled:opacity-60"
                   >
                     <Download className="size-3.5" />
                     <span>
@@ -479,14 +523,14 @@ function SettingsPage() {
                           ? `डाउनलोड… ${apkProgress}%`
                           : "डाउनलोड हो रहा है…"
                         : hasUpdate
-                          ? `ऐप को अपडेट करें (${apkRelease.tag})`
-                          : `Android APK डाउनलोड करें (${apkRelease.tag})`}
+                          ? `ऐप अपडेट करें (${apkRelease.tag})`
+                          : `APK डाउनलोड करें (${apkRelease.tag})`}
                     </span>
                   </button>
                 ) : (
-                  <div className="flex items-center justify-center gap-1.5 rounded-xl bg-good/12 px-3 py-2 text-xs font-semibold text-good ring-1 ring-good/25">
+                  <div className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-good/12 px-3 py-2 text-xs font-semibold text-good ring-1 ring-good/25">
                     <Check className="size-3.5" />
-                    <span>ऐप नवीनतम संस्करण (v{installedApp.versionName}) पर अप-टू-डेट है</span>
+                    <span>आप नवीनतम संस्करण पर हैं</span>
                   </div>
                 )}
                 {apkStatus ? <p className="text-[11px] font-medium text-good">{apkStatus}</p> : null}
@@ -494,34 +538,37 @@ function SettingsPage() {
               </div>
             </div>
 
-            {/* iOS Safari Add to Home Screen Card */}
-            <div className="card-elevated flex flex-col justify-between gap-2.5 border border-gold/25 bg-gradient-to-br from-gold/8 via-surface to-surface p-3.5 sm:p-4">
-              <div className="space-y-2">
+            {/* iOS Safari App Card */}
+            <div className="card-elevated flex flex-col justify-between gap-3 border border-gold/25 bg-gradient-to-br from-gold/10 via-surface to-surface p-4">
+              <div className="space-y-2.5">
                 <div className="flex items-center gap-2.5">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gold/18 text-gold">
-                    <Compass className="size-4.5" />
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold/18 text-gold ring-1 ring-gold/25">
+                    <Compass className="size-5" />
                   </span>
                   <div className="min-w-0">
                     <h3 className="truncate font-serif text-base font-semibold text-fg">
-                      iOS / iPhone पर ऐप चलाएँ
+                      iPhone / iPad (iOS)
                     </h3>
-                    <p className="text-[11px] text-muted">Safari द्वारा बिना APK के होम स्क्रीन ऐप</p>
+                    <p className="text-[11px] text-muted">Safari से होम स्क्रीन पर जोड़ें</p>
                   </div>
                 </div>
 
-                <ol className="space-y-1 rounded-xl bg-surface-2/70 p-2.5 text-[11px] leading-relaxed text-fg/90 ring-1 ring-line/60">
-                  <li>
-                    <strong className="text-accent">1.</strong> iPhone के <strong>Safari</strong> में{" "}
-                    <span className="font-mono text-[10px] text-gold">bishnoi-shabadwani.vercel.app</span> खोलें।
-                  </li>
-                  <li>
-                    <strong className="text-accent">2.</strong> नीचे मध्य में <strong>Share (⬆️)</strong> पर टैप करें।
-                  </li>
-                  <li>
+                <div className="space-y-1.5 rounded-xl bg-surface-2/65 p-2.5 text-[11px] leading-snug text-fg/90 ring-1 ring-line/55">
+                  <p>
+                    <strong className="text-accent">1.</strong> Safari में{" "}
+                    <span className="font-mono text-[10px] text-gold">
+                      bishnoi-shabadwani.vercel.app
+                    </span>{" "}
+                    खोलें।
+                  </p>
+                  <p>
+                    <strong className="text-accent">2.</strong> नीचे <strong>Share</strong> बटन दबाएँ।
+                  </p>
+                  <p>
                     <strong className="text-accent">3.</strong>{" "}
                     <strong>&quot;Add to Home Screen&quot;</strong> चुनें।
-                  </li>
-                </ol>
+                  </p>
+                </div>
               </div>
 
               <button
@@ -535,89 +582,27 @@ function SettingsPage() {
                     })
                     .catch(() => undefined);
                 }}
-                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-3.5 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-colors hover:bg-line active:scale-[0.98]"
+                className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-surface-2 px-4 py-2 text-xs font-semibold text-fg ring-1 ring-line transition-all hover:bg-line active:scale-[0.98]"
               >
-                {iosCopied ? <Check className="size-3.5 text-good" /> : <Copy className="size-3.5 text-accent" />}
-                <span>{iosCopied ? "Safari लिंक कॉपी हुआ ✓" : "Safari के लिए लिंक कॉपी करें"}</span>
+                {iosCopied ? (
+                  <Check className="size-3.5 text-good" />
+                ) : (
+                  <Copy className="size-3.5 text-accent" />
+                )}
+                <span>{iosCopied ? "लिंक कॉपी हुआ ✓" : "Safari लिंक कॉपी करें"}</span>
               </button>
             </div>
           </div>
         </section>
 
-        {/* 5. Developer Bio + Unified Legal / Info Section */}
+        {/* 5. Unified Disclaimer (Merged) + Privacy Policy */}
         <section className="space-y-2">
           <h2 className="px-1 text-[11px] font-semibold tracking-wide text-muted uppercase">
-            परिचय व नीतियाँ
+            अस्वीकरण एवं गोपनीयता
           </h2>
 
-          <div className="card-elevated relative overflow-hidden border border-gold/25 bg-surface">
-            <div
-              aria-hidden="true"
-              className="h-1.5 w-full bg-gradient-to-r from-[#e57235] via-[#f0ba58] to-[#b83f16]"
-            />
-            <div className="p-3.5 sm:p-4">
-              <div className="flex items-start justify-between gap-2.5">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#e57235]/20 via-accent/15 to-gold/20 text-accent ring-1 ring-gold/30">
-                    <Code2 className="size-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] font-bold tracking-wide text-accent uppercase">
-                        डेवलपर परिचय
-                      </span>
-                      <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-semibold text-gold">
-                        v{APP_BUILD_VERSION}
-                      </span>
-                    </div>
-                    <h3 className="mt-0.5 truncate font-serif text-lg font-semibold leading-tight text-fg sm:text-xl">
-                      {info.developerName}
-                    </h3>
-                    <p className="truncate text-[11px] text-muted">{info.developerRole}</p>
-                  </div>
-                </div>
-
-                {info.developerPlace ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-[10px] font-medium text-fg ring-1 ring-line/70">
-                    <MapPin className="size-3 text-accent" />
-                    <span>{info.developerPlace}</span>
-                  </span>
-                ) : null}
-              </div>
-
-              <p className="mt-2.5 rounded-xl bg-surface-2/65 px-3 py-2.5 text-xs leading-relaxed text-fg/90 ring-1 ring-line/60 sm:text-sm">
-                {info.developerBio}
-              </p>
-
-              {(isValidEmailAddress(info.developerEmail) || info.developerWebsite.trim()) ? (
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {isValidEmailAddress(info.developerEmail) ? (
-                    <a
-                      href={`mailto:${info.developerEmail.trim()}`}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-[11px] font-medium text-fg ring-1 ring-line hover:bg-line"
-                    >
-                      <Mail className="size-3 text-accent" />
-                      <span>{info.developerEmail.trim()}</span>
-                    </a>
-                  ) : null}
-                  {info.developerWebsite.trim() ? (
-                    <a
-                      href={info.developerWebsite.trim()}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-[11px] font-medium text-fg ring-1 ring-line hover:bg-line"
-                    >
-                      <Globe className="size-3 text-accent" />
-                      <span>वेबसाइट</span>
-                    </a>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          </div>
-
           <div className="card-elevated divide-y divide-line/60 overflow-hidden border border-line/70">
-            <div className="flex items-start gap-2.5 p-3.5">
+            <div className="flex items-start gap-3 p-3.5 sm:p-4">
               <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-gold/18 text-gold">
                 <Info className="size-4" />
               </span>
@@ -626,36 +611,28 @@ function SettingsPage() {
                   {branding.disclaimerTitle}
                 </h3>
                 <p className="text-[11px] leading-relaxed text-muted sm:text-xs">
-                  {branding.disclaimerBody}
+                  {branding.disclaimerBody}{" "}
+                  <Link
+                    to="/sahayog"
+                    className="font-semibold text-accent underline underline-offset-2"
+                  >
+                    संपर्क करें
+                  </Link>
                 </p>
               </div>
             </div>
 
-            <div className="bg-surface-2/35 p-3.5 text-[11px] leading-relaxed">
-              <p className="font-semibold text-accent">कॉपीराइट व श्रेय अस्वीकरण (Copyright Disclaimer)</p>
-              <p className="mt-0.5 text-muted">
-                इस ऐप में प्रस्तुत समस्त वाणी, मंत्र, आरती, भजन, साखियाँ व साहित्य पब्लिक डोमेन, पारंपरिक स्रोतों
-                एवं स्वैच्छिक योगदान पर आधारित हैं। हमारा उद्देश्य इन पवित्र ग्रंथों से किसी भी प्रकार का
-                व्यावसायिक लाभ कमाना नहीं है; यह सेवा पूर्णतः निःशुल्क, धर्म-प्रचार व व्यक्तिगत अध्ययन हेतु है।
-                यदि किसी लेखक, प्रकाशक या संस्था को किसी सामग्री पर कोई आपत्ति हो, तो कृपया{" "}
-                <Link to="/sahayog" className="font-semibold text-accent underline underline-offset-2">
-                  यहाँ संपर्क करें
-                </Link>{" "}
-                — तुरंत उचित कार्रवाई की जाएगी।
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between gap-2.5 p-3.5">
-              <div className="flex items-start gap-2.5">
+            <div className="flex items-center justify-between gap-2.5 p-3.5 sm:px-4">
+              <div className="flex items-center gap-3">
                 <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-good/15 text-good">
                   <ShieldCheck className="size-4" />
                 </span>
                 <div>
-                  <h3 className="font-serif text-sm font-semibold text-fg sm:text-base">
+                  <h3 className="font-serif text-sm font-semibold text-fg">
                     गोपनीयता नीति (Privacy Policy)
                   </h3>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-                    कोई व्यक्तिगत डेटा एकत्र या थर्ड-पार्टी के साथ साझा नहीं किया जाता।
+                  <p className="text-[11px] text-muted">
+                    कोई व्यक्तिगत डेटा संग्रह या थर्ड-पार्टी शेयरिंग नहीं।
                   </p>
                 </div>
               </div>
@@ -670,19 +647,20 @@ function SettingsPage() {
           </div>
         </section>
 
-        {/* Gentle Blessing Footer + Ornament Divider */}
-        <footer className="pt-2 text-center">
-          <div className="inline-flex items-center justify-center gap-2 text-xs leading-relaxed text-muted">
-            <Heart className="size-3.5 shrink-0 text-muted" aria-hidden="true" />
-            <p>
-              इस आध्यात्मिक यात्रा का हिस्सा बनने के लिए धन्यवाद।
-              <br />
-              आप सदैव शांत और आनंदित रहें।
-            </p>
-          </div>
+        {/* Centered Red Heart Blessing Footer */}
+        <footer className="pt-3 text-center">
+          <Heart
+            className="mx-auto size-5 fill-rose-500 text-rose-500 drop-shadow-[0_2px_8px_rgba(244,63,94,0.35)]"
+            aria-hidden="true"
+          />
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            इस आध्यात्मिक यात्रा का हिस्सा बनने के लिए धन्यवाद।
+            <br />
+            आप सदैव शांत और आनंदित रहें।
+          </p>
           <div className="mt-4 flex items-center gap-3">
             <span className="h-px flex-1 bg-line/70" />
-            <span className="text-xs text-muted" aria-hidden="true">
+            <span className="text-xs text-gold/80" aria-hidden="true">
               ✦
             </span>
             <span className="h-px flex-1 bg-line/70" />

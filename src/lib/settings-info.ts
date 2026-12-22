@@ -24,7 +24,7 @@ export type SettingsInfo = {
 };
 
 export const SETTINGS_INFO_KEY = "about_sahayog_info";
-export const APP_BUILD_VERSION = "1.1.8";
+export const APP_BUILD_VERSION = "1.1.9";
 
 export const DEFAULT_SUPPORT_TIERS: SupportTierConfig[] = [
   {

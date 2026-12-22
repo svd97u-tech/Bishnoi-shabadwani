@@ -19,15 +19,16 @@ export function HavanProgressTrack({
 }) {
   const clamped = Math.max(1, Math.min(total, current));
   const rawPct = ((clamped - 1) / Math.max(1, total - 1)) * 100;
-  const fillPct = clamped === 1 ? 3 : Math.max(3, Math.min(100, (clamped / total) * 100));
+  const fillPct = Math.max(4, Math.min(100, (clamped / total) * 100));
+  const displayPct = Math.round((clamped / total) * 100);
   const remaining = Math.max(0, total - clamped);
 
   return (
-    <div className="w-full space-y-2">
-      {/* Interactive Scrubbing Track */}
+    <div className="w-full space-y-2.5">
+      {/* Sleek modern interactive scrubber track */}
       <div className="relative flex items-center py-1">
         <div
-          className={`relative w-full overflow-hidden rounded-full bg-surface-2 p-[2px] ring-1 ring-line/80 ${
+          className={`relative w-full overflow-hidden rounded-full bg-surface-2/90 p-[2px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)] ring-1 ring-line/65 ${
             compact ? "h-2.5" : "h-3.5"
           }`}
         >
@@ -35,13 +36,13 @@ export function HavanProgressTrack({
             <span
               key={mark}
               aria-hidden="true"
-              className="pointer-events-none absolute top-0.5 bottom-0.5 z-10 w-[1.5px] rounded-full bg-fg/15"
+              className="pointer-events-none absolute top-0.5 bottom-0.5 z-10 w-[1.5px] rounded-full bg-fg/14"
               style={{ left: `${mark}%` }}
             />
           ))}
 
           <div
-            className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-[#d44f1a] via-[#ef7a36] to-[#f3c35f] transition-[width] duration-150 ease-out"
+            className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-[#d4521c] via-[#f07d35] to-[#f4c766] shadow-[0_0_10px_rgba(240,125,53,0.45)] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ width: `${fillPct}%` }}
           >
             <span aria-hidden="true" className="progress-shimmer pointer-events-none absolute inset-0" />
@@ -51,8 +52,8 @@ export function HavanProgressTrack({
         {!compact && onSelectStep ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 z-20 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-gradient-to-br from-[#f3c35f] to-[#d44f1a] shadow-[0_2px_8px_rgba(229,114,53,0.45)] transition-[left] duration-100"
-            style={{ left: `calc(${Math.max(2, Math.min(98, rawPct))}%)` }}
+            className="pointer-events-none absolute top-1/2 z-20 size-5.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#fffaf0] bg-gradient-to-br from-[#f4c766] to-[#cf4e19] shadow-[0_3px_12px_rgba(229,114,53,0.55)] transition-[left] duration-150 ease-out"
+            style={{ left: `calc(${Math.max(2.5, Math.min(97.5, rawPct))}%)` }}
           />
         ) : null}
 
@@ -71,9 +72,11 @@ export function HavanProgressTrack({
 
       {compact ? (
         <div className="flex items-center justify-between text-[10px] font-medium tabular-nums text-muted">
-          <span>प्रारंभ · 1</span>
+          <span className="rounded-full bg-surface-2/80 px-2 py-0.5 text-fg/80 ring-1 ring-line/50">
+            {displayPct}% पूर्ण
+          </span>
           <span className="text-fg/85">
-            {remaining === 0 ? "हवन पाठ पूर्ण ✓" : `${remaining} शब्द बाकी`}
+            {remaining === 0 ? "हवन पाठ पूर्ण ✓" : `${remaining} शब्द शेष`}
           </span>
           <span>लक्ष्य · {total}</span>
         </div>
@@ -84,18 +87,18 @@ export function HavanProgressTrack({
             const isCurrent = clamped === m;
             const label = m === 1 ? "1" : m === 120 ? "120 ✓" : `${m}`;
             const cls = isCurrent
-              ? "bg-accent font-semibold text-accent-fg shadow-xs ring-1 ring-gold/45"
+              ? "bg-gradient-to-r from-[#d4521c] to-[#ef8a3a] font-semibold text-white shadow-sm ring-1 ring-gold/55"
               : m === 120 && reached
                 ? "bg-good/15 font-semibold text-good ring-1 ring-good/35"
                 : reached
                   ? "bg-gold/16 font-semibold text-gold ring-1 ring-gold/35"
-                  : "bg-surface-2/85 text-muted ring-1 ring-line/60 hover:text-fg";
+                  : "bg-surface-2/75 text-muted ring-1 ring-line/55 hover:bg-surface-2 hover:text-fg";
             return onSelectStep ? (
               <button
                 key={m}
                 type="button"
                 onClick={() => onSelectStep(m)}
-                className={`inline-flex items-center justify-center gap-0.5 rounded-xl py-1.5 transition-transform active:scale-95 ${cls}`}
+                className={`inline-flex items-center justify-center gap-0.5 rounded-full py-1.5 transition-all duration-150 active:scale-95 ${cls}`}
               >
                 {reached && !isCurrent && m !== 120 ? <Check className="size-2.5 shrink-0" /> : null}
                 <span>{label}</span>
@@ -103,7 +106,7 @@ export function HavanProgressTrack({
             ) : (
               <span
                 key={m}
-                className={`inline-flex items-center justify-center gap-0.5 rounded-xl py-1.5 ${cls}`}
+                className={`inline-flex items-center justify-center gap-0.5 rounded-full py-1.5 ${cls}`}
               >
                 {reached && !isCurrent && m !== 120 ? <Check className="size-2.5 shrink-0" /> : null}
                 <span>{label}</span>
